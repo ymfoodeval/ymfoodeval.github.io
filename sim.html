@@ -2187,7 +2187,7 @@ function renderFinal(){
 /* 팀 가중평균 100% 이하가 되는 A·B·C 인원 조합 (지급률 A110·B100·C90 → 평균≤100% ⇔ A 인원 ≤ C 인원, S는 별도 재원이라 제외) */
 function openComboModal(team){
   const T=finTeams().find(x=>x.team===team);if(!T)return;
-  PLAN_REG=[];const co={allowed:r=>r.teamLead?['A','B','C']:['A','B','C'],apply:finApply,locked:finConfirmed()};
+  PLAN_REG=[];const co={apply:finApply,locked:finConfirmed()};
   const bl=T.members.length?[comboBlock(T.team,T.members,memberFinal,co)]:[];const P=poolTeams(T.execName);
   if(P.length>=2)bl.push(comboBlock(`${T.execName} 담당 팀 합산 (${P.map(t=>t.team).join(' + ')})`,P.flatMap(pm),poolFinal,{...co,teamOf:teamOfR,table:!T.members.length}));
   showComboModal(T.team,bl);
@@ -2283,7 +2283,7 @@ function renderCoord(){
   box.querySelectorAll('input[data-xr]').forEach(i=>i.onchange=()=>{XD.adj[i.dataset.xr].reason=i.value;dirty();});
   box.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>openDetailModal(b.dataset.det));
   box.querySelectorAll('[data-xcombo]').forEach(b=>b.onclick=()=>{const k=b.dataset.xcombo;
-    PLAN_REG=[];const co={allowed:r=>STEP[g1of(r)]||[g1of(r)],apply:coordApply,locked:L};const cp={...co,teamOf:teamOfR,table:false};
+    PLAN_REG=[];const co={allowed:r=>STEP[g1of(r)]||[g1of(r)],apply:coordApply,locked:L,step:true};const cp={...co,teamOf:teamOfR,table:false};
     if(k==='__pool')showComboModal(`${varName} 담당 ${teams.length}개 팀 합산`,[comboBlock(`담당 팀 합산 (${teams.map(T=>T.team).join(' + ')})`,all,coordGrade,{...cp,table:true})]);
     else{const T=teams.find(x=>x.team===k);const bl=[comboBlock(T.team,pm(T),coordGrade,co)];if(multi)bl.push(comboBlock(`담당 팀 합산 (${teams.map(t=>t.team).join(' + ')})`,all,coordGrade,cp));showComboModal(T.team,bl);}});
   const sv=document.getElementById('co_save');if(sv)sv.onclick=()=>coordSave(false);
@@ -2354,7 +2354,7 @@ function planBlock(label,list,gradeFn,opt){
       <div class="pres">결과 A ${R.c.A} · B ${R.c.B} · C ${R.c.C} → <b style="color:var(--ok)">${R.a.toFixed(1)}% ✓</b></div>
       ${opt.apply&&!opt.locked?`<button class="btn ${i===0?'primary':''} pfill" type="button" data-plan="${id}">이 안으로 채우기</button>`:''}</div>`;}).join('');
   const head=`<h4>${esc(label)} <span class="hint" style="font-weight:400">· ${n}명${nS?` (S ${nS}명 제외)`:''} · 지금 A ${cnt.A} · B ${cnt.B} · C ${cnt.C} → <b style="color:${over?'var(--bad)':'var(--ok)'}">${avg==null?'-':avg.toFixed(1)+'%'}${over?' 초과':''}</b></span></h4>`;
-  const msg=!n?'<div class="hint">대상 없음</div>':over?(cards?`<div class="hint" style="margin:8px 0 6px">${k===1?'1명':k+'명'}만 옮기면 100%가 됩니다. 점수가 낮은 사람부터 고른 안입니다${opt.allowed?' (한 단계씩만)':''}.</div><div class="pcards">${cards}</div>`
+  const msg=!n?'<div class="hint">대상 없음</div>':over?(cards?`<div class="hint" style="margin:8px 0 6px">${k===1?'1명':k+'명'}만 옮기면 100%가 됩니다. 점수가 낮은 사람부터 고른 안입니다${opt.step?' (한 단계씩만)':''}.</div><div class="pcards">${cards}</div>`
       :'<div class="fin-note">한 단계 조정만으로는 맞출 수 있는 안이 없습니다. 아래 모든 조합을 참고해 주세요.</div>')
     :`<div class="hint" style="margin:8px 0 6px">이미 100% 이하입니다.${cards?' 점수 순서와 등급이 어긋난 사람이 있으면 아래 안을 참고하세요.':''}</div>${cards?`<div class="pcards">${cards}</div>`:''}`;
   return `<div class="wset">${head}${opt.table===false?`<details><summary class="hint">점수 순서 보기</summary>${table}</details>`:table}${msg}
