@@ -327,6 +327,13 @@
   .detap .kv span{white-space:pre-wrap}
   .combo-btn{padding:4px 12px!important;font-size:12px!important;margin-left:8px;vertical-align:middle}
   .cmb{display:inline-flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-size:12px;font-weight:700;color:var(--ink)}
+  .ptab{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.ptab td,.ptab th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}.ptab th{color:var(--muted);font-weight:600;font-size:11.5px}
+  .pbar{height:7px;width:110px;background:var(--field);border-radius:4px;position:relative}.pbar i{position:absolute;left:0;top:0;bottom:0;background:var(--brand1);border-radius:4px}
+  .ptag{font-size:11px;border-radius:10px;padding:1px 7px;margin-right:3px;background:var(--field);color:var(--muted);border:1px solid var(--line);white-space:nowrap}.ptag.r{color:var(--bad);border-color:var(--bad)}.ptag.w{color:#c2410c;border-color:#f6c9a4}
+  .pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+  .pcard{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px}.pcard.best{border-color:var(--brand1)}
+  .pt{font-weight:700;margin-bottom:5px;display:flex;justify-content:space-between;gap:6px}.pbadge{font-size:11px;background:var(--brand1);color:#fff;border-radius:10px;padding:1px 8px}
+  .pmv{margin:4px 0;line-height:1.45}.pres{margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}.pfill{margin-top:8px;width:100%}
   .cmb small{font-weight:400;color:var(--muted);font-size:11px}
   .cmb.eq{border-color:var(--ok)}
   .cmb.cur{background:var(--brand1);border-color:var(--brand1);color:#fff} .cmb.cur small{color:#fff}
@@ -2179,8 +2186,9 @@ function renderFinal(){
 /* 팀 가중평균 100% 이하가 되는 A·B·C 인원 조합 (지급률 A110·B100·C90 → 평균≤100% ⇔ A 인원 ≤ C 인원, S는 별도 재원이라 제외) */
 function openComboModal(team){
   const T=finTeams().find(x=>x.team===team);if(!T)return;
-  const bl=T.members.length?[comboBlock(T.team,T.members,memberFinal)]:[];const P=poolTeams(T.execName);
-  if(P.length>=2)bl.push(comboBlock(`${T.execName} 담당 팀 합산 (${P.map(t=>t.team).join(' + ')})`,P.flatMap(pm),poolFinal));
+  PLAN_REG=[];const co={apply:finApply,locked:finConfirmed()};
+  const bl=T.members.length?[comboBlock(T.team,T.members,memberFinal,co)]:[];const P=poolTeams(T.execName);
+  if(P.length>=2)bl.push(comboBlock(`${T.execName} 담당 팀 합산 (${P.map(t=>t.team).join(' + ')})`,P.flatMap(pm),poolFinal,{...co,teamOf:teamOfR,table:!T.members.length}));
   showComboModal(T.team,bl);
 }
 /* 최종 확정: 한 사람의 어필시트 + 평가(항목별 등급·근거·피드백) 전체 보기 */
@@ -2274,8 +2282,9 @@ function renderCoord(){
   box.querySelectorAll('input[data-xr]').forEach(i=>i.onchange=()=>{XD.adj[i.dataset.xr].reason=i.value;dirty();});
   box.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>openDetailModal(b.dataset.det));
   box.querySelectorAll('[data-xcombo]').forEach(b=>b.onclick=()=>{const k=b.dataset.xcombo;
-    if(k==='__pool')showComboModal(`${varName} 담당 ${teams.length}개 팀 합산`,[comboBlock(`담당 팀 합산 (${teams.map(T=>T.team).join(' + ')})`,all,coordGrade)]);
-    else{const T=teams.find(x=>x.team===k);const bl=[comboBlock(T.team,pm(T),coordGrade)];if(multi)bl.push(comboBlock(`담당 팀 합산 (${teams.map(t=>t.team).join(' + ')})`,all,coordGrade));showComboModal(T.team,bl);}});
+    PLAN_REG=[];const co={allowed:r=>STEP[g1of(r)]||[g1of(r)],apply:coordApply,locked:L,step:true};const cp={...co,teamOf:teamOfR,table:false};
+    if(k==='__pool')showComboModal(`${varName} 담당 ${teams.length}개 팀 합산`,[comboBlock(`담당 팀 합산 (${teams.map(T=>T.team).join(' + ')})`,all,coordGrade,{...cp,table:true})]);
+    else{const T=teams.find(x=>x.team===k);const bl=[comboBlock(T.team,pm(T),coordGrade,co)];if(multi)bl.push(comboBlock(`담당 팀 합산 (${teams.map(t=>t.team).join(' + ')})`,all,coordGrade,cp));showComboModal(T.team,bl);}});
   const sv=document.getElementById('co_save');if(sv)sv.onclick=()=>coordSave(false);
   const dn=document.getElementById('co_done');if(dn)dn.onclick=()=>coordSave(true);
   const ud=document.getElementById('co_undo');if(ud)ud.onclick=async()=>{if(!confirm('조율 완료를 취소할까요? 다시 조율할 수 있게 됩니다.'))return;
@@ -2296,33 +2305,85 @@ async function coordSave(andDone){
   }catch(e){toast('저장 실패: '+e.message,'bad');}
   renderCoord();
 }
-/* 경우의 수 공통 블록: list(사람)와 등급 함수로 지금 분포·가능한 조합을 그림 */
-function comboBlock(label,list,gradeFn){
-  const fin=list.map(gradeFn);const nS=fin.filter(g=>g==='S').length;const n=fin.filter(g=>g&&g!=='S').length;
-  const cur={A:fin.filter(g=>g==='A').length,B:fin.filter(g=>g==='B').length,C:fin.filter(g=>g==='C').length};
-  const curAvg=n?(cur.A*110+cur.B*100+cur.C*90)/n:null;
-  const combos=[];for(let a=0;a<=n;a++)for(let c=a;c<=n-a;c++){const b=n-a-c;combos.push({a,b,c,avg:(a*110+b*100+c*90)/n});}
-  combos.sort((x,y)=>y.a-x.a||x.c-y.c);
-  const ok=curAvg==null||curAvg<=100.0001;
-  const dist=o=>(Math.abs(o.a-cur.A)+Math.abs(o.b-cur.B)+Math.abs(o.c-cur.C))/2;
-  const minD=ok?0:Math.min(...combos.map(dist));
-  const chips=(ok||!n?'':`<span class="cmb cur over">지금 A ${cur.A} · B ${cur.B} · C ${cur.C}<small>${curAvg.toFixed(1)}% · 초과</small></span>`)+
-    combos.map(o=>{const isCur=o.a===cur.A&&o.b===cur.B&&o.c===cur.C;const near=!ok&&dist(o)===minD;
-    return `<span class="cmb ${isCur?'cur':''} ${o.a===o.c?'eq':''} ${near?'near':''}">A ${o.a} · B ${o.b} · C ${o.c}<small>${o.avg.toFixed(1)}%${near?` · ${minD}명만 바꾸면 됨`:''}</small></span>`;}).join('');
-  return `<div class="wset"><h4>${esc(label)} <span class="hint" style="font-weight:400">· ${n}명${nS?` (S ${nS}명 제외)`:''} · 지금 A ${cur.A} · B ${cur.B} · C ${cur.C} → <b style="color:${ok?'var(--ok)':'var(--bad)'}">${curAvg==null?'-':curAvg.toFixed(1)+'%'}</b></span></h4>
-    <div class="hint" style="margin-bottom:6px">A는 최대 ${Math.floor(n/2)}명까지 (그만큼 C가 있어야 함) · 가능한 조합 ${combos.length}가지</div><div class="cmbs">${chips||'<span class="hint">대상 없음</span>'}</div></div>`;
+/* ===== 경우의 수: 점수 기준 조율안 =====
+   list: 사람들, gradeFn: 지금 등급, opt.allowed(r): 바꿀 수 있는 등급, opt.teamOf(r): 팀(합산일 때), opt.apply(moves,label): 채우기 */
+const GORD={A:3,B:2,C:1};
+let PLAN_REG=[];
+function scoreOf(r){const s=infoOf(r).score;return s==null||isNaN(s)?null:Number(s);}
+function planBlock(label,list,gradeFn,opt){
+  opt=opt||{};const allowed=opt.allowed||(()=>['A','B','C']);
+  const ppl=list.map(r=>({r,g:gradeFn(r),s:scoreOf(r)})).filter(p=>p.g&&p.g!=='S');
+  const nS=list.filter(r=>gradeFn(r)==='S').length;const n=ppl.length;
+  const cnt={A:0,B:0,C:0};ppl.forEach(p=>cnt[p.g]++);
+  const avg=n?(cnt.A*110+cnt.B*100+cnt.C*90)/n:null;const over=avg!=null&&avg>100.0001;const k=cnt.A-cnt.C;
+  const sorted=[...ppl].sort((a,b)=>(b.s??-1)-(a.s??-1));sorted.forEach((p,i)=>p.rank=i+1);
+  const multi=!!opt.teamOf&&new Set(ppl.map(p=>opt.teamOf(p.r))).size>1;
+  // 점수와 등급이 어긋난 사람
+  const tags=p=>{const t=[];if(p.s==null)return'<span class="ptag w">점수 없음</span>';
+    if(sorted.some(q=>q.s!=null&&q.s>p.s&&GORD[q.g]<GORD[p.g]))t.push('<span class="ptag r">점수보다 등급이 높음</span>');
+    if(sorted.some(q=>q.s!=null&&q.s<p.s&&GORD[q.g]>GORD[p.g]))t.push('<span class="ptag w">점수보다 등급이 낮음</span>');
+    if(p.rank===n&&n>2)t.push('<span class="ptag">최저 점수</span>');return t.join('');};
+  const sc=p=>p.s==null?'-':p.s.toFixed(2);const mx=Math.max(3,...ppl.map(p=>p.s||0));
+  const who=p=>`<b>${esc(p.r.name)}</b>${multi?` <span class="hint">${esc(opt.teamOf(p.r))}</span>`:''}`;
+  const table=`<table class="ptab"><tr><th>순위</th><th>이름</th><th>점수</th><th></th><th>등급</th><th>확인할 점</th></tr>${sorted.map(p=>`<tr><td>${p.rank}</td><td>${who(p)} <span class="hint">${esc(p.r.rank||'')}</span></td><td>${sc(p)}</td><td><div class="pbar"><i style="width:${p.s==null?0:Math.round(p.s/mx*100)}%"></i></div></td><td><span class="gd ${p.g}">${p.g}</span></td><td>${tags(p)}</td></tr>`).join('')}</table>`;
+  // 조율안 만들기
+  const asc=arr=>[...arr].sort((a,b)=>(a.s??99)-(b.s??99));
+  const can=(p,to)=>allowed(p.r).includes(to);
+  const plans=[];
+  if(over){
+    const As=asc(ppl.filter(p=>p.g==='A'&&can(p,'B'))),Bs=asc(ppl.filter(p=>p.g==='B'&&can(p,'C')));
+    const why=p=>p.s==null?'점수 없음':`${p.g==='A'?'A':'B'} 중 점수 ${p.rank===n?'최저':'낮음'} (${p.s.toFixed(2)}, ${p.rank}위)`;
+    if(As.length>=k)plans.push({t:`A ${k}명 → B`,mv:As.slice(0,k).map(p=>({p,to:'B'})),why});
+    if(Bs.length>=k)plans.push({t:`B ${k}명 → C`,mv:Bs.slice(0,k).map(p=>({p,to:'C'})),why,sub:'A 인원 유지'});
+    if(k>=2){const a=Math.ceil(k/2),c=k-a;if(As.length>=a&&Bs.length>=c)plans.push({t:`A ${a}명 · C ${c}명`,mv:[...As.slice(0,a).map(p=>({p,to:'B'})),...Bs.slice(0,c).map(p=>({p,to:'C'}))],why});}
+  }
+  // 점수 순서대로: A 수 = min(지금 A, n/2), 같은 수만큼 C
+  {const a=Math.min(cnt.A,Math.floor(n/2));const tgt=new Map();if(sorted.every(p=>p.s!=null)&&n>=2){sorted.forEach((p,i)=>tgt.set(p,i<a?'A':i>=n-a?'C':'B'));
+    const mv=[...tgt].filter(([p,g])=>g!==p.g).map(([p,to])=>({p,to}));
+    if(mv.length&&mv.every(m=>can(m.p,m.to)))plans.push({t:'점수 순서대로',mv,sub:a?`1~${a}위 A · 하위 ${a}명 C · 나머지 B`:'모두 B',why:p=>`${p.rank}위 (${sc(p)})`});}}
+  const seen=new Set();const uniq=plans.filter(pl=>{const key=pl.mv.map(m=>m.p.r.email+m.to).sort().join('|');if(seen.has(key))return false;seen.add(key);return true;});
+  const res=pl=>{const c={...cnt};pl.mv.forEach(m=>{c[m.p.g]--;c[m.to]++;});const a=(c.A*110+c.B*100+c.C*90)/n;return{c,a};};
+  const ok=uniq.filter(pl=>res(pl).a<=100.0001);
+  const cards=ok.slice(0,3).map((pl,i)=>{const R=res(pl);const id=PLAN_REG.length;
+    PLAN_REG.push({label:`${label} 안 ${i+1}`,moves:pl.mv.map(m=>({r:m.p.r,to:m.to,reason:`점수 기준 조정 (${sc(m.p)}, ${m.p.rank}위/${n}명)`})),apply:opt.apply});
+    const teams=new Set(pl.mv.map(m=>opt.teamOf?opt.teamOf(m.p.r):''));const lump=multi&&pl.mv.length>=2&&teams.size===1;
+    return `<div class="pcard ${i===0?'best':''}"><div class="pt">안 ${i+1} · ${esc(pl.t)} ${i===0?'<span class="pbadge">추천</span>':''}</div>
+      ${pl.mv.map(m=>`<div class="pmv">${who(m.p)} <span class="gd ${m.p.g}">${m.p.g}</span> → <span class="gd ${m.to}">${m.to}</span><br><span class="hint">${esc(pl.why(m.p))}</span></div>`).join('')}
+      ${pl.sub?`<div class="hint">${esc(pl.sub)}</div>`:''}${lump?`<div class="ptag r" style="display:inline-block;margin-top:4px">한 팀(${esc([...teams][0])})에만 몰림</div>`:''}
+      <div class="pres">결과 A ${R.c.A} · B ${R.c.B} · C ${R.c.C} → <b style="color:var(--ok)">${R.a.toFixed(1)}% ✓</b></div>
+      ${opt.apply&&!opt.locked?`<button class="btn ${i===0?'primary':''} pfill" type="button" data-plan="${id}">이 안으로 채우기</button>`:''}</div>`;}).join('');
+  const head=`<h4>${esc(label)} <span class="hint" style="font-weight:400">· ${n}명${nS?` (S ${nS}명 제외)`:''} · 지금 A ${cnt.A} · B ${cnt.B} · C ${cnt.C} → <b style="color:${over?'var(--bad)':'var(--ok)'}">${avg==null?'-':avg.toFixed(1)+'%'}${over?' 초과':''}</b></span></h4>`;
+  const msg=!n?'<div class="hint">대상 없음</div>':over?(cards?`<div class="hint" style="margin:8px 0 6px">${k===1?'1명':k+'명'}만 옮기면 100%가 됩니다. 점수가 낮은 사람부터 고른 안입니다${opt.step?' (한 단계씩만)':''}.</div><div class="pcards">${cards}</div>`
+      :'<div class="fin-note">한 단계 조정만으로는 맞출 수 있는 안이 없습니다. 아래 모든 조합을 참고해 주세요.</div>')
+    :`<div class="hint" style="margin:8px 0 6px">이미 100% 이하입니다.${cards?' 점수 순서와 등급이 어긋난 사람이 있으면 아래 안을 참고하세요.':''}</div>${cards?`<div class="pcards">${cards}</div>`:''}`;
+  return `<div class="wset">${head}${opt.table===false?`<details><summary class="hint">점수 순서 보기</summary>${table}</details>`:table}${msg}
+    <details style="margin-top:8px"><summary class="hint">모든 조합 보기</summary>${comboChips(ppl.map(p=>p.g))}</details></div>`;
 }
+function comboChips(fin){
+  const n=fin.length;const cur={A:fin.filter(g=>g==='A').length,B:fin.filter(g=>g==='B').length,C:fin.filter(g=>g==='C').length};
+  if(!n)return'<span class="hint">대상 없음</span>';const curAvg=(cur.A*110+cur.B*100+cur.C*90)/n;const ok=curAvg<=100.0001;
+  const combos=[];for(let a=0;a<=n;a++)for(let c=a;c<=n-a;c++){const b=n-a-c;combos.push({a,b,c,avg:(a*110+b*100+c*90)/n});}combos.sort((x,y)=>y.a-x.a||x.c-y.c);
+  return `<div class="cmbs" style="margin-top:6px">${ok?'':`<span class="cmb cur over">지금 A ${cur.A} · B ${cur.B} · C ${cur.C}<small>${curAvg.toFixed(1)}% · 초과</small></span>`}${combos.map(o=>`<span class="cmb ${o.a===cur.A&&o.c===cur.C?'cur':''} ${o.a===o.c?'eq':''}">A ${o.a} · B ${o.b} · C ${o.c}<small>${o.avg.toFixed(1)}%</small></span>`).join('')}</div>`;
+}
+function comboBlock(label,list,gradeFn,opt){return planBlock(label,list,gradeFn,opt);}
 function showComboModal(title,blocks){
   document.querySelectorAll('.wmodal.combo').forEach(m=>m.remove());
   const m=document.createElement('div');m.className='wmodal combo';
-  m.innerHTML=`<div class="box" style="max-width:640px"><h3>${esc(title)} · 가중평균 맞추는 경우의 수</h3>
-    <div class="hint" style="line-height:1.7">지급률이 A 110% · B 100% · C 90%라서 <b>가중평균이 100% 이하가 되려면 A 인원이 C 인원보다 많으면 안 됩니다</b> (A ≤ C). S는 별도 재원이라 계산에서 빠집니다.<br>
-    <span class="cmb cur" style="pointer-events:none">지금 분포</span> <span class="cmb eq" style="pointer-events:none">정확히 100%</span> <span class="cmb near" style="pointer-events:none">지금에서 가장 적게 바꾸는 조합</span> 지금 분포가 100%를 넘으면 빨간색으로 맨 앞에 나옵니다.</div>
-    ${blocks.join('')}<div class="acts"><button class="btn primary" type="button" id="combo_close">닫기</button></div></div>`;
+  m.innerHTML=`<div class="box" style="max-width:820px"><h3>${esc(title)} · 경우의 수</h3>
+    <div class="hint" style="line-height:1.7">지급률이 A 110% · B 100% · C 90%라서 <b>A 인원이 C 인원보다 많으면</b> 100%를 넘습니다. 점수는 1차 평가자가 항목별로 매긴 환산 점수입니다. 평가자마다 가중치가 달라 <b>다른 팀끼리 점수 비교는 참고용</b>입니다.</div>
+    ${blocks.join('')}<div class="hint">"이 안으로 채우기"는 조율 칸과 사유만 채웁니다. 저장 전에 사람마다 바꿀 수 있습니다.</div>
+    <div class="acts"><button class="btn primary" type="button" id="combo_close">닫기</button></div></div>`;
   document.body.appendChild(m);
   m.querySelector('#combo_close').onclick=()=>m.remove();
   m.addEventListener('click',e=>{if(e.target===m)m.remove();});
+  m.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const P=PLAN_REG[+b.dataset.plan];if(!P||!P.apply)return;
+    if(!confirm(`${P.label}을(를) 조율 칸에 채울까요?\n${P.moves.map(x=>`${x.r.name} → ${x.to}`).join('\n')}`))return;P.apply(P.moves);m.remove();toast('조율 칸을 채웠습니다. 사유를 확인하고 저장해 주세요');});
 }
+
+function coordApply(moves){moves.forEach(x=>{const em=x.r.email;if(x.to===g1of(x.r))delete XD.adj[em];else XD.adj[em]={grade:x.to,reason:x.reason};});XD_DIRTY=true;keepFinScroll(renderCoord);}
+function finApply(moves){moves.forEach(x=>{const r=x.r;if(r.teamLead){const T=finTeams().find(t=>t.lead===r);if(!T)return;if(x.to===baseOf(r))delete FD.team[T.team];else FD.team[T.team]={grade:x.to,reason:x.reason};}
+  else{if(x.to===baseOf(r))delete FD.adj[r.email];else FD.adj[r.email]={grade:x.to,reason:x.reason};}});FIN_DIRTY=true;keepFinScroll(renderFinal);}
+const teamOfR=r=>r.team;
 
 function keepFinScroll(fn){const y=window.scrollY;fn();window.scrollTo(0,y);}
 function finTable(teams){
