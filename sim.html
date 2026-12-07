@@ -967,6 +967,8 @@
     <div class="card" id="set_eval_card">
       <div class="sec-eyebrow">등급 비율 · 평가 일정</div>
       <p class="sub">관리자만 바꿀 수 있습니다. 저장하면 SharePoint '설정' 리스트에 바로 반영되어 모든 사람 화면에 적용됩니다.</p>
+      <div class="field" style="max-width:320px;margin-bottom:14px"><label class="lb">현재 평가기간 <span class="hint" style="font-weight:600">· 모든 사람이 처음 보는 기간</span></label>
+        <select class="tx" id="set_period"><option value="2026-H1">2026 사전 평가</option><option value="2026-H2">2026 정식 평가</option></select></div>
       <label class="lb">등급 비율 (%) <span class="hint" style="font-weight:600">· 합계 100 · S는 대표이사 전용이라 비율에서 빠집니다</span></label>
       <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:6px">
         <div class="field"><label class="lb"><span class="gd A">A</span></label><input class="tx" type="number" min="0" max="100" step="1" id="set_rA"></div>
@@ -2451,6 +2453,7 @@ const SET_WIN_FIELDS=[['어필작성시작','어필시트 작성 시작'],['어�
 function fillSetEval(){
   const card=document.getElementById('set_eval_card');if(!card)return;
   const admin=!!(currentUser&&currentUser.isAdmin);const r=ratioCfg();
+  const ps=document.getElementById('set_period');ps.value=SETTINGS['현재평가기간']||'2026-H2';ps.disabled=!admin;
   GRADES4.forEach(g=>{const i=document.getElementById('set_r'+g);i.value=r[g];i.disabled=!admin;i.oninput=sumMsg;});
   document.getElementById('set_wins').innerHTML=SET_WIN_FIELDS.map(([k,l])=>`<div class="field"><label class="lb" style="font-size:13px">${l}</label><input class="tx" data-wk="${k}" value="${esc(SETTINGS[k]||'')}" placeholder="YYYY-MM-DD HH:MM" ${admin?'':'disabled'}></div>`).join('');
   const b=document.getElementById('set_eval_save');b.disabled=!admin;b.onclick=saveSetEval;
@@ -2480,6 +2483,7 @@ async function saveSetEval(){
     await refreshGraphToken();
     const ratio=`A:${vals[0]},B:${vals[1]},C:${vals[2]},D:${vals[3]}`;
     if((SETTINGS['등급비율']||'')!==ratio)await upsertSetting('등급비율',ratio);
+    const pv=document.getElementById('set_period').value;if((SETTINGS['현재평가기간']||'')!==pv){await upsertSetting('현재평가기간',pv);document.getElementById('period').value=pv;document.getElementById('period').dispatchEvent(new Event('change'));}
     for(const [k,v] of wins)if((SETTINGS[k]||'')!==v)await upsertSetting(k,v);
     cacheDeadlines();refreshWindowUI();toast('비율·일정을 저장했습니다');
   }catch(e){toast('저장 실패: '+e.message,'bad');}
