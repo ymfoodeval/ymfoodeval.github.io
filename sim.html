@@ -432,6 +432,23 @@
   .gd.A{background:var(--brand3);color:var(--brand2)}
   .gd.B{background:var(--gd-b-bg);color:var(--gd-b-ink)}
   .gd.C{background:var(--gd-c-bg);color:var(--gd-c-ink)}
+  .kindtag{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--brand3);color:var(--brand2);vertical-align:middle;letter-spacing:0}
+  .help .tip{max-height:70vh;overflow:auto}
+  .help .tip .ex{font-size:12px;line-height:1.7;color:#555;background:#FFF7F0;border-radius:8px;padding:8px 10px;margin-top:8px}
+  .distppl{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+  .distppl .dcol{border:1px solid var(--glass-edge);border-radius:12px;padding:8px 9px;background:rgba(255,255,255,.4);min-height:58px}
+  .distppl .dcol.over{border-color:var(--bad);background:var(--bad-soft)}
+  .distppl .dcol.none{opacity:.75}
+  .distppl .dh{font-size:12px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .distppl .dh small{color:var(--muted);font-weight:700}
+  .distppl .dname{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;margin:2px 3px 2px 0;background:rgba(255,255,255,.75);border:1px solid var(--glass-edge)}
+  .distppl .dname small{font-size:10px;color:var(--muted);font-weight:600}
+  .distppl .dname.cur{border-color:var(--brand1);color:var(--brand2)}
+  .distppl .dname.draft{border-style:dashed}
+  .dpill.over b{color:var(--bad)}
+  .gd.D{background:var(--bad-soft);color:var(--bad)}
+  @media(max-width:800px){.distppl{grid-template-columns:repeat(2,1fr)}}
+
   .empty{color:var(--muted);font-size:12.5px;text-align:center;padding:26px}
   .setgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
     .note{background:linear-gradient(160deg,var(--glass-inner),var(--glass-inner-2));
@@ -711,7 +728,7 @@
             <nav class="tabs" id="tabs">
               <button data-tab="appeal" class="on"><span class="dot"></span>본인 어필시트</button>
               <button data-tab="eval"><span class="dot"></span>평가자 입력</button>
-              <button data-tab="agg"><span class="dot"></span>집계 · 예산</button>
+              <button data-tab="agg"><span class="dot"></span>집계 · 분포</button>
               <button data-tab="coord"><span class="dot"></span>팀 조율</button>
               <button data-tab="final"><span class="dot"></span>최종 확정</button>
               <button data-tab="set"><span class="dot"></span>설정</button>
@@ -750,23 +767,23 @@
       </div>
 
       <div style="height:18px"></div>
-      <div class="sec-eyebrow">핵심 성과<span class="lim">최대 1,500자</span><span class="help v2only" data-guide="core"></span></div>
-      <p class="hint" style="margin:-4px 0 12px">이번 기간의 핵심 성과를 자유롭게 서술하세요. 무엇을 했는지 · 수치(정량지표) · 본인의 기여를 함께 담으면 좋습니다. <span class="v2only">협업으로 낸 성과도 포함됩니다.</span></p>
+      <div class="sec-eyebrow">핵심 성과<span class="kindtag v2only">정량 · 결과</span><span class="lim">최대 1,500자</span><span class="help v2only" data-guide="core"></span></div>
+      <p class="hint" style="margin:-4px 0 12px"><b>"무엇을, 얼마나 해냈나"</b>를 숫자로 보여 주는 칸입니다. 건수·금액·시간·비율처럼 <b>확인할 수 있는 결과</b>를 <b>전(Before) → 후(After)</b>로 적고, 여럿이 함께한 일이면 내가 맡은 부분(기여도)을 밝혀 주세요. <span class="v2only">일하는 태도나 방식은 아래 '역량'에 적습니다.</span></p>
       <div class="field full">
-        <textarea class="tx" id="ap_core" placeholder="예: 6월 프로모션 단가검증 자동화로 오류 0건 달성 — 기존 수작업 대비 검토시간 3일→2시간 단축, 담당 100%"></textarea>
+        <textarea class="tx" id="ap_core" placeholder="예: 6월 프로모션 단가검증 자동화 — 검토 시간 3일 → 2시간, 단가 오류 월 4건 → 0건 (기획·개발 담당, 기여 100%)&#10;예: 거래처 미수금 회수 — 90일 이상 미수 1억 2천만 원 → 3천만 원 (담당 거래처 12곳 중 9곳 정리)"></textarea>
       </div>
 
       <!-- ===== 2026 정식평가(H2) 전용 항목 ===== -->
       <div id="ap_v2" class="hidden">
         <div style="height:22px"></div>
-        <div class="sec-eyebrow">역량<span class="lim">최대 3개</span><span class="help" data-guide="comp"></span></div>
-        <p class="hint" style="margin:-4px 0 12px">목표를 이루는 과정에서 발휘한 본인의 역량을 직접 적고, 그 역량을 보여준 사례를 작성하세요. 다른 직원·부서와의 협업·소통 역량도 여기에 적을 수 있습니다.</p>
+        <div class="sec-eyebrow">역량<span class="kindtag">정성 · 과정</span><span class="lim">최대 3개</span><span class="help" data-guide="comp"></span></div>
+        <p class="hint" style="margin:-4px 0 12px"><b>"어떻게 일했나"</b>를 보여 주는 칸입니다. 숫자보다 <b>일하는 방식과 태도</b>(책임감, 꼼꼼함, 소통, 문제 해결 등)를 적고, 그게 드러난 <b>실제 행동 장면</b>을 "상황 → 내가 한 행동 → 결과" 순서로 써 주세요. 협업·소통도 여기에 적습니다. 오른쪽 ? 에 예시 문장이 있습니다.</p>
         <div id="ap_comp_list"></div>
         <button class="btn addbtn" id="ap_comp_add" type="button">+ 역량 추가</button>
 
         <div style="height:22px"></div>
-        <div class="sec-eyebrow">돌아보기 및 개선<span class="help" data-guide="review"></span></div>
-        <p class="hint" style="margin:-4px 0 12px">아쉬웠던 점을 돌아보고, 무엇을 했거나 할 것인지, 그리고 다음 기간 목표를 적어 주세요.</p>
+        <div class="sec-eyebrow">돌아보기 및 개선<span class="kindtag">지난 기간 · 개선</span><span class="help" data-guide="review"></span></div>
+        <p class="hint" style="margin:-4px 0 12px">잘못을 따지는 칸이 아니라 <b>다음에 더 잘하기 위한</b> 칸입니다. 아쉬웠던 일 하나와 그 원인을 솔직하게 적고, 이미 했거나 앞으로 할 조치를 적어 주세요.</p>
         <div class="grid">
           <div class="field"><label class="lb">아쉬웠던 점<span class="lim">최대 500자</span></label>
             <textarea class="tx sm" id="rv_miss" placeholder="예: 생산 클레임 1건 발생. 작업자 확인 절차가 사람마다 달랐음"></textarea></div>
@@ -775,8 +792,13 @@
           <div class="field full"><label class="lb">조치<span class="lim">각 최대 500자 · 최대 3개</span></label>
             <div id="rv_act_list"></div>
             <button class="btn addbtn" id="rv_act_add" type="button">+ 조치 추가</button></div>
-          <div class="field full"><label class="lb">향후 목표<span class="lim">최대 600자</span></label>
-            <textarea class="tx sm" id="rv_goal" placeholder="예: 라인 가동률 92% → 95%, 원부자재 로스율 5% 절감"></textarea></div>
+        </div>
+
+        <div style="height:22px"></div>
+        <div class="sec-eyebrow">내년에 하고 싶은 업무<span class="kindtag">내년 · 희망</span><span class="lim">최대 600자</span><span class="help" data-guide="next"></span></div>
+        <p class="hint" style="margin:-4px 0 12px">내년에 <b>맡아 보고 싶은 일, 더 키우고 싶은 업무, 도전하거나 배우고 싶은 것</b>을 적어 주세요. 평가 점수가 아니라 업무 배치와 성장 지원을 위한 참고 자료입니다.</p>
+        <div class="field full">
+          <textarea class="tx sm" id="rv_goal" placeholder="예: 원가 분석을 직접 맡아 월별 제품 원가 리포트를 만들어 보고 싶음&#10;예: 신규 라인 셋업에 참여하고, 이를 위해 설비 관리 교육을 받고 싶음"></textarea>
         </div>
 
         <div class="leaderbox hidden" id="ap_org_box">
@@ -813,7 +835,7 @@
   <section id="tab-eval" class="hidden">
     <div class="card">
       <h2>평가자 입력</h2>
-      <p class="sub">담당 피평가자의 어필을 확인하고 등급·피드백을 입력합니다. 팀 분포와 예산 게이지가 실시간으로 표시됩니다.</p>
+      <p class="sub">담당 피평가자의 어필을 확인하고 등급·피드백을 입력합니다. 내가 평가하는 사람들의 등급 분포가 실시간으로 표시됩니다.</p>
       <div class="grid">
         <div class="field">
           <label class="lb" id="ev_evaluator_lb">평가자 (본인)<span class="req">*</span></label>
@@ -840,7 +862,7 @@
         <div id="ev_team_members" class="hidden"></div>
         <table class="evitems"><thead><tr><th style="width:36%">평가 항목</th><th>가중치</th><th>등급</th><th style="width:34%">근거 (선택)</th></tr></thead><tbody id="ev_items"></tbody></table>
         <div class="evresult"><div>환산 점수<br><b id="ev_score">-</b> <span class="hint">/ 3.00</span></div>
-          <div class="hint" style="line-height:1.6">A=3 · B=2 · C=1 × 가중치 · 2.5 이상 A · 1.8 이상 B · 그 외 C<br>항목을 모두 고르면 아래 등급이 자동 선택됩니다. 최종 등급은 대표이사가 전체 현황을 보고 확정합니다.</div>
+          <div class="hint" style="line-height:1.6">A=3 · B=2 · C=1 × 가중치 · 2.5 이상 A · 1.8 이상 B · 1.3 이상 C · 그 외 D<br>항목을 모두 고르면 아래 등급이 자동 선택됩니다. 최종 등급은 대표이사가 전체 현황을 보고 확정합니다.</div>
           <div style="margin-left:auto">추천 등급 <b id="ev_reco">-</b></div></div>
       </div>
 
@@ -848,10 +870,10 @@
         <div style="height:18px"></div>
         <div class="sec-eyebrow">등급 부여</div>
         <div class="grades" id="ev_grades">
-          <label class="gopt s"><input type="radio" name="grade" value="S" id="g_s"><div class="box"><div class="g" style="color:var(--gold)">S</div><div class="f">120% · 특별</div></div><div class="lockmsg" id="s_lock">대표이사 전용</div></label>
-          <label class="gopt"><input type="radio" name="grade" value="A"><div class="box"><div class="g">A</div><div class="f">110% · 우수</div></div></label>
-          <label class="gopt"><input type="radio" name="grade" value="B" checked><div class="box"><div class="g">B</div><div class="f">100% · 표준</div></div></label>
-          <label class="gopt"><input type="radio" name="grade" value="C"><div class="box"><div class="g">C</div><div class="f">90% · 미흡</div></div></label>
+          <label class="gopt"><input type="radio" name="grade" value="A"><div class="box"><div class="g">A</div><div class="f">우수</div></div></label>
+          <label class="gopt"><input type="radio" name="grade" value="B" checked><div class="box"><div class="g">B</div><div class="f">표준</div></div></label>
+          <label class="gopt"><input type="radio" name="grade" value="C"><div class="box"><div class="g">C</div><div class="f">미흡</div></div></label>
+          <label class="gopt"><input type="radio" name="grade" value="D"><div class="box"><div class="g">D</div><div class="f">부진</div></div></label>
         </div>
         <div class="capnote" id="cap_note"></div>
       </div>
@@ -864,16 +886,10 @@
 
       <div id="ev_gauge_section">
         <div style="height:18px"></div>
-        <div class="sec-eyebrow">팀 분포 · 예산 게이지 <span id="ev_teamname" style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0"></span></div>
-        <div class="gauge" id="ev_gauge">
-          <div class="track">
-            <div class="baseline" style="left:50%"></div>
-            <div class="marker" id="ev_marker" style="left:50%">1.00</div>
-          </div>
-          <div class="cap"><span>0.85</span><span style="color:var(--warn);font-weight:700">← 예산초과 구간</span><span>1.20</span></div>
-        </div>
+        <div class="sec-eyebrow">팀 분포 <button class="btn combo-btn" type="button" id="ev_combo" style="margin-left:6px">경우의 수</button> <span id="ev_teamname" style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0"></span></div>
         <div class="distrow" id="ev_dist"></div>
-        <div class="verdict ok" id="ev_verdict">입력 시 팀 가중평균이 계산됩니다.</div>
+        <div class="distppl" id="ev_people"></div>
+        <div class="verdict ok" id="ev_verdict">등급을 고르면 분포가 계산됩니다.</div>
       </div>
 
       <div class="actions" style="margin-top:16px">
@@ -884,10 +900,10 @@
     </div>
   </section>
 
-  <!-- ============ 집계 · 예산 ============ -->
+  <!-- ============ 집계 · 분포 ============ -->
   <section id="tab-agg" class="hidden">
     <div class="card">
-      <h2>집계 · 예산</h2>
+      <h2>집계 · 분포</h2>
       <p class="sub">관리자·대표이사 계정으로 로그인한 경우에만 이 탭에 접근할 수 있습니다.</p>
 
       <div id="agg_content">
@@ -913,7 +929,7 @@
   <section id="tab-coord" class="hidden">
     <div class="card">
       <h2>팀 조율</h2>
-      <p class="sub">담당 팀원의 1차 등급을 한 단계씩 조율합니다. 조율을 완료하면 대표이사 최종 확정 화면에 반영됩니다.</p>
+      <p class="sub">2차 평가입니다. 담당 인원(팀장 포함)의 1차 등급을 한 단계씩 조율합니다. 조율을 완료하면 대표이사 최종 확정 화면에 반영됩니다.</p>
       <div id="co_body"></div>
     </div>
   </section>
@@ -922,7 +938,7 @@
   <section id="tab-final" class="hidden">
     <div class="card">
       <h2>최종 확정</h2>
-      <p class="sub">팀원은 1차 평가자, 팀장은 임원(팀 평가)에게만 평가받았습니다. 대표이사는 전체 현황을 보고 팀 등급을 맞추고, S를 주고, 필요하면 등급을 다시 나눈 뒤 확정합니다.</p>
+      <p class="sub">3차 평가입니다. 1차(팀원은 팀장, 팀장은 임원)와 2차(임원 조율) 결과를 보고, 필요하면 등급을 다시 나눈 뒤 확정합니다.</p>
       <div id="fin_body"></div>
     </div>
   </section>
@@ -948,14 +964,28 @@
         <button class="btn ghost" id="set_reset">SharePoint에서 다시 불러오기</button>
       </div>
     </div>
+    <div class="card" id="set_eval_card">
+      <div class="sec-eyebrow">등급 비율 · 평가 일정</div>
+      <p class="sub">관리자만 바꿀 수 있습니다. 저장하면 SharePoint '설정' 리스트에 바로 반영되어 모든 사람 화면에 적용됩니다.</p>
+      <label class="lb">등급 비율 (%) <span class="hint" style="font-weight:600">· 합계 100 · S는 대표이사 전용이라 비율에서 빠집니다</span></label>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:6px">
+        <div class="field"><label class="lb"><span class="gd A">A</span></label><input class="tx" type="number" min="0" max="100" step="1" id="set_rA"></div>
+        <div class="field"><label class="lb"><span class="gd B">B</span></label><input class="tx" type="number" min="0" max="100" step="1" id="set_rB"></div>
+        <div class="field"><label class="lb"><span class="gd C">C</span></label><input class="tx" type="number" min="0" max="100" step="1" id="set_rC"></div>
+        <div class="field"><label class="lb"><span class="gd D">D</span></label><input class="tx" type="number" min="0" max="100" step="1" id="set_rD"></div>
+      </div>
+      <div class="hint" id="set_rsum" style="margin:6px 0 14px"></div>
+      <label class="lb">평가 일정 <span class="hint" style="font-weight:600">· 형식 YYYY-MM-DD HH:MM (마감은 적은 분의 끝까지, 날짜만 쓰면 그날 23:59까지)</span></label>
+      <div class="grid" style="grid-template-columns:repeat(2,1fr);margin-top:6px" id="set_wins"></div>
+      <div class="actions" style="margin-top:12px"><button class="btn primary" id="set_eval_save">비율·일정 저장</button><span class="hint" id="set_eval_msg" style="align-self:center"></span></div>
+    </div>
     <div class="card">
       <div class="sec-eyebrow">고정 정책 (ver2)</div>
       <div class="policy">
-        <b>· S등급 = 별도재원 고정</b> — S는 팀 예산 가중평균(B=100%) 계산에서 <b>완전히 제외</b>되며, 전사 경영성과 재원에서 별도 지급됩니다. 팀 분포·예산은 훼손되지 않습니다.<br>
-        <b>· S 부여 권한 = 대표이사 단독</b> — group이 '대표'인 사람만 S를 선택할 수 있습니다.<br>
-        <b>· S 상한 = 전사 인원의 5% 이하</b> — 초과 시 시스템이 경고합니다.<br>
-        <b>· 팀 성과(팀장 평가) 상한 = A(110%)</b> — 팀장(=팀 평가) 대상에는 S를 부여할 수 없습니다.<br>
-        <b>· 표준분포</b> — 고정 비율(예: 20/60/20) 없이 <b>인원수 기준 가중평균이 B(100%)로 수렴</b>하는지만 검증합니다. 팀은 서로 묶지 않고 <b>팀별로 개별 검증</b>합니다.<br>
+        <b>· 등급 = S·A·B·C·D</b> — 1차(팀장·임원)·2차(임원 조율)는 A·B·C·D만 사용합니다. <b>S는 대표이사 최종 확정에서만</b> 부여하며 대표이사 화면에만 보입니다.<br>
+        <b>· S 상한 = 전사 인원의 5% 이하</b> — S는 분포 계산에서 빠집니다.<br>
+        <b>· 분포 비율</b> — 관리자가 위에서 정한 A·B·C·D 비율(기본 25·40·25·10)로 판정합니다. 위 등급부터 누적 인원이 기준을 넘으면 '분포 초과'입니다(반올림).<br>
+        <b>· 평가 라인</b> — 팀원은 팀장이, 팀장은 담당 임원이 같은 항목으로 1차 평가합니다. 2차는 임원이 담당 팀 합산으로 한 단계씩 조율, 3차는 대표이사 최종 확정입니다.<br>
         <b>· 평가대상(ver2) = 임원·팀장·관리직</b> — 생산직·도급직은 전용 평가방식 확정 전까지 이번 라운드에서 자동 제외됩니다.<br>
         <b>· 생산팀 평가라인</b> — 당분간 팀장이 소속 인원을 전담 평가합니다. 서브팀장 자리는 명단에 공석으로 준비돼 있으며, 이름이 배정되면 자동으로 평가라인에 반영됩니다.<br>
         <b>· 신사업팀 등 예외팀</b> — forceExempt로 지정된 팀은 강제분포·예산중립 검증을 적용하지 않고 등급을 자유롭게 부여합니다.<br>
@@ -1026,7 +1056,7 @@ function companyEmailOf(loginEmail){
   return loginEmail.slice(0,at)+'@ymfood.com';
 }
 let GS={token:null,siteId:null,lists:{}};
-let SETTINGS={};
+let SETTINGS={};let SETTING_IDS={};
 
 /* ==================================================================
    입력기간(마감) 판정 — 설정 리스트의 시작/마감 값을 KST 기준으로 해석
@@ -1082,8 +1112,10 @@ function fmtKST(ms){
   return `${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
 const WINDOW_KEYS={
-  appeal:{start:'어필작성시작',end:'어필작성마감',label:'어필 작성'},
-  eval  :{start:'평가입력시작',end:'평가입력마감',label:'평가 입력'}
+  appeal:{start:'어필작성시작',end:'어필작성마감',label:'어필시트 작성'},
+  eval  :{start:'평가입력시작',end:'평가입력마감',label:'1차 평가'},
+  coord :{start:'조율시작',end:'조율마감',label:'2차 평가 (임원 조율)'},
+  final :{start:'확정시작',end:'확정마감',label:'3차 평가 (대표이사 확정)'}
 };
 function windowOf(kind,src){
   const S=src||SETTINGS;
@@ -1136,11 +1168,11 @@ function windowLine(w){
 }
 function renderDeadlineBar(el,src){
   if(!el)return;
-  const a=windowOf('appeal',src),e=windowOf('eval',src);
-  let html=windowLine(a)+windowLine(e);
+  const a=windowOf('appeal',src),e=windowOf('eval',src),c2=windowOf('coord',src),f3=windowOf('final',src);
+  let html=windowLine(a)+windowLine(e)+windowLine(c2)+windowLine(f3);
   if(currentUser&&currentUser.isAdmin){
     const warns=[];
-    if(a.bad||e.bad)warns.push('설정 리스트의 날짜 형식을 읽지 못했습니다 (YYYY-MM-DD 또는 YYYY-MM-DD HH:MM). 해당 항목은 제한 없이 열려 있습니다.');
+    if(a.bad||e.bad||c2.bad||f3.bad)warns.push('설정 리스트의 날짜 형식을 읽지 못했습니다 (YYYY-MM-DD 또는 YYYY-MM-DD HH:MM). 해당 항목은 제한 없이 열려 있습니다.');
     const S=src||SETTINGS;
     const py=(String(S['현재평가기간']||'').match(/^(\d{4})/)||[])[1];
     const dy=(String(S['어필작성마감']||'').match(/^(\d{4})/)||[])[1];
@@ -1158,7 +1190,8 @@ function cacheDeadlines(){
     store.set(DL_CACHE_KEY,JSON.stringify({
       '현재평가기간':SETTINGS['현재평가기간']||'',
       '어필작성시작':SETTINGS['어필작성시작']||'','어필작성마감':SETTINGS['어필작성마감']||'',
-      '평가입력시작':SETTINGS['평가입력시작']||'','평가입력마감':SETTINGS['평가입력마감']||''}));
+      '평가입력시작':SETTINGS['평가입력시작']||'','평가입력마감':SETTINGS['평가입력마감']||'',
+      '조율시작':SETTINGS['조율시작']||'','조율마감':SETTINGS['조율마감']||'','확정시작':SETTINGS['확정시작']||'','확정마감':SETTINGS['확정마감']||''}));
   }catch(e){}
 }
 function renderLoginDeadline(){
@@ -1342,7 +1375,7 @@ async function loadAllFromSharePoint(token){
   EVALS=EVALS.filter(x=>!FIN_STAGES.includes(x.evalStage));FD=null;XD=null;
 
   const settingItems=await fetchAllItems(token,siteId,lists['설정']);
-  SETTINGS={};settingItems.forEach(it=>{const f=it.fields||{};if(f.Title)SETTINGS[f.Title]=f.field_1||'';});
+  SETTINGS={};SETTING_IDS={};settingItems.forEach(it=>{const f=it.fields||{};if(f.Title){SETTINGS[f.Title]=f.field_1||'';SETTING_IDS[f.Title]=it.id;}});
   if(SETTINGS['현재평가기간'])document.getElementById('period').value=SETTINGS['현재평가기간'];
   CFG=Object.assign({},CFG_DEFAULT);
 
@@ -1355,7 +1388,7 @@ const store=(()=>{let mem={};let ok=false;try{localStorage.setItem('__t','1');lo
     set:(k,v)=>{try{ok?localStorage.setItem(k,v):(mem[k]=v);}catch(e){mem[k]=v;}}};})();
 
 /* ---------- 정책 상수 ---------- */
-const FACTOR={S:1.20,A:1.10,B:1.00,C:0.90};
+const FACTOR={S:1.20,A:1.10,B:1.00,C:0.90,D:0.80};   // D 지급률은 임시값(미정) — 기록 필드(field_8)용
 const S_CAP_RATIO=0.05;   // 전사 인원의 5% 이하
 const TEAM_MAX_GRADE='A'; // 팀 성과(팀장 평가) 최고 배율 캡
 const S_MODE='separate';  // S 별도재원: 팀 예산 가중평균에서 제외 (고정)
@@ -1409,12 +1442,12 @@ function periodLabel(p){const m=/^(\d{4})-H([12])$/.exec(p||'');return m?`${m[1]
 function emp(name){return ROSTER.find(r=>r.name===name);}
 /* 2026-10 개정(정식평가): 각자 한 명에게만 평가받는다 — 팀원은 1차 평가자(팀장, 임원 직할 팀은 임원),
    팀장은 임원(팀 평가 = 팀 등급). 2차·3차 평가 단계는 없고, 대표이사는 전체 현황을 보고 팀 등급 조정·S 부여·등급 재분배(별도 화면). */
-function stageChain(r){const p=period();if(p==="2026-H1")return[['e1','1차']];if(isV2(p))return[['e1',r&&r.teamLead?'팀 평가':'1차']];return[['e1','1차'],['e2','2차'],['e3','3차']];}
+function stageChain(r){const p=period();if(p==="2026-H1")return[['e1','1차']];if(isV2(p))return[['e1','1차']];/* 2026-12: 팀장도 임원에게 일반 1차 평가 */return[['e1','1차'],['e2','2차'],['e3','3차']];}
 /* 평가대상 범위: SharePoint '명단' 리스트의 평가대상 컬럼(예/아니요)이 기준입니다. */
 function evalScope(r){return !!r && !!r.evalTarget;}
 function evaluees(){return ROSTER.filter(evalScope);}                 // 화면 목록용
 function scoredEvaluees(){return ROSTER.filter(r=>evalScope(r)&&!r.demo);} // 집계·상한 계산용
-function isTeamPerf(r){return !!(r&&r.teamLead);}              // teamLead:true → 그 개인등급이 팀 성과로도 쓰임(겸직 임원 포함)
+function isTeamPerf(r){return !!(r&&r.teamLead)&&!isV2();}              // teamLead:true → 그 개인등급이 팀 성과로도 쓰임(겸직 임원 포함)
 function forceExemptTeam(team){return ROSTER.some(r=>r.team===team&&r.forceExempt);} // 강제분포·예산중립 검증 예외팀
 
 /* ---------- toast ---------- */
@@ -1426,6 +1459,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
   ['appeal','eval','agg','coord','final','set'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
   if(b.dataset.tab==='final')renderFinal();
   if(b.dataset.tab==='coord')renderCoord();
+  if(b.dataset.tab==='set')fillSetEval();
   renderEvalSide();
   if(b.dataset.tab==='agg')renderAgg();
   if(b.dataset.tab==='eval'){applyWeightGate();if(weightsRequired()&&!myWeights())openWeightModal();}
@@ -1473,19 +1507,21 @@ function g(id){return document.getElementById(id).value.trim();}
    SharePoint '어필시트'의 기존 칸을 그대로 쓰되, H2에서는 내용 구조가 다르다.
    field_5 핵심성과 = 자유서술 / field_6(협업기여) = 역량·조직성과 JSON / field_7(도전개선) = 돌아보기 JSON / field_8(차기목표) = 향후 목표 */
 function isV2(p){return (p||period())==='2026-H2';}
+const GUIDE_IMG_CORE='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMTIgMTUwIiB3aWR0aD0iMzEyIiBoZWlnaHQ9IjE1MCIgZm9udC1mYW1pbHk9IidNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsJ05vdG8gU2FucyBLUicsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMxMiIgaGVpZ2h0PSIxNTAiIHJ4PSI4IiBmaWxsPSIjRkZGNkVGIi8+PHRleHQgeD0iMTQiIHk9IjIyIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPu2VteyLrCDshLHqs7wgwrcg7J2066CH6rKMIOyNqCDrs7TshLjsmpQ8L3RleHQ+PHJlY3QgeD0iMTQiIHk9IjMyIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjEwNCIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI0YyQzdBNSIvPjx0ZXh0IHg9IjI0IiB5PSI1NCIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9InN0YXJ0Ij7tj6zsnqUg65287J24IOyekOuPme2ZlOulvCDrp6HslYQ8L3RleHQ+PHRleHQgeD0iMjQiIHk9Ijc0IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPu2VmOujqCDsg53sgrDrn4k8L3RleHQ+PHRleHQgeD0iMjQiIHk9Ijk2IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjQzI0MTBDIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPjYwMCDihpIgODAw67CV7IqkPC90ZXh0Pjx0ZXh0IHg9IjI0IiB5PSIxMTgiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNDMjQxMEMiIHRleHQtYW5jaG9yPSJzdGFydCI+64K0IOq4sOyXrCDslb0gNzAlPC90ZXh0PjxyZWN0IHg9IjIwNCIgeT0iMzgiIHdpZHRoPSI5NCIgaGVpZ2h0PSIyMiIgcng9IjExIiBmaWxsPSIjRjA3QTJBIi8+PHRleHQgeD0iMjUxLjAiIHk9IjUzIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKRoCDsoovslYTsp4Qg6rKw6rO8PC90ZXh0PjxyZWN0IHg9IjIwNCIgeT0iNzIiIHdpZHRoPSI5NCIgaGVpZ2h0PSIyMiIgcng9IjExIiBmaWxsPSIjRjA3QTJBIi8+PHRleHQgeD0iMjUxLjAiIHk9Ijg3IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKRoSDsiKvsnpDroZw8L3RleHQ+PHJlY3QgeD0iMjA0IiB5PSIxMDYiIHdpZHRoPSI5NCIgaGVpZ2h0PSIyMiIgcng9IjExIiBmaWxsPSIjRjA3QTJBIi8+PHRleHQgeD0iMjUxLjAiIHk9IjEyMSIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7ikaIg64K06rCAIOunoeydgCDrqqs8L3RleHQ+PC9zdmc+';const GUIDE_IMG_COMP='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMTIgMTUwIiB3aWR0aD0iMzEyIiBoZWlnaHQ9IjE1MCIgZm9udC1mYW1pbHk9IidNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsJ05vdG8gU2FucyBLUicsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMxMiIgaGVpZ2h0PSIxNTAiIHJ4PSI4IiBmaWxsPSIjRkZGNkVGIi8+PHRleHQgeD0iMTQiIHk9IjIyIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuyXreufiSDCtyDri6jslrQgMeqwnCArIOyLpOygnCDsgqzroYAgKOyYiDog7LGF7J6E6rCQKTwvdGV4dD48cmVjdCB4PSIxMiIgeT0iMzQiIHdpZHRoPSI2NiIgaGVpZ2h0PSI4NiIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI0YyQzdBNSIvPjx0ZXh0IHg9IjQ1IiB5PSI1NiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjRjA3QTJBIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7slrjsoJw8L3RleHQ+PHRleHQgeD0iNDUiIHk9IjgwIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuuCqeq4sDwvdGV4dD48dGV4dCB4PSI0NSIgeT0iOTYiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+M+ydvCDsoIQ8L3RleHQ+PHBhdGggZD0iTTgwIDc3aDhtLTMtM2wzIDMtMyAzIiBzdHJva2U9IiNGMDdBMkEiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIi8+PHJlY3QgeD0iODYiIHk9IjM0IiB3aWR0aD0iNjYiIGhlaWdodD0iODYiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48dGV4dCB4PSIxMTkiIHk9IjU2IiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNGMDdBMkEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuyDge2ZqTwvdGV4dD48dGV4dCB4PSIxMTkiIHk9IjgwIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuybkOujjDwvdGV4dD48dGV4dCB4PSIxMTkiIHk9Ijk2IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuyeheqzoCDsp4Dsl7A8L3RleHQ+PHBhdGggZD0iTTE1NCA3N2g4bS0zLTNsMyAzLTMgMyIgc3Ryb2tlPSIjRjA3QTJBIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIvPjxyZWN0IHg9IjE2MCIgeT0iMzQiIHdpZHRoPSI2NiIgaGVpZ2h0PSI4NiIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI0YyQzdBNSIvPjx0ZXh0IHg9IjE5MyIgeT0iNTYiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI0YwN0EyQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+64K0IO2WieuPmTwvdGV4dD48dGV4dCB4PSIxOTMiIHk9IjgwIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuyInOyEnCDrs4Dqsr08L3RleHQ+PHRleHQgeD0iMTkzIiB5PSI5NiIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7smIHsl4Ug6rO17JygPC90ZXh0PjxwYXRoIGQ9Ik0yMjggNzdoOG0tMy0zbDMgMy0zIDMiIHN0cm9rZT0iI0YwN0EyQSIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9Im5vbmUiLz48cmVjdCB4PSIyMzQiIHk9IjM0IiB3aWR0aD0iNjYiIGhlaWdodD0iODYiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48dGV4dCB4PSIyNjciIHk9IjU2IiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNGMDdBMkEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuqysOqzvDwvdGV4dD48dGV4dCB4PSIyNjciIHk9IjgwIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuy2nOqzoDwvdGV4dD48dGV4dCB4PSIyNjciIHk9Ijk2IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuywqOyniCDsl4bsnYw8L3RleHQ+PHRleHQgeD0iMTQiIHk9IjE0MCIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzhhOGE4YSIgdGV4dC1hbmNob3I9InN0YXJ0Ij7slrjsoJwg4oaSIOyDge2ZqSDihpIg64K0IO2WieuPmSDihpIg6rKw6rO8IOyInOyEnOuhnDwvdGV4dD48L3N2Zz4=';const GUIDE_IMG_REVIEW='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMTIgMTUwIiB3aWR0aD0iMzEyIiBoZWlnaHQ9IjE1MCIgZm9udC1mYW1pbHk9IidNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsJ05vdG8gU2FucyBLUicsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMxMiIgaGVpZ2h0PSIxNTAiIHJ4PSI4IiBmaWxsPSIjRkZGNkVGIi8+PHRleHQgeD0iMTQiIHk9IjIyIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuuPjOyVhOuztOq4sCDrsI8g6rCc7ISgIMK3IDTri6jqs4TroZw8L3RleHQ+PHJlY3QgeD0iMTIiIHk9IjM0IiB3aWR0aD0iNjYiIGhlaWdodD0iODYiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48dGV4dCB4PSI0NSIgeT0iNTYiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI0YwN0EyQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+7JWE7Ims7Jq0IOygkDwvdGV4dD48dGV4dCB4PSI0NSIgeT0iODAiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+7YG066CI7J6EPC90ZXh0Pjx0ZXh0IHg9IjQ1IiB5PSI5NiIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4x6rG0PC90ZXh0PjxwYXRoIGQ9Ik04MCA3N2g4bS0zLTNsMyAzLTMgMyIgc3Ryb2tlPSIjRjA3QTJBIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIvPjxyZWN0IHg9Ijg2IiB5PSIzNCIgd2lkdGg9IjY2IiBoZWlnaHQ9Ijg2IiByeD0iNiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHRleHQgeD0iMTE5IiB5PSI1NiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjRjA3QTJBIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7sm5Dsnbg8L3RleHQ+PHRleHQgeD0iMTE5IiB5PSI4MCIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7soJDqsoAg67Cp67KVPC90ZXh0Pjx0ZXh0IHg9IjExOSIgeT0iOTYiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+7KCc6rCB6rCBPC90ZXh0PjxwYXRoIGQ9Ik0xNTQgNzdoOG0tMy0zbDMgMy0zIDMiIHN0cm9rZT0iI0YwN0EyQSIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9Im5vbmUiLz48cmVjdCB4PSIxNjAiIHk9IjM0IiB3aWR0aD0iNjYiIGhlaWdodD0iODYiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48dGV4dCB4PSIxOTMiIHk9IjU2IiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNGMDdBMkEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuyhsOy5mDwvdGV4dD48dGV4dCB4PSIxOTMiIHk9IjgwIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuyytO2BrOumrOyKpO2KuDwvdGV4dD48dGV4dCB4PSIxOTMiIHk9Ijk2IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuuPhOyehTwvdGV4dD48cGF0aCBkPSJNMjI4IDc3aDhtLTMtM2wzIDMtMyAzIiBzdHJva2U9IiNGMDdBMkEiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIi8+PHJlY3QgeD0iMjM0IiB5PSIzNCIgd2lkdGg9IjY2IiBoZWlnaHQ9Ijg2IiByeD0iNiIgZmlsbD0iI0ZGRTdENCIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHRleHQgeD0iMjY3IiB5PSI1NiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjRjA3QTJBIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7rqqntkZw8L3RleHQ+PHRleHQgeD0iMjY3IiB5PSI4MCIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7tgbTroIjsnoQ8L3RleHQ+PHRleHQgeD0iMjY3IiB5PSI5NiIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4w6rG0PC90ZXh0Pjx0ZXh0IHg9IjE0IiB5PSIxNDAiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM4YThhOGEiIHRleHQtYW5jaG9yPSJzdGFydCI+7YOT7ZWY64qUIOy5uOydtCDslYTri4jrnbwg64uk7J2MIO2WieuPmeydhCDsoJXtlZjripQg7Lm4PC90ZXh0Pjwvc3ZnPg==';const GUIDE_IMG_EVAL='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMTIgMTUwIiB3aWR0aD0iMzEyIiBoZWlnaHQ9IjE1MCIgZm9udC1mYW1pbHk9IidNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsJ05vdG8gU2FucyBLUicsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMxMiIgaGVpZ2h0PSIxNTAiIHJ4PSI4IiBmaWxsPSIjRkZGNkVGIi8+PHRleHQgeD0iMTQiIHk9IjIyIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPu2PieqwgOyekCDsnoXroKUgwrcg67O4IOqyg+ydhCDqt7zqsbDroZw8L3RleHQ+PHRleHQgeD0iMTQiIHk9IjQ4IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuyXheustCDshLHqs7w8L3RleHQ+PHJlY3QgeD0iNzQiIHk9IjMzIiB3aWR0aD0iMjQiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjRjA3QTJBIiBzdHJva2U9IiNGMDdBMkEiLz48dGV4dCB4PSI4NiIgeT0iNDguNSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QTwvdGV4dD48cmVjdCB4PSIxMDEiIHk9IjMzIiB3aWR0aD0iMjQiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48dGV4dCB4PSIxMTMiIHk9IjQ4LjUiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiM4YThhOGEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkI8L3RleHQ+PHJlY3QgeD0iMTI4IiB5PSIzMyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjIyIiByeD0iNiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHRleHQgeD0iMTQwIiB5PSI0OC41IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjOGE4YThhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5DPC90ZXh0Pjx0ZXh0IHg9IjE2MCIgeT0iNDgiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9InN0YXJ0Ij7qt7zqsbA6IOyDneyCsOufiSAxMzMlIOuLrOyEsTwvdGV4dD48Y2lyY2xlIGN4PSIyMiIgY3k9IjcyIiByPSI4IiBmaWxsPSIjMkU5RTVCIi8+PHRleHQgeD0iMjIiIHk9Ijc2IiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7inJM8L3RleHQ+PHRleHQgeD0iMzYiIHk9Ijc2IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJzdGFydCI+7IKs7Iuk66GcOiA57JuUIO2BtOugiOyehCDtm4Qg7LK07YGs66as7Iqk7Yq4IOuPhOyehTwvdGV4dD48Y2lyY2xlIGN4PSIyMiIgY3k9Ijk2IiByPSI4IiBmaWxsPSIjQzAzOTJCIi8+PHRleHQgeD0iMjIiIHk9IjEwMCIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4pyVPC90ZXh0Pjx0ZXh0IHg9IjM2IiB5PSIxMDAiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzhhOGE4YSIgdGV4dC1hbmNob3I9InN0YXJ0Ij7shLHqsqkg7Y+J6rCA64qUIO2UvO2VmOq4sDogIuyEseyLpO2VqCI8L3RleHQ+PHJlY3QgeD0iMTIiIHk9IjExNCIgd2lkdGg9IjkyIiBoZWlnaHQ9IjI2IiByeD0iNiIgZmlsbD0iI0ZGRTdENCIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHRleHQgeD0iNTgiIHk9IjEzMSIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7snpjtlZwg7KCQIDE8L3RleHQ+PHJlY3QgeD0iMTEwIiB5PSIxMTQiIHdpZHRoPSI5MiIgaGVpZ2h0PSIyNiIgcng9IjYiIGZpbGw9IiNGRkU3RDQiIHN0cm9rZT0iI0YyQzdBNSIvPjx0ZXh0IHg9IjE1NiIgeT0iMTMxIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNCODRFMEYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuqwnOyEoO2VoCDsoJAgMTwvdGV4dD48cmVjdCB4PSIyMDgiIHk9IjExNCIgd2lkdGg9IjkyIiBoZWlnaHQ9IjI2IiByeD0iNiIgZmlsbD0iI0ZGRTdENCIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHRleHQgeD0iMjU0IiB5PSIxMzEiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI0I4NEUwRiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+64uk7J2MIOq4sOuMgCAxPC90ZXh0Pjwvc3ZnPg==';
 /* 작성 가이드 (사진 1장 + 문단 1개) — img에 이미지 주소를 넣으면 사진이 표시됨 */
 const GUIDE={
-  core:{title:"핵심 성과 작성 가이드",img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMTIgMTUwIiB3aWR0aD0iMzEyIiBoZWlnaHQ9IjE1MCIgZm9udC1mYW1pbHk9IidNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsJ05vdG8gU2FucyBLUicsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMxMiIgaGVpZ2h0PSIxNTAiIHJ4PSI4IiBmaWxsPSIjRkZGNkVGIi8+PHRleHQgeD0iMTQiIHk9IjIyIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPu2VteyLrCDshLHqs7wgwrcg7J2066CH6rKMIOyNqCDrs7TshLjsmpQ8L3RleHQ+PHJlY3QgeD0iMTQiIHk9IjMyIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjEwNCIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI0YyQzdBNSIvPjx0ZXh0IHg9IjI0IiB5PSI1NCIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9InN0YXJ0Ij7tj6zsnqUg65287J24IOyekOuPme2ZlOulvCDrp6HslYQ8L3RleHQ+PHRleHQgeD0iMjQiIHk9Ijc0IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPu2VmOujqCDsg53sgrDrn4k8L3RleHQ+PHRleHQgeD0iMjQiIHk9Ijk2IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjQzI0MTBDIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPjYwMCDihpIgODAw67CV7IqkPC90ZXh0Pjx0ZXh0IHg9IjI0IiB5PSIxMTgiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNDMjQxMEMiIHRleHQtYW5jaG9yPSJzdGFydCI+64K0IOq4sOyXrCDslb0gNzAlPC90ZXh0PjxyZWN0IHg9IjIwNCIgeT0iMzgiIHdpZHRoPSI5NCIgaGVpZ2h0PSIyMiIgcng9IjExIiBmaWxsPSIjRjA3QTJBIi8+PHRleHQgeD0iMjUxLjAiIHk9IjUzIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKRoCDsoovslYTsp4Qg6rKw6rO8PC90ZXh0PjxyZWN0IHg9IjIwNCIgeT0iNzIiIHdpZHRoPSI5NCIgaGVpZ2h0PSIyMiIgcng9IjExIiBmaWxsPSIjRjA3QTJBIi8+PHRleHQgeD0iMjUxLjAiIHk9Ijg3IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKRoSDsiKvsnpDroZw8L3RleHQ+PHJlY3QgeD0iMjA0IiB5PSIxMDYiIHdpZHRoPSI5NCIgaGVpZ2h0PSIyMiIgcng9IjExIiBmaWxsPSIjRjA3QTJBIi8+PHRleHQgeD0iMjUxLjAiIHk9IjEyMSIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7ikaIg64K06rCAIOunoeydgCDrqqs8L3RleHQ+PC9zdmc+',text:"이번 기간에 한 일 중 가장 자랑하고 싶은 것 1~3개를 적어 주세요. \"무엇을 했다\"보다 \"그래서 무엇이 좋아졌다\"가 중요합니다. 숫자가 있으면 꼭 넣고, 여럿이 함께한 일이면 내가 맡은 부분을 밝혀 주세요.",ex:"예) 포장 라인 자동화 업체 선정과 배치 설계를 맡아, 하루 생산량을 600박스에서 800박스로 늘림 (내 기여 약 70%)"},
-  comp:{title:"역량 작성 가이드",img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMTIgMTUwIiB3aWR0aD0iMzEyIiBoZWlnaHQ9IjE1MCIgZm9udC1mYW1pbHk9IidNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsJ05vdG8gU2FucyBLUicsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMxMiIgaGVpZ2h0PSIxNTAiIHJ4PSI4IiBmaWxsPSIjRkZGNkVGIi8+PHRleHQgeD0iMTQiIHk9IjIyIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuyXreufiSDCtyDri6jslrQgMeqwnCArIOyLpOygnCDsgqzroYAgKOyYiDog7LGF7J6E6rCQKTwvdGV4dD48cmVjdCB4PSIxMiIgeT0iMzQiIHdpZHRoPSI2NiIgaGVpZ2h0PSI4NiIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI0YyQzdBNSIvPjx0ZXh0IHg9IjQ1IiB5PSI1NiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjRjA3QTJBIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7slrjsoJw8L3RleHQ+PHRleHQgeD0iNDUiIHk9IjgwIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuuCqeq4sDwvdGV4dD48dGV4dCB4PSI0NSIgeT0iOTYiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+M+ydvCDsoIQ8L3RleHQ+PHBhdGggZD0iTTgwIDc3aDhtLTMtM2wzIDMtMyAzIiBzdHJva2U9IiNGMDdBMkEiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIi8+PHJlY3QgeD0iODYiIHk9IjM0IiB3aWR0aD0iNjYiIGhlaWdodD0iODYiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48dGV4dCB4PSIxMTkiIHk9IjU2IiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNGMDdBMkEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuyDge2ZqTwvdGV4dD48dGV4dCB4PSIxMTkiIHk9IjgwIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuybkOujjDwvdGV4dD48dGV4dCB4PSIxMTkiIHk9Ijk2IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuyeheqzoCDsp4Dsl7A8L3RleHQ+PHBhdGggZD0iTTE1NCA3N2g4bS0zLTNsMyAzLTMgMyIgc3Ryb2tlPSIjRjA3QTJBIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIvPjxyZWN0IHg9IjE2MCIgeT0iMzQiIHdpZHRoPSI2NiIgaGVpZ2h0PSI4NiIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI0YyQzdBNSIvPjx0ZXh0IHg9IjE5MyIgeT0iNTYiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI0YwN0EyQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+64K0IO2WieuPmTwvdGV4dD48dGV4dCB4PSIxOTMiIHk9IjgwIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuyInOyEnCDrs4Dqsr08L3RleHQ+PHRleHQgeD0iMTkzIiB5PSI5NiIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7smIHsl4Ug6rO17JygPC90ZXh0PjxwYXRoIGQ9Ik0yMjggNzdoOG0tMy0zbDMgMy0zIDMiIHN0cm9rZT0iI0YwN0EyQSIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9Im5vbmUiLz48cmVjdCB4PSIyMzQiIHk9IjM0IiB3aWR0aD0iNjYiIGhlaWdodD0iODYiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48dGV4dCB4PSIyNjciIHk9IjU2IiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNGMDdBMkEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuqysOqzvDwvdGV4dD48dGV4dCB4PSIyNjciIHk9IjgwIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuy2nOqzoDwvdGV4dD48dGV4dCB4PSIyNjciIHk9Ijk2IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuywqOyniCDsl4bsnYw8L3RleHQ+PHRleHQgeD0iMTQiIHk9IjE0MCIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzhhOGE4YSIgdGV4dC1hbmNob3I9InN0YXJ0Ij7slrjsoJwg4oaSIOyDge2ZqSDihpIg64K0IO2WieuPmSDihpIg6rKw6rO8IOyInOyEnOuhnDwvdGV4dD48L3N2Zz4=',text:"이번 기간에 내가 가장 잘 발휘한 힘을 한 단어로 적고(책임감, 문제 해결, 꼼꼼함, 협업 등), 그게 드러난 실제 일을 적어 주세요. \"언제 → 무슨 상황 → 내가 한 행동 → 결과\" 순서로 쓰면 쉽습니다.",ex:"예) 책임감 · 납기 3일 전 원료 입고가 늦어지자 먼저 생산 순서를 바꾸고 영업팀에 공유해 출고 차질을 막음"},
-  review:{title:"돌아보기 및 개선 작성 가이드",img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMTIgMTUwIiB3aWR0aD0iMzEyIiBoZWlnaHQ9IjE1MCIgZm9udC1mYW1pbHk9IidNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsJ05vdG8gU2FucyBLUicsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMxMiIgaGVpZ2h0PSIxNTAiIHJ4PSI4IiBmaWxsPSIjRkZGNkVGIi8+PHRleHQgeD0iMTQiIHk9IjIyIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuuPjOyVhOuztOq4sCDrsI8g6rCc7ISgIMK3IDTri6jqs4TroZw8L3RleHQ+PHJlY3QgeD0iMTIiIHk9IjM0IiB3aWR0aD0iNjYiIGhlaWdodD0iODYiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48dGV4dCB4PSI0NSIgeT0iNTYiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI0YwN0EyQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+7JWE7Ims7Jq0IOygkDwvdGV4dD48dGV4dCB4PSI0NSIgeT0iODAiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+7YG066CI7J6EPC90ZXh0Pjx0ZXh0IHg9IjQ1IiB5PSI5NiIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4x6rG0PC90ZXh0PjxwYXRoIGQ9Ik04MCA3N2g4bS0zLTNsMyAzLTMgMyIgc3Ryb2tlPSIjRjA3QTJBIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIvPjxyZWN0IHg9Ijg2IiB5PSIzNCIgd2lkdGg9IjY2IiBoZWlnaHQ9Ijg2IiByeD0iNiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHRleHQgeD0iMTE5IiB5PSI1NiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjRjA3QTJBIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7sm5Dsnbg8L3RleHQ+PHRleHQgeD0iMTE5IiB5PSI4MCIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7soJDqsoAg67Cp67KVPC90ZXh0Pjx0ZXh0IHg9IjExOSIgeT0iOTYiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+7KCc6rCB6rCBPC90ZXh0PjxwYXRoIGQ9Ik0xNTQgNzdoOG0tMy0zbDMgMy0zIDMiIHN0cm9rZT0iI0YwN0EyQSIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9Im5vbmUiLz48cmVjdCB4PSIxNjAiIHk9IjM0IiB3aWR0aD0iNjYiIGhlaWdodD0iODYiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48dGV4dCB4PSIxOTMiIHk9IjU2IiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNGMDdBMkEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuyhsOy5mDwvdGV4dD48dGV4dCB4PSIxOTMiIHk9IjgwIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuyytO2BrOumrOyKpO2KuDwvdGV4dD48dGV4dCB4PSIxOTMiIHk9Ijk2IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuuPhOyehTwvdGV4dD48cGF0aCBkPSJNMjI4IDc3aDhtLTMtM2wzIDMtMyAzIiBzdHJva2U9IiNGMDdBMkEiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIi8+PHJlY3QgeD0iMjM0IiB5PSIzNCIgd2lkdGg9IjY2IiBoZWlnaHQ9Ijg2IiByeD0iNiIgZmlsbD0iI0ZGRTdENCIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHRleHQgeD0iMjY3IiB5PSI1NiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjRjA3QTJBIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7rqqntkZw8L3RleHQ+PHRleHQgeD0iMjY3IiB5PSI4MCIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7tgbTroIjsnoQ8L3RleHQ+PHRleHQgeD0iMjY3IiB5PSI5NiIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4w6rG0PC90ZXh0Pjx0ZXh0IHg9IjE0IiB5PSIxNDAiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiM4YThhOGEiIHRleHQtYW5jaG9yPSJzdGFydCI+7YOT7ZWY64qUIOy5uOydtCDslYTri4jrnbwg64uk7J2MIO2WieuPmeydhCDsoJXtlZjripQg7Lm4PC90ZXh0Pjwvc3ZnPg==',text:"잘못을 따지는 칸이 아니라, 다음에 더 잘하기 위한 칸입니다. 아쉬웠던 일 하나와 그 이유를 솔직하게 적고, 이미 고쳤으면 \"이미 조치함\", 앞으로 고칠 거면 \"앞으로 조치\"를 골라 주세요. 조치가 여러 개면 \"+ 조치 추가\"로 나눠 적고, 향후 목표는 숫자나 기한으로 적어 주세요.",ex:"예) 아쉬운 점: 클레임 1건 → 원인: 교대할 때 점검 방법이 사람마다 달랐음 → 조치(이미): 공정별 체크리스트 도입 → 목표: 내년 상반기 같은 유형 클레임 0건"},
+  core:{title:"핵심 성과 작성 가이드 (정량 · 결과)",img:GUIDE_IMG_CORE,text:"<b>숫자로 확인되는 결과</b>를 적는 칸입니다. 한 일 중 가장 중요한 1~3개를 골라 <b>무엇을 했나 → 전과 후가 어떻게 달라졌나(숫자) → 내 기여</b> 순서로 적어 주세요. 숫자가 없는 일이면 건수·기간·횟수·금액·비율로 바꿔 보세요. \"열심히 했다\", \"꼼꼼하게 했다\" 같은 태도는 '역량' 칸에 씁니다.",ex:"예) 포장 라인 자동화 업체 선정·배치 설계 담당 → 하루 생산량 600박스 → 800박스 (+33%), 기여 약 70%<br>예) 월 급여 마감 5일 → 2일, 정정 건수 월 6건 → 1건<br>예) 신규 거래처 3곳 입점, 월 매출 4,000만 원 증가"},
+  comp:{title:"역량 작성 가이드 (정성 · 과정)",img:GUIDE_IMG_COMP,text:"<b>어떻게 일했는지</b>, 즉 일하는 방식과 태도를 적는 칸입니다. 숫자는 없어도 됩니다. 역량 이름을 한 단어로 적고(책임감·꼼꼼함·소통 등), 그 역량이 드러난 <b>실제 장면</b>을 \"상황 → 내가 한 행동 → 결과\"로 써 주세요. 아래처럼 <b>'~함'으로 끝나는 행동 문장</b>으로 쓰면 쉽습니다.",ex:"<b>책임감</b> · 맡은 일은 기한 전에 끝냄 · 문제가 생기면 먼저 보고하고 해결안을 함께 가져옴 · 휴가 전 인수인계 문서를 미리 남김<br><b>꼼꼼함</b> · 제출 전 숫자를 한 번 더 검산함 · 체크리스트로 빠진 항목이 없는지 확인함 · 같은 실수가 반복되지 않게 원인을 기록함<br><b>문제 해결</b> · 막힌 일을 원인부터 나눠 차례로 풀어냄 · 임시방편이 아닌 재발 방지책까지 만듦 · 기존 방식에 얽매이지 않고 다른 방법을 시도함<br><b>소통·협업</b> · 진행 상황을 묻기 전에 먼저 공유함 · 다른 부서 입장을 듣고 일정을 함께 조정함 · 회의 결과를 정리해 관련자에게 바로 전달함 · 동료가 바쁠 때 먼저 손을 보탬<br><b>주도성</b> · 시키지 않아도 개선할 점을 찾아 제안함 · 새로운 업무를 먼저 맡겠다고 나섬 · 반복 업무를 자동화·양식화해 시간을 줄임<br><b>성장·학습</b> · 받은 피드백을 다음 업무에 바로 반영함 · 필요한 지식을 스스로 공부해 업무에 적용함 · 배운 내용을 팀원에게 공유함<br><b>고객·품질 지향</b> · 고객 요청을 기한 안에 끝까지 확인하고 회신함 · 불량·클레임을 숨기지 않고 즉시 알림 · 기준·절차를 지키고 예외는 기록으로 남김<br><b>리더십(팀장)</b> · 팀원과 1:1 면담으로 목표를 맞춤 · 회사 방침의 취지를 팀원에게 설명하고 실행을 이끎 · 팀원의 성과를 공정하게 인정함<br>예) 책임감 · 원료 입고가 3일 늦어진다는 연락을 받고, 생산 순서를 먼저 바꾸고 영업팀에 바로 공유해 출고 차질을 막음"},
+  review:{title:"돌아보기 및 개선 작성 가이드 (지난 기간 · 개선)",img:GUIDE_IMG_REVIEW,text:"잘못을 따지는 칸이 아니라, 다음에 더 잘하기 위한 칸입니다. 아쉬웠던 일 하나와 그 이유를 솔직하게 적고, 이미 고쳤으면 \"이미 조치함\", 앞으로 고칠 거면 \"앞으로 조치\"를 골라 주세요. 조치가 여러 개면 \"+ 조치 추가\"로 나눠 적어 주세요.",ex:"예) 아쉬운 점: 클레임 1건 → 원인: 교대할 때 점검 방법이 사람마다 달랐음 → 조치(이미): 공정별 체크리스트 도입"},
+  next:{title:"내년에 하고 싶은 업무 작성 가이드 (내년 · 희망)",img:'',text:"내년에 <b>맡아 보고 싶은 일, 더 키우고 싶은 업무, 도전하거나 배우고 싶은 것</b>을 적어 주세요. 평가 점수에 들어가지 않고, 업무 배치·교육 지원을 정할 때 참고합니다. 왜 하고 싶은지, 그러려면 어떤 지원(교육·장비·인원)이 필요한지 함께 적으면 좋습니다.",ex:"예) 원가 분석 업무를 직접 맡아 월별 제품 원가 리포트를 만들고 싶음 — 엑셀 데이터 분석 교육 필요<br>예) 신규 라인 셋업에 참여하고 싶음 — 설비 관리 자격증 취득 지원 희망"},
   org:{title:"조직성과 작성 가이드 (팀장)",img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMTIgMTUwIiB3aWR0aD0iMzEyIiBoZWlnaHQ9IjE1MCIgZm9udC1mYW1pbHk9IidNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsJ05vdG8gU2FucyBLUicsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMxMiIgaGVpZ2h0PSIxNTAiIHJ4PSI4IiBmaWxsPSIjRkZGNkVGIi8+PHRleHQgeD0iMTQiIHk9IjIyIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuyhsOyngeyEseqzvCAo7YyA7J6lKSDCtyDshLgg7Lm47Jy866GcIOuCmOuIoOyEnDwvdGV4dD48cmVjdCB4PSIxMiIgeT0iMzQiIHdpZHRoPSI5MiIgaGVpZ2h0PSIxMDAiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48cmVjdCB4PSIxMiIgeT0iMzQiIHdpZHRoPSI5MiIgaGVpZ2h0PSIyNiIgcng9IjYiIGZpbGw9IiNGMDdBMkEiLz48dGV4dCB4PSI1OCIgeT0iNTIiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKRoCDtjIAg7ISx6rO8PC90ZXh0Pjx0ZXh0IHg9IjU4IiB5PSI4NiIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7tgbTroIjsnoQg7KCE64WEIDPqsbQ8L3RleHQ+PHRleHQgeD0iNTgiIHk9IjEwOCIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7ihpIgMeqxtDwvdGV4dD48cmVjdCB4PSIxMTAiIHk9IjM0IiB3aWR0aD0iOTIiIGhlaWdodD0iMTAwIiByeD0iNiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHJlY3QgeD0iMTEwIiB5PSIzNCIgd2lkdGg9IjkyIiBoZWlnaHQ9IjI2IiByeD0iNiIgZmlsbD0iI0YwN0EyQSIvPjx0ZXh0IHg9IjE1NiIgeT0iNTIiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKRoSDsoJXssYUg7IaM7Ya1PC90ZXh0Pjx0ZXh0IHg9IjE1NiIgeT0iODYiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Muq1kOuMgCDst6jsp4A8L3RleHQ+PHRleHQgeD0iMTU2IiB5PSIxMDgiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MToxIOuptOuLtCDshKTrqoU8L3RleHQ+PHJlY3QgeD0iMjA4IiB5PSIzNCIgd2lkdGg9IjkyIiBoZWlnaHQ9IjEwMCIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI0YyQzdBNSIvPjxyZWN0IHg9IjIwOCIgeT0iMzQiIHdpZHRoPSI5MiIgaGVpZ2h0PSIyNiIgcng9IjYiIGZpbGw9IiNGMDdBMkEiLz48dGV4dCB4PSIyNTQiIHk9IjUyIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7ikaIg7KGw7KeBIO2YgeyLoDwvdGV4dD48dGV4dCB4PSIyNTQiIHk9Ijg2IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuuLpOqzteyglTwvdGV4dD48dGV4dCB4PSIyNTQiIHk9IjEwOCIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7snpHsl4XsnpAg7JaR7ISxPC90ZXh0Pjwvc3ZnPg==',text:"팀 전체가 이번 기간에 이룬 것을 적어 주세요. ① 팀이 낸 주요 성과(전년 대비 변화 등), ② 회사 방침을 팀원에게 어떻게 전하고 실행했는지, ③ 팀에서 새로 만들거나 바꾼 일하는 방식, 이 세 가지를 나눠 쓰면 됩니다.",ex:"예) 팀 성과: 클레임 전년 3건 → 1건 / 정책 소통: 2교대 전환 취지를 1:1 면담으로 설명 / 혁신: 여러 공정을 다룰 수 있는 작업자 양성 제도화"},
-  eval:{title:"평가자 입력 가이드",img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMTIgMTUwIiB3aWR0aD0iMzEyIiBoZWlnaHQ9IjE1MCIgZm9udC1mYW1pbHk9IidNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsJ05vdG8gU2FucyBLUicsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMxMiIgaGVpZ2h0PSIxNTAiIHJ4PSI4IiBmaWxsPSIjRkZGNkVGIi8+PHRleHQgeD0iMTQiIHk9IjIyIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPu2PieqwgOyekCDsnoXroKUgwrcg67O4IOqyg+ydhCDqt7zqsbDroZw8L3RleHQ+PHRleHQgeD0iMTQiIHk9IjQ4IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuyXheustCDshLHqs7w8L3RleHQ+PHJlY3QgeD0iNzQiIHk9IjMzIiB3aWR0aD0iMjQiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjRjA3QTJBIiBzdHJva2U9IiNGMDdBMkEiLz48dGV4dCB4PSI4NiIgeT0iNDguNSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QTwvdGV4dD48cmVjdCB4PSIxMDEiIHk9IjMzIiB3aWR0aD0iMjQiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48dGV4dCB4PSIxMTMiIHk9IjQ4LjUiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiM4YThhOGEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkI8L3RleHQ+PHJlY3QgeD0iMTI4IiB5PSIzMyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjIyIiByeD0iNiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHRleHQgeD0iMTQwIiB5PSI0OC41IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjOGE4YThhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5DPC90ZXh0Pjx0ZXh0IHg9IjE2MCIgeT0iNDgiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9InN0YXJ0Ij7qt7zqsbA6IOyDneyCsOufiSAxMzMlIOuLrOyEsTwvdGV4dD48Y2lyY2xlIGN4PSIyMiIgY3k9IjcyIiByPSI4IiBmaWxsPSIjMkU5RTVCIi8+PHRleHQgeD0iMjIiIHk9Ijc2IiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7inJM8L3RleHQ+PHRleHQgeD0iMzYiIHk9Ijc2IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJzdGFydCI+7IKs7Iuk66GcOiA57JuUIO2BtOugiOyehCDtm4Qg7LK07YGs66as7Iqk7Yq4IOuPhOyehTwvdGV4dD48Y2lyY2xlIGN4PSIyMiIgY3k9Ijk2IiByPSI4IiBmaWxsPSIjQzAzOTJCIi8+PHRleHQgeD0iMjIiIHk9IjEwMCIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4pyVPC90ZXh0Pjx0ZXh0IHg9IjM2IiB5PSIxMDAiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzhhOGE4YSIgdGV4dC1hbmNob3I9InN0YXJ0Ij7shLHqsqkg7Y+J6rCA64qUIO2UvO2VmOq4sDogIuyEseyLpO2VqCI8L3RleHQ+PHJlY3QgeD0iMTIiIHk9IjExNCIgd2lkdGg9IjkyIiBoZWlnaHQ9IjI2IiByeD0iNiIgZmlsbD0iI0ZGRTdENCIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHRleHQgeD0iNTgiIHk9IjEzMSIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7snpjtlZwg7KCQIDE8L3RleHQ+PHJlY3QgeD0iMTEwIiB5PSIxMTQiIHdpZHRoPSI5MiIgaGVpZ2h0PSIyNiIgcng9IjYiIGZpbGw9IiNGRkU3RDQiIHN0cm9rZT0iI0YyQzdBNSIvPjx0ZXh0IHg9IjE1NiIgeT0iMTMxIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNCODRFMEYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuqwnOyEoO2VoCDsoJAgMTwvdGV4dD48cmVjdCB4PSIyMDgiIHk9IjExNCIgd2lkdGg9IjkyIiBoZWlnaHQ9IjI2IiByeD0iNiIgZmlsbD0iI0ZGRTdENCIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHRleHQgeD0iMjU0IiB5PSIxMzEiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI0I4NEUwRiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+64uk7J2MIOq4sOuMgCAxPC90ZXh0Pjwvc3ZnPg==',text:"항목별 A/B/C는 \"이 기간에 실제로 본 행동과 결과\" 기준으로 주세요. 근거 한 줄에는 사실(무슨 일, 언제)을 적고, \"성실함\"처럼 성격을 평가하는 말은 피해 주세요. 종합 피드백은 잘한 점 1개, 개선할 점 1개, 다음 기간 기대 1개를 써 주세요.",ex:"예) 근거: 9월 클레임 1건 후 체크리스트를 직접 만들어 이후 0건 / 피드백: 잘한 점 - 라인 자동화 주도, 개선할 점 - 진행 상황 공유를 주 1회로, 기대 - 신규 라인 안정화"},
+  eval:{title:"평가자 입력 가이드",img:GUIDE_IMG_EVAL,text:"항목마다 보는 눈이 다릅니다. <b>업무 성과·품질</b>은 결과(숫자·건수)로, <b>직무 역량·책임·협업</b>은 이 기간에 실제로 본 행동으로, <b>개선·학습</b>은 실제로 바뀐 것으로 판단해 주세요. 항목별 A(기대 이상)·B(기대 수준)·C(기대 미만)를 고르면 추천 등급(A·B·C·D)이 자동으로 나옵니다. 근거 한 줄에는 사실(무슨 일, 언제)을 적고, \"성실함\"처럼 성격을 평가하는 말은 피해 주세요. 종합 피드백은 잘한 점 1개, 개선할 점 1개, 다음 기간 기대 1개를 써 주세요.",ex:"예) 업무 성과 A: 급여 마감 5일 → 2일 단축 / 책임·협업 B: 진행 공유는 했으나 인수인계 문서 누락 1회<br>피드백: 잘한 점 - 라인 자동화 주도, 개선할 점 - 진행 상황 공유를 주 1회로, 기대 - 신규 라인 안정화"},
   evalTeam:{title:"팀 평가(팀장) 가이드",img:'',text:"팀장 평가는 곧 그 팀의 팀 등급입니다. 팀장 어필시트의 조직성과(팀 성과·정책 소통·조직 혁신)와 팀원들의 실제 결과를 근거로, 팀 단위로 무엇을 달성했고 어떻게 운영했는지를 평가해 주세요. 팀장 본인의 개인 업무보다 팀 전체의 결과를 봅니다.",ex:"예) 팀 성과: 월 생산량 전년 대비 8% 증가로 A / 운영: 2교대 전환을 이직 없이 정착시켜 A / 리스크: 입고 검사 생략으로 클레임 1건 발생해 B"}
 };
 document.querySelectorAll('.help').forEach(h=>{
   const gd=GUIDE[h.dataset.guide];if(!gd)return;
   h.setAttribute('tabindex','0');
-  h.innerHTML=`<span class="q">?</span><div class="tip">${gd.img?`<div class="ph has-img"><img src="${gd.img}" alt="${gd.title} 예시 그림"></div>`:''}<h4>${gd.title}</h4><p>${gd.text}</p>${gd.ex?`<p class="ex">${gd.ex}</p>`:''}</div>`;
+  h.innerHTML=`<span class="q">?</span><div class="tip">${gd.img?`<div class="ph has-img"><img src="${gd.img}" alt="${gd.title} 예시 그림"></div>`:''}<h4>${gd.title}</h4><p>${gd.text}</p>${gd.ex?`<div class="ex">${gd.ex}</div>`:''}</div>`;
 });
 function parseJ(s){try{const o=JSON.parse(s||'');return (o&&typeof o==='object')?o:null;}catch(e){return null;}}
 /* 글자 수 상한: 넘으면 더 입력되지 않음 (공백 포함, 붙여넣기 포함) */
@@ -1504,8 +1540,8 @@ function bindCnt(t,max){
 function addComp(name='',ex=''){
   const list=document.getElementById('ap_comp_list');if(list.children.length>=3)return;
   const d=document.createElement('div');d.className='compitem';
-  d.innerHTML=`<div class="row"><input class="tx" type="text" maxlength="30" placeholder="역량 (예: 책임감, 문제 해결력, 소통)"><button type="button" class="del">삭제</button></div>
-   <label class="lb" style="margin-top:10px">사례<span class="lim">최대 500자</span></label><textarea class="tx sm" placeholder="예: 납기 지연 위험이 있을 때 먼저 일정을 다시 짜고 관련 부서에 공유해 출고 차질을 막음"></textarea>`;
+  d.innerHTML=`<div class="row"><input class="tx" type="text" maxlength="30" placeholder="역량 (예: 책임감, 꼼꼼함, 문제 해결, 소통)"><button type="button" class="del">삭제</button></div>
+   <label class="lb" style="margin-top:10px">사례<span class="lim">최대 500자</span></label><textarea class="tx sm" placeholder="상황 → 내가 한 행동 → 결과&#10;예: 원료 입고가 3일 늦어진다는 연락을 받고, 생산 순서를 먼저 바꾸고 영업팀에 바로 공유해 출고 차질을 막음"></textarea>`;
   d.querySelector('input').value=name;d.querySelector('textarea').value=ex;
   d.querySelector('.del').onclick=()=>{d.remove();syncCompBtn();};
   list.appendChild(d);bindCnt(d.querySelector('textarea'),500);syncCompBtn();
@@ -1535,7 +1571,7 @@ function applyAppealPeriodUI(){
   document.getElementById('ap_v1').classList.toggle('hidden',v2);
   document.querySelectorAll('.v2only').forEach(e=>e.classList.toggle('hidden',!v2));
   const me=currentUser&&currentUser.me;
-  document.getElementById('ap_org_box').classList.toggle('hidden',!(v2&&me&&me.teamLead));
+  document.getElementById('ap_org_box').classList.toggle('hidden',true);/* 2026-12: 조직성과 칸 삭제 */
 }
 function v2Collect(){
   const comps=[...document.querySelectorAll('#ap_comp_list .compitem')].map(d=>({name:d.querySelector('input').value.trim(),ex:d.querySelector('textarea').value.trim()})).filter(c=>c.name||c.ex);
@@ -1568,17 +1604,17 @@ function appealHtml(ap){
   const actL=(Array.isArray(r.acts)&&r.acts.length?r.acts:(r.act?[{type:r.actType,text:r.act}]:[])).map(a=>`조치(${a.type||''}): `+a.text);
   const rv=[r.miss&&'아쉬웠던 점: '+r.miss,r.cause&&'원인·배운 점: '+r.cause,...actL].filter(Boolean).join('\n');
   return kv('핵심 성과',ap.core)+(comps?`<div class="kv"><b>역량</b><span style="white-space:pre-wrap">${comps}</span></div>`:'')
-    +kv('돌아보기 및 개선',rv)+kv('향후 목표',ap.goal)+kv('조직성과 (팀장)',c.org||'');
+    +kv('돌아보기 및 개선',rv)+kv('내년에 하고 싶은 업무',ap.goal)+kv('조직성과 (팀장)',c.org||'');
 }
 
 /* ================= 2026 정식평가(H2) 평가자 항목별 평가 ================= */
 const EV_ITEMS=[
   /* 2026-10 개정: 항목 간 중복(마감·소통·품질 이중 감점)을 줄이고, 잠재력은 급여평가에서 제외 */
-  {k:'perf',name:'업무 성과',w:40,d:'맡은 목표·정기업무의 완수, 난이도를 고려한 기여 (특별 프로젝트와 사고 없이 완수한 정기업무 모두 포함)'},
-  {k:'acc', name:'업무 품질·정확성',w:20,d:'오류·재작업, 검증, 기준·절차 준수'},
-  {k:'comp',name:'직무 수행 역량',w:20,d:'전문지식 적용, 문제 해결, 독립적인 업무 수행'},
-  {k:'att', name:'책임·협업 행동',w:15,d:'진행 상황 공유, 인수인계, 문제 보고, 협업 약속 이행'},
-  {k:'pot', name:'개선·학습 실천',w:5,d:'실제 개선 실행, 피드백 반영, 학습 내용의 업무 적용'}
+  {k:'perf',name:'업무 성과',w:40,d:'[결과·정량] 무엇을 얼마나 해냈나 — 맡은 목표·정기업무의 달성 정도를 숫자(건수·금액·시간·비율)와 난이도로 판단. 특별 프로젝트와 사고 없이 끝낸 정기업무 모두 포함'},
+  {k:'acc', name:'업무 품질·정확성',w:20,d:'[결과의 질] 얼마나 정확했나 — 오류·재작업·누락 건수, 제출 전 검증, 기준·절차 준수'},
+  {k:'comp',name:'직무 수행 역량',w:20,d:'[능력·정성] 어떻게 해냈나 — 전문지식 활용, 문제를 스스로 풀어내는 힘, 혼자 맡겨도 되는 수준인지'},
+  {k:'att', name:'책임·협업 행동',w:15,d:'[태도·정성] 함께 일하는 방식 — 진행 상황 먼저 공유, 인수인계, 문제를 숨기지 않고 보고, 협업 약속 이행'},
+  {k:'pot', name:'개선·학습 실천',w:5,d:'[변화] 전보다 나아졌나 — 실제로 실행한 개선, 피드백 반영, 배운 것을 업무에 적용한 사례'}
 ];
 /* 팀장 평가(임원 → 팀장) 항목 — 이 등급이 곧 팀 등급. 팀장 어필시트의 '조직성과'(팀 성과·정책 소통·조직 혁신)와 연결 */
 const TEAM_ITEMS=[
@@ -1611,7 +1647,7 @@ function itemState(){
   const out={v:1,set:CUR_TEAM?'team':'indiv',items:rows.map((tr,i)=>({k:tr.dataset.k,w:CUR_ITEMS[i].w,g:tr.querySelector('.igr button.on')?.dataset.g||'',r:tr.querySelector('input').value.trim()}))};
   const done=out.items.every(x=>x.g);
   out.score=done?Math.round(CUR_ITEMS.reduce((a,it,i)=>a+ITEM_SC[out.items[i].g]*it.w/100,0)*100)/100:null;
-  out.reco=done?(out.score>=2.5?'A':(out.score>=1.8?'B':'C')):'';
+  out.reco=done?(out.score>=2.5?'A':out.score>=1.8?'B':out.score>=1.3?'C':'D'):'';
   return out;
 }
 function calcItems(applyGrade){
@@ -1749,25 +1785,10 @@ function applyEvalPeriodVisibility(){
   document.getElementById('ev_gauge_section').classList.toggle('hidden',!graded);
   document.getElementById('ev_items_section').classList.toggle('hidden',!isV2());
 }
-function applyGradeRules(){
-  const evaluator=document.getElementById('ev_evaluator').value;
-  const target=document.getElementById('ev_target').value;
-  const isCEO=emp(evaluator)?.group==='대표';
-  const teamPerf=isTeamPerf(emp(target));
-  const sAllowed=isCEO&&!teamPerf&&!isV2();   // 정식평가: S는 대표이사 확정 단계에서 부여
-  const sInput=document.getElementById('g_s');
-  sInput.disabled=!sAllowed;
-  const lock=document.getElementById('s_lock');
-  lock.style.display=sAllowed?'none':'block';
-  lock.textContent=teamPerf?'팀 성과는 A 상한':isV2()?'대표이사 확정 때 부여':'대표이사 전용';
-  const cap=document.getElementById('cap_note');
-  if(teamPerf){cap.className='capnote show';cap.textContent=`이 대상은 '팀장 평가 = 팀 성과'입니다. 팀 성과의 최고 배율은 A(110%)로 캡이 적용되어 S를 부여할 수 없습니다.`;}
-  else{cap.className='capnote';cap.textContent='';}
-  if(!sAllowed&&sInput.checked){document.querySelector('input[name=grade][value="B"]').checked=true;renderGauge();}
-}
+function applyGradeRules(){const cap=document.getElementById('cap_note');if(cap){cap.className='capnote';cap.textContent='';}}   // S는 대표이사 최종 확정에서만
 document.getElementById('ev_target').addEventListener('change',e=>{
   const name=e.target.value;const body=document.getElementById('ev_body');
-  if(name&&weightsRequired()&&!myWeights()){e.target.value='';body.classList.add('hidden');toast('평가를 시작하기 전에 가중치를 먼저 설정해 주세요','warn');openWeightModal();return;}
+  if(name&&weightsRequired()&&!wOk(myWeights())){e.target.value='';body.classList.add('hidden');toast('평가를 시작하기 전에 가중치를 먼저 설정해 주세요','warn');openWeightModal();return;}
   if(!name){body.classList.add('hidden');return;}
   body.classList.remove('hidden');
   const r=emp(name);document.getElementById('ev_teamname').textContent='· '+r.team;
@@ -1831,6 +1852,7 @@ function myWeights(){return WEIGHTS[wKey(period(),myEmail)]||null;}
 function weightsOf(evaluatorName){const r=ROSTER.find(x=>x.name===evaluatorName);return r?WEIGHTS[wKey(period(),r.email)]||null:null;}
 function withWeights(base,setName,wo){if(!wo||!wo[setName])return base;return base.map(it=>Object.assign({},it,{w:Number(wo[setName][it.k])||it.w}));}
 function mySets(){const list=targetsOf(varName);return{indiv:list.some(o=>!isTeamPerf(o.r)),team:list.some(o=>isTeamPerf(o.r))};}
+function wOk(wo){if(!wo)return false;const n=mySets();return (!n.indiv||!!wo.indiv)&&(!n.team||!!wo.team);}   /* 2026-12: 예전 팀장평가용 가중치만 있으면 팀원 항목 가중치를 추가로 받음 */
 function weightsRequired(){return isV2()&&!!currentUser&&currentUser.isEvaluator&&!VIEW_ONLY&&targetsOf(varName).length>0;}
 function wSummary(wo,setName,base){return base.map(it=>`${it.name} ${wo[setName][it.k]}`).join(' · ');}
 function applyWeightGate(){
@@ -1844,15 +1866,15 @@ function applyWeightGate(){
     tsel.disabled=false;return;}
   if(!weightsRequired()){bar.classList.add('hidden');tsel.disabled=false;return;}
   const wo=myWeights();
-  if(!wo){bar.className='wbar need';tsel.disabled=true;resetEvalBody();
+  if(!wOk(wo)){bar.className='wbar need';tsel.disabled=true;resetEvalBody();
     bar.innerHTML=`<b>평가를 시작하기 전에 가중치를 정해 주세요.</b> 평가 항목별 비중을 직접 정하고 저장하면, 이번 평가 기간 동안 바꿀 수 없습니다. 가중치를 저장해야 피평가자 어필시트를 볼 수 있습니다.<div style="margin-top:8px"><button class="btn primary" type="button" id="ev_weight_open">가중치 설정</button></div>`;
     document.getElementById('ev_weight_open').onclick=openWeightModal;return;}
   tsel.disabled=false;bar.className='wbar';
   bar.innerHTML=`<b>내 가중치</b> · ${fmtKstLong(wo.time)} 확정 · 변경 불가<br>${wo.indiv?'팀원 평가: '+wSummary(wo,'indiv',EV_ITEMS):''}${wo.indiv&&wo.team?'<br>':''}${wo.team?'팀장 평가: '+wSummary(wo,'team',TEAM_ITEMS):''}`;
 }
 function openWeightModal(){
-  if(document.querySelector('.wmodal')||!weightsRequired()||myWeights())return;
-  const need=mySets();
+  if(document.querySelector('.wmodal')||!weightsRequired()||wOk(myWeights()))return;
+  const need=mySets();const exW=myWeights()||{};need.indiv=need.indiv&&!exW.indiv;need.team=need.team&&!exW.team;
   const setHtml=(key,title,base,who)=>`<div class="wset" data-set="${key}"><h4>${title} <span class="hint" style="font-weight:400">${who}</span></h4><table>${base.map(it=>`<tr><td><b>${it.name}</b><small>${it.d}</small></td><td style="width:110px;text-align:right"><input type="number" min="${W_MIN}" max="${W_MAX}" step="${W_STEP}" data-k="${it.k}" value="${it.w}"> %</td></tr>`).join('')}</table><div class="sum"></div></div>`;
   const list=targetsOf(varName);
   const m=document.createElement('div');m.className='wmodal';
@@ -1871,7 +1893,7 @@ function openWeightModal(){
   m.querySelector('#w_later').onclick=()=>m.remove();
   m.querySelector('#w_save').onclick=async()=>{
     if(!check())return;
-    const o={v:1,type:'weights'};m.querySelectorAll('.wset').forEach(ws=>{o[ws.dataset.set]={};ws.querySelectorAll('input').forEach(i=>o[ws.dataset.set][i.dataset.k]=Number(i.value));});
+    const o={v:1,type:'weights'};if(exW.indiv)o.indiv=exW.indiv;if(exW.team)o.team=exW.team;m.querySelectorAll('.wset').forEach(ws=>{o[ws.dataset.set]={};ws.querySelectorAll('input').forEach(i=>o[ws.dataset.set][i.dataset.k]=Number(i.value));});
     const txt=[o.indiv&&'팀원 평가: '+wSummary(o,'indiv',EV_ITEMS),o.team&&'팀장 평가: '+wSummary(o,'team',TEAM_ITEMS)].filter(Boolean).join('\n');
     if(!confirm(`아래 가중치로 저장합니다. 저장 후에는 바꿀 수 없습니다.\n\n${txt}`))return;
     const btn=m.querySelector('#w_save');btn.disabled=true;btn.textContent='저장 중...';
@@ -1880,12 +1902,13 @@ function openWeightModal(){
   };
 }
 async function saveMyWeights(o,txt){
-  if(myWeights())throw new Error('이미 저장된 가중치가 있습니다');
+  const exW=myWeights();if(exW&&wOk(exW))throw new Error('이미 저장된 가중치가 있습니다');
   if(!GS.lists||!GS.lists['평가기록'])throw new Error('평가기록에 쓰기 권한이 없습니다. 관리자에게 문의해 주세요.');
   await refreshGraphToken();
   const me=ROSTER.find(r=>r.email===myEmail)||{};const at=new Date().toISOString();
   const fields={Title:period(),field_1:myEmail,field_2:varName,field_3:me.team||'',field_4:myEmail,field_5:varName,
     field_6:'가중치',field_7:'',field_8:0,field_9:txt,field_10:'확정',field_11:at,ItemEval:JSON.stringify(o)};
+  if(exW&&exW.spId){await updateItem(GS.token,GS.siteId,GS.lists['평가기록'],exW.spId,fields);WEIGHTS[wKey(period(),myEmail)]=Object.assign({},o,{spId:exW.spId,time:at});return;}
   const res=await createItem(GS.token,GS.siteId,GS.lists['평가기록'],fields);
   WEIGHTS[wKey(period(),myEmail)]=Object.assign({},o,{spId:res.id,time:at});
 }
@@ -1905,34 +1928,46 @@ document.querySelectorAll('input[name=grade]').forEach(i=>i.addEventListener('ch
 
 function renderGauge(){
   const target=document.getElementById('ev_target').value;
-  const r=emp(target);if(!r)return;const team=r.team;
-  const exempt=forceExemptTeam(team);
-  // 현재 화면 등급 반영한 팀 등급 집계 (관리직·임원 평가대상만)
-  const grades={};ROSTER.filter(x=>evalScope(x)&&x.team===team).forEach(x=>{
-    const rec=LOG.filter(l=>l.kind==='eval'&&l.empName===x.name&&l.period===period()).slice(-1)[0];
-    if(rec)grades[x.name]=rec.grade;});
-  const cur=[...document.querySelectorAll('input[name=grade]')].find(i=>i.checked)?.value||'B';
-  grades[target]=cur;
-  // 별도재원: S 제외하고 가중평균 계산
-  let vals=Object.values(grades).filter(gr=>gr!=='S');
-  const n=vals.length;const avg=n?vals.reduce((a,gr)=>a+FACTOR[gr],0)/n:1.0;
-  const lo=0.85,hi=1.20;const pct=Math.max(0,Math.min(1,(avg-lo)/(hi-lo)))*100;
-  const basePct=((1.00-lo)/(hi-lo))*100;
-  const gauge=document.getElementById('ev_gauge');const marker=document.getElementById('ev_marker');
-  gauge.querySelector('.baseline').style.left=basePct+'%';
-  marker.style.left=pct+'%';marker.textContent=avg.toFixed(2);
-  const over=!exempt&&avg>1.0009;gauge.classList.toggle('over',over);
-  // 분포 pill (고정 목표비율 없음 — 인원수 기준 집계)
-  const cnt={S:0,A:0,B:0,C:0};Object.values(grades).forEach(gr=>cnt[gr]++);
-  const total=Object.values(grades).length;
-  document.getElementById('ev_dist').innerHTML=
-    pill('S',cnt.S,'별도재원')+pill('A',cnt.A,'')+pill('B',cnt.B,'')+pill('C',cnt.C,'')
-    +`<div class="dpill tgt"><b>${total}</b><span>평가 인원</span></div>`;
+  const r=emp(target);if(!r)return;
+  const evaluator=document.getElementById('ev_evaluator').value;
+  const list=targetsOf(evaluator).map(o=>o.r);
+  const cur=[...document.querySelectorAll('input[name=grade]')].find(i=>i.checked)?.value||'';
+  const rows=list.map(x=>{const rec=EVALS.filter(e=>e.period===period()&&e.targetEmail===x.email&&e.evaluatorName===evaluator&&!FIN_STAGES.includes(e.evalStage)).slice(-1)[0];
+    const isCur=x.name===target;return{x,g:isCur?cur:((rec&&rec.grade)||''),st:isCur?'cur':rec?(rec.status==='제출완료'?'done':'draft'):'none'};});
+  const d=distCheck(rows.map(o=>o.g),list.length);
+  const exempt=forceExemptTeam(r.team);
+  document.getElementById('ev_teamname').textContent=`· ${evaluator} 평가 대상 ${list.length}명 · 비율 ${ratioText()}`;
+  const overG=new Set();let cum=0;['A','B','C'].forEach(g=>{cum+=d.c[g];if(cum>d.caps[g])overG.add(g);});
+  document.getElementById('ev_dist').innerHTML=GRADES4.map(g=>`<div class="dpill ${overG.has(g)?'over':''}"><b>${d.c[g]}<small> / ${d.tgt[g]}</small></b><span><span class="gd ${g}" style="font-size:10px">${g}</span> 기준 ${d.tgt[g]}명</span></div>`).join('')
+    +`<div class="dpill tgt"><b>${rows.filter(o=>o.g).length}/${list.length}</b><span>등급 입력</span></div>`;
+  const tag={cur:'지금',done:'제출',draft:'작성 중'};
+  const col=(title,ppl,cls)=>`<div class="dcol ${cls||''}"><div class="dh">${title} <small>${ppl.length}명</small></div>${ppl.map(o=>`<span class="dname ${o.st}">${esc(o.x.name)}${tag[o.st]?`<small>${tag[o.st]}</small>`:''}</span>`).join('')||'<span class="hint">-</span>'}</div>`;
+  document.getElementById('ev_people').innerHTML=GRADES4.map(g=>col(`<span class="gd ${g}">${g}</span>`,rows.filter(o=>o.g===g),overG.has(g)?'over':'')).join('')
+    +col('미입력',rows.filter(o=>!o.g),'none');
   const v=document.getElementById('ev_verdict');
-  if(exempt){v.className='verdict ok';v.innerHTML=`ℹ 이 팀(${team})은 강제분포·예산중립 검증 예외 팀입니다 — 등급을 자유롭게 부여할 수 있습니다. (참고 가중평균 ${avg.toFixed(3)})`;}
-  else if(over){v.className='verdict over';v.innerHTML=`⚠ 팀 가중평균 ${avg.toFixed(3)} — 예산(100%) 초과. A↓ 또는 C↑로 재조정이 필요합니다. (S는 계산 제외)`;}
-  else{v.className='verdict ok';v.innerHTML=`✓ 팀 가중평균 ${avg.toFixed(3)} — 예산 범위 내(≤100%, B에 수렴). S는 별도재원으로 제외됨.`;}
+  const capLine=`${list.length}명 기준 A 최대 ${d.caps.A}명 · A+B 최대 ${d.caps.B}명 · A~C 최대 ${d.caps.C}명`;
+  if(exempt){v.className='verdict ok';v.innerHTML=`ℹ 이 팀(${esc(r.team)})은 분포 검증 예외 팀입니다 — 등급을 자유롭게 부여할 수 있습니다. (${capLine})`;}
+  else if(!d.ok){v.className='verdict over';v.innerHTML=`⚠ 분포 초과 — ${overText(d)}. 위 등급 인원을 줄여 주세요. (${capLine} · 2차·3차 평가에서 조정될 수 있습니다)`;}
+  else{v.className='verdict ok';v.innerHTML=`✓ 분포 기준 이내 — ${capLine}`;}
 }
+function openEvalCombo(){
+  const evaluator=document.getElementById('ev_evaluator').value;const target=document.getElementById('ev_target').value;
+  const list=targetsOf(evaluator).map(o=>o.r);if(!list.length)return;
+  const recOf=x=>EVALS.filter(e=>e.period===period()&&e.targetEmail===x.email&&e.evaluatorName===evaluator&&!FIN_STAGES.includes(e.evalStage)).slice(-1)[0];
+  const cur=[...document.querySelectorAll('input[name=grade]')].find(i=>i.checked)?.value||'';
+  const gFn=x=>x.name===target?cur:((recOf(x)||{}).grade||'');
+  const sFn=x=>{if(x.name===target){const st=itemState();return st.score;}const o=parseJ((recOf(x)||{}).itemEval)||{};return o.score==null?null:Number(o.score);};
+  const allowed=x=>{const rc=recOf(x);return x.name!==target&&rc&&rc.status==='제출완료'?[rc.grade]:GRADES4;};
+  PLAN_REG=[];
+  showComboModal(`${evaluator} · 1차 평가`,[comboBlock(`내 평가 대상 ${list.length}명`,list,gFn,{allowed,scoreFn:sFn,apply:VIEW_ONLY?null:evalApply,nTot:list.length})]);
+}
+function evalApply(moves){
+  const target=document.getElementById('ev_target').value;const others=[];
+  moves.forEach(m=>{if(m.r.name===target){const i=document.querySelector(`input[name=grade][value="${m.to}"]`);if(i&&!i.disabled)i.checked=true;}else others.push(`${m.r.name} → ${m.to}`);});
+  renderGauge();
+  if(others.length)alert('지금 열려 있는 사람의 등급만 바로 바뀌었습니다.\n아래 사람은 왼쪽 목록에서 열어 직접 바꾼 뒤 저장해 주세요 (제출 완료된 평가는 바꿀 수 없습니다).\n\n'+others.join('\n'));
+}
+document.getElementById('ev_combo').addEventListener('click',openEvalCombo);
 function pill(g,c,note){return`<div class="dpill"><b>${c}</b><span><span class="gd ${g}" style="font-size:10px">${g}</span> ${note||''}</span></div>`;}
 
 function evalPayload(){const evaluator=document.getElementById('ev_evaluator').value;const target=document.getElementById('ev_target').value;
@@ -1972,18 +2007,7 @@ document.getElementById('ev_submit').addEventListener('click',async()=>{
 });
 
 /* S 부여 가드: (1)팀 성과 A캡 (2)대표 전용 (3)전사 5% 상한 */
-function guardGrade(p){
-  if(p.grade!=='S')return true;
-  if(isTeamPerf(emp(p.empName))){toast('팀 성과(팀장 평가)의 최고 등급은 A입니다. S를 부여할 수 없습니다','bad');return false;}
-  if(emp(p.evaluator)?.group!=='대표'){toast('S등급은 대표이사만 부여할 수 있습니다','bad');return false;}
-  const total=scoredEvaluees().length;
-  const maxS=Math.max(0,Math.floor(total*S_CAP_RATIO));
-  const existingS=LOG.filter(l=>l.kind==='eval'&&l.period===p.period&&l.grade==='S'&&l.empName!==p.empName).length;
-  if(existingS+1>maxS){
-    return confirm(`⚠ S등급은 전사 인원의 5% 이하로 제한됩니다.\n(전사 피평가 ${total}명 기준 권장 상한 ${maxS}명)\n\n현재 부여 예정 포함 ${existingS+1}명째입니다. 대표이사 재량으로 진행하시겠습니까?`);
-  }
-  return true;
-}
+function guardGrade(p){if(p.grade==='S'){toast('S등급은 대표이사 최종 확정에서만 부여합니다','bad');return false;}return true;}
 
 /* ================= 제출 공통 (Microsoft Graph → SharePoint 리스트) ================= */
 /* 주의: SharePoint 내부 필드명이 field_N이라 쓰기(POST/PATCH) 시에도 field_N 키를 사용해야 함. */
@@ -2039,32 +2063,23 @@ function renderAgg(){
   body.innerHTML=rows.length?rows.map(x=>`<tr>
     <td>${x.period}</td><td>${x.kind==='appeal'?'어필':'평가'}</td><td>${x.empName}</td><td>${x.empTeam}</td>
     <td>${x.kind==='eval'?x.evaluator+' / '+x.evalStage:'—'}</td>
-    <td>${x.grade?`<span class="gd ${x.grade}">${x.grade}</span>`:'—'}</td>
+    <td>${x.grade?`<span class="gd ${dispG(x.grade)}">${dispG(x.grade)}</span>`:'—'}</td>
     <td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.kind==='appeal'?(x.core||''):(x.comment||''))}</td>
     <td>${(x.submittedAt||'').slice(0,16).replace('T',' ')}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">아직 제출된 기록이 없습니다.</td></tr>';
-  // 팀별 예산 게이지 (관리직·임원 평가대상만, 팀별 개별 운영 — 팀 간 합산 없음)
+  // 팀별 분포 (제출된 1차 등급 기준, 참고)
   const teams=[...new Set(ROSTER.filter(evalScope).map(r=>r.team))];
   const g2=document.getElementById('agg_gauges');g2.innerHTML='';
   teams.forEach(team=>{
-    const exempt=forceExemptTeam(team);
     const members=ROSTER.filter(r=>evalScope(r)&&r.team===team);
-    const graded=members.map(m=>LOG.filter(l=>l.kind==='eval'&&l.empName===m.name&&l.period===period()).slice(-1)[0]?.grade).filter(Boolean);
-    if(!graded.length)return;
-    let vals=graded.filter(x=>x!=='S'); // 별도재원: S 제외
-    const avg=vals.length?vals.reduce((a,x)=>a+FACTOR[x],0)/vals.length:1;
-    const over=!exempt&&avg>1.0009;
-    g2.insertAdjacentHTML('beforeend',
-      `<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--glass-edge)">
-        <div style="width:110px;font-size:12.5px;font-weight:700;color:var(--brand2)">${team}${exempt?' <span class="hint" style="font-weight:600">· 예외</span>':''}</div>
-        <div style="flex:1;height:10px;background:var(--track);border-radius:6px;position:relative">
-          <div style="position:absolute;left:${Math.max(0,Math.min(100,(avg-0.85)/0.35*100))}%;top:-3px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%);background:${exempt?'var(--brand1)':(over?'var(--bad)':'var(--ok)')}"></div>
-          <div style="position:absolute;left:${(1-0.85)/0.35*100}%;top:-4px;bottom:-4px;width:2px;background:var(--brand2)"></div>
-        </div>
-        <div style="width:64px;text-align:right;font-weight:800;font-size:13px;color:${exempt?'var(--brand1)':(over?'var(--bad)':'var(--ok)')}">${avg.toFixed(3)}</div>
-        <div style="width:70px;font-size:11px;color:var(--muted)">${graded.length}명 평가</div>
-      </div>`);
+    const graded=members.map(m=>(EVALS.filter(e=>e.period===period()&&e.targetEmail===m.email&&e.status==='제출완료'&&!FIN_STAGES.includes(e.evalStage)).slice(-1)[0]||{}).grade).filter(Boolean);
+    if(!graded.length)return;const d=distCheck(graded,members.length);
+    g2.insertAdjacentHTML('beforeend',`<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--glass-edge);font-size:12.5px">
+        <div style="width:110px;font-weight:700;color:var(--brand2)">${esc(team)}</div>
+        <div style="flex:1"><b>${cntText(d)}</b> <span class="hint">· ${tgtText(d)}</span></div>
+        <div style="width:80px;font-weight:800;color:${d.ok?'var(--ok)':'var(--bad)'}">${d.ok?'이내':'분포 초과'}</div>
+        <div style="width:70px;font-size:11px;color:var(--muted)">${graded.length}/${members.length}명</div></div>`);
   });
-  if(!g2.innerHTML)g2.innerHTML='<div class="empty">평가가 입력되면 팀별 예산 게이지가 표시됩니다.</div>';
+  if(!g2.innerHTML)g2.innerHTML='<div class="empty">평가가 제출되면 팀별 분포가 표시됩니다.</div>';
 }
 /* ================= 대표이사 최종 확정 (정식평가) =================
    팀원은 1차(팀장/직할 임원), 팀장은 팀 평가(임원)에서만 평가받는다. 대표이사는 전체 현황을 보고
@@ -2079,131 +2094,146 @@ let FIN_DIRTY=false, FIN_ONLYEX=false;
 function finRec(stage,key){return FIN[stage+'|'+key+'|'+period()]||null;}
 function finActive(x){return !!(x&&x.status!=='취소');}
 function finConfirmed(){const c=finRec('최종확정','confirm');return !!(c&&c.status==='확정');}
+/* ===== 등급 체계 S·A·B·C·D + 분포 비율 (2026-12) =====
+   · 평가자(1차)·임원(2차)은 A·B·C·D만 사용. S는 대표이사 최종 확정에서만 부여하며 대표이사 화면에만 보인다.
+   · 분포 = 관리자가 설정 탭에서 정하는 A·B·C·D 비율(기본 25/40/25/10). 위 등급부터 누적 상한으로 판정:
+     A ≤ n×A%, A+B ≤ n×(A+B)%, A+B+C ≤ n×(A+B+C)% (반올림). 넘으면 '분포 초과'. S는 계산에서 제외. */
+const GRADES4=['A','B','C','D'];
+const RATIO_DEFAULT={A:25,B:40,C:25,D:10};
+function ratioCfg(){const raw=String(SETTINGS['등급비율']||'').trim();const o={...RATIO_DEFAULT};
+  const nums=raw.match(/\d+(?:\.\d+)?/g);if(nums&&nums.length>=4)GRADES4.forEach((g,i)=>o[g]=+nums[i]);return o;}
+function ratioText(){const r=ratioCfg();return `A ${r.A}% · B ${r.B}% · C ${r.C}% · D ${r.D}%`;}
+function distCaps(n){const r=ratioCfg();const tot=GRADES4.reduce((a,g)=>a+r[g],0)||100;let cum=0;const caps={};
+  ['A','B','C'].forEach(g=>{cum+=r[g];caps[g]=Math.round(n*cum/tot+1e-9);});caps.D=n;return caps;}
+function distCheck(gs,nTot){
+  const list=gs.filter(g=>g&&g!=='S');const n=nTot||list.length;const c={A:0,B:0,C:0,D:0};list.forEach(g=>{if(c[g]!=null)c[g]++;});
+  const caps=distCaps(n);const tgt={A:caps.A,B:caps.B-caps.A,C:caps.C-caps.B,D:n-caps.C};
+  const over=[];let cum=0;['A','B','C'].forEach(g=>{cum+=c[g];if(cum>caps[g])over.push({g,cum,cap:caps[g]});});
+  return{n,c,caps,tgt,ok:!over.length,over};}
+function overText(d){return d.over.map(o=>`${o.g==='A'?'A':o.g==='B'?'A+B':'A~C'} ${o.cum}명 (최대 ${o.cap}명)`).join(' · ');}
+function tgtText(d){return `기준 A ${d.tgt.A} · B ${d.tgt.B} · C ${d.tgt.C} · D ${d.tgt.D}명`;}
+function cntText(d){return `A ${d.c.A} · B ${d.c.B} · C ${d.c.C} · D ${d.c.D}`;}
+function showS(){return !!(currentUser&&currentUser.isCEO);}
+function dispG(g){return g==='S'&&!showS()?'A':g;}
+
 function finTeams(){
   const ev=evaluees();const teams=[...new Set(ev.map(r=>r.team))];
-  return teams.map(t=>{const lead=ev.find(r=>r.team===t&&r.teamLead)||null;const members=ev.filter(r=>r.team===t&&!r.teamLead);
+  return teams.map(t=>{const lead=ev.find(r=>r.team===t&&r.teamLead)||null;
+    const members=[...(lead?[lead]:[]),...ev.filter(r=>r.team===t&&!r.teamLead)];   // 팀장도 일반 피평가자(임원 1차)
     return{team:t,lead,members,execName:lead?lead.e1:((members[0]&&members[0].e1)||''),direct:!lead};});
 }
 function subRec(r){return EVALS.filter(x=>x.period===period()&&x.targetEmail===r.email&&x.status==='제출완료').slice(-1)[0]||null;}
 function g1of(r){const x=subRec(r);return x?x.grade:'';}
 function infoOf(r){const o=parseJ(subRec(r)&&subRec(r).itemEval)||{};return{score:o.score,reco:o.reco};}
 function finLoadDraft(){
-  FD={adj:{},team:{},over:{},S:[]};
-  evaluees().filter(r=>!r.teamLead).forEach(r=>{const x=finRec('최종',r.email);if(!finActive(x))return;
+  FD={adj:{},over:{},S:[]};
+  evaluees().forEach(r=>{const x=finRec('최종',r.email);if(!finActive(x))return;
     if(x.grade==='S')FD.S.push(r.email);else if(x.grade)FD.adj[r.email]={grade:x.grade,reason:x.comment||''};});
-  finTeams().forEach(T=>{const x=finRec('팀등급','team:'+T.team);if(finActive(x)&&x.grade)FD.team[T.team]={grade:x.grade,reason:x.comment||''};
-    const o=finRec('팀예외','team:'+T.team);if(finActive(o)&&o.comment)FD.over[T.team]=o.comment;});
+  finTeams().forEach(T=>{const o=finRec('팀예외','team:'+T.team);if(finActive(o)&&o.comment)FD.over[T.team]=o.comment;});
   FIN_DIRTY=false;
 }
-function teamFinalOf(T){const d=FD.team[T.team];if(d&&d.grade)return d.grade;return T.lead?baseOf(T.lead):'';}
 function memberFinal(r){if(FD.S.includes(r.email))return'S';const a=FD.adj[r.email];if(a&&a.grade)return a.grade;return baseOf(r);}   // 기준 = 임원 조율 등급(없으면 1차)
 function memberChanged(r){const f=memberFinal(r);return !!f&&f!=='S'&&f!==baseOf(r);}
 function memberReasonOk(r){return !memberChanged(r)||((FD.adj[r.email]||{}).reason||'').trim().length>0;}
-function teamChanged(T){const d=FD.team[T.team];return !!(d&&d.grade&&(T.direct||d.grade!==baseOf(T.lead)));}
-function teamReasonOk(T){if(T.direct)return !!teamFinalOf(T);const d=FD.team[T.team];return !(d&&d.grade&&d.grade!==baseOf(T.lead))||((d.reason||'').trim().length>0);}
-function teamAvgOf(T,fn){const fs=T.members.map(fn).filter(g=>g&&g!=='S').map(g=>FACTOR[g]);return fs.length?fs.reduce((a,b)=>a+b,0)/fs.length:null;}
-function poolOkFor(T){const P=poolTeams(T.execName);if(P.length<2)return false;const a=avgOf(P.flatMap(pm),poolFinal);return a==null||a<=1.0009;}   // 같은 임원 담당 팀 합산
-function teamOverOk(T){const a=teamAvgOf(T,memberFinal);return a==null||a<=1.0009||poolOkFor(T)||((FD.over[T.team]||'').trim().length>0);}
-function finFlags(r){const x=subRec(r);if(!x)return['미제출'];const i=infoOf(r);const f=[];if(i.reco&&i.reco!==x.grade)f.push(`추천 ${i.reco} ≠ ${x.grade}`);if(x.grade==='C')f.push('C 등급');return f;}
+function teamDist(T,fn){return distCheck(T.members.map(fn));}
+function poolOkFor(T){const P=poolTeams(T.execName);if(P.length<2)return false;return distCheck(P.flatMap(pm).map(memberFinal)).ok;}   // 같은 임원 담당 팀 합산
+function teamOverOk(T){return teamDist(T,memberFinal).ok||poolOkFor(T)||((FD.over[T.team]||'').trim().length>0);}
+function finFlags(r){const x=subRec(r);if(!x)return['미제출'];const i=infoOf(r);const f=[];if(i.reco&&i.reco!==x.grade)f.push(`추천 ${i.reco} ≠ ${x.grade}`);if(x.grade==='D')f.push('D 등급');return f;}
 function sCap(){return Math.max(0,Math.floor(evaluees().length*S_CAP_RATIO));}
-function kpiOf(T){if(!T.lead)return'';const a=APPEALS.find(x=>x.period===period()&&x.targetEmail===T.lead.email);const o=parseJ(a&&a.collab)||{};return((o.org||'').split('\n')[0]||'');}
 const pct=v=>v==null?'-':(v*100).toFixed(1)+'%';
+function winNote(kind){const w=windowOf(kind);if(w.open)return'';return `<div class="fin-note">${esc(windowMsg(w))}${currentUser&&currentUser.isAdmin?' (관리자는 기간 밖에서도 저장할 수 있습니다)':''}</div>`;}
 
 function renderFinal(){
   const box=document.getElementById('fin_body');if(!box)return;
   if(!isV2()){box.innerHTML='<div class="empty">최종 확정은 2026 정식 평가부터 사용합니다. 위쪽 평가기간을 정식 평가로 바꿔 주세요.</div>';return;}
   if(!FD)finLoadDraft();
+  const ceo=showS();
   const L=finConfirmed();const cap=sCap();const teams=finTeams();const ev=evaluees();
-  const pendM=ev.filter(r=>!r.teamLead&&!subRec(r)).length,pendL=ev.filter(r=>r.teamLead&&!subRec(r)).length;
-  const byExec={};teams.forEach(T=>{const k=T.direct?'대표이사':T.execName;(byExec[k]=byExec[k]||[]).push(T);});
-  const chips=Object.entries(byExec).map(([e,ts])=>`<span class="fin-chip"><b>${esc(e)}</b> ${ts.map(T=>{const g=T.direct?teamFinalOf(T):baseOf(T.lead);return `${esc(T.team)} <span class="gd ${g}">${g||'-'}</span>`;}).join(' · ')}</span>`).join('');
+  const pend=ev.filter(r=>!subRec(r)).length;
+  const execs=[...new Set(teams.map(T=>T.execName))].filter(Boolean);
+  const chips=execs.map(e=>{const d=distCheck(poolTeams(e).flatMap(pm).map(memberFinal));
+    return `<span class="fin-chip"><b>${esc(e)}</b> ${poolTeams(e).map(T=>esc(T.team)).join('·')} <span class="${d.ok?'':'bad'}">${cntText(d)}</span></span>`;}).join('');
+  const all=distCheck(ev.map(memberFinal));
   const cards=teams.map(T=>{
-    const lx=T.lead&&subRec(T.lead);const tg=teamFinalOf(T);const d=FD.team[T.team]||{};const avg=teamAvgOf(T,memberFinal),avg1=teamAvgOf(T,g1of);
+    const d=teamDist(T,memberFinal),d1=teamDist(T,g1of);
     const rows=T.members.map(r=>{
       const x=subRec(r);const i=infoOf(r);const fl=finFlags(r);const fg=memberFinal(r);const ch=memberChanged(r);
       if(FIN_ONLYEX&&!fl.length&&!ch&&fg!=='S')return'';
       const sDis=L||(fg!=='S'&&FD.S.length>=cap);
-      return `<tr class="${ch||fg==='S'?'chg':''}"><td><b class="fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(r.name)}</b> <span class="hint">${esc(r.rank)}</span></td>
+      const lockS=fg==='S'&&!ceo;   // 관리자 화면: S는 A로 보이고 바꿀 수 없음
+      const opts=(ceo?['S',...GRADES4]:GRADES4).map(g=>`<option value="${g}" ${dispG(fg)===g?'selected':''} ${g==='S'&&sDis?'disabled':''}>${g}${x&&g===baseOf(r)?(execAdjRec(r)?' (임원)':' (1차)'):''}</option>`).join('');
+      return `<tr class="${ch||(fg==='S'&&ceo)?'chg':''}"><td><b class="fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(r.name)}</b> <span class="hint">${esc(r.rank)}${r.teamLead?' · 팀장':''}</span></td>
         <td style="text-align:center;white-space:nowrap">${x?`<span class="gd ${x.grade}">${x.grade}</span>`:'-'}${execAdjRec(r)?` → <span class="gd ${execAdjRec(r).grade}" title="임원 조율: ${esc(execAdjRec(r).comment||'')}">${execAdjRec(r).grade}</span><small class="hint"> 임원</small>`:''}</td>
         <td>${i.score!=null?Number(i.score).toFixed(2):'-'} <span class="hint">추천 ${i.reco||'-'}</span></td>
-        <td>${fl.map(f=>`<span class="ftag ${f.startsWith('C')||f==='미제출'?'bad':''}">${f}</span>`).join(' ')}</td>
+        <td>${fl.map(f=>`<span class="ftag ${f.startsWith('D')||f==='미제출'?'bad':''}">${f}</span>`).join(' ')}</td>
         <td class="fcmt fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(x?x.comment:'미제출')}</td>
-        <td><select class="fsel" data-m="${esc(r.email)}" ${L||!x?'disabled':''}>${['S','A','B','C'].map(g=>`<option value="${g}" ${fg===g?'selected':''} ${g==='S'&&sDis?'disabled':''}>${g}${x&&g===baseOf(r)?(execAdjRec(r)?' (임원)':' (1차)'):''}</option>`).join('')}</select></td>
-        <td>${ch?`<input class="tx fin-in" data-mr="${esc(r.email)}" placeholder="조정 사유 (필수)" value="${esc((FD.adj[r.email]||{}).reason||'')}" ${L?'disabled':''}>`:fg==='S'?'<span class="hint">S 부여 (별도 재원)</span>':''}</td></tr>`;}).join('');
+        <td><select class="fsel" data-m="${esc(r.email)}" ${L||!x||lockS?'disabled':''}>${opts}</select></td>
+        <td>${ch?`<input class="tx fin-in" data-mr="${esc(r.email)}" placeholder="조정 사유 (필수)" value="${esc((FD.adj[r.email]||{}).reason||'')}" ${L?'disabled':''}>`:(fg==='S'&&ceo)?'<span class="hint">S 부여 (대표이사 전용)</span>':''}</td></tr>`;}).join('');
+    const pOk=poolOkFor(T);
     return `<div class="fin-team">
-      <div class="fin-th"><div><b class="fin-tn">${esc(T.team)}</b> <span class="hint">${T.direct?`임원 직할 · ${esc(T.execName)}`:`팀장 ${esc(T.lead.name)} · 팀 평가 ${esc(T.execName)}`}</span>${T.members.length||poolTeams(T.execName).length>=2?` <button class="btn combo-btn" type="button" data-combo="${esc(T.team)}">경우의 수</button>`:''}${T.lead?` <button class="btn combo-btn" type="button" data-det="${esc(T.lead.email)}">팀장 어필·평가 보기</button>`:''}
-          ${kpiOf(T)?`<div class="hint" style="margin-top:3px">${esc(kpiOf(T))}</div>`:''}</div>
-        <div class="fin-tg"><div class="hint">${T.direct?'팀 평가 없음 (임원 직할) — 대표이사가 정함':lx?`팀 평가 ${lx.grade}${execAdjRec(T.lead)?` → <b>임원 조율 ${execAdjRec(T.lead).grade}</b> (${esc(execAdjRec(T.lead).comment||'')})`:''} · ${(()=>{const i=infoOf(T.lead);return i.score!=null?Number(i.score).toFixed(2)+' · 추천 '+i.reco:'';})()}`:'<span class="ftag bad">팀 평가 미제출</span>'}</div>
-          <label><b>팀 등급${T.direct?'':' = 팀장 등급'}</b> <select class="fsel" data-t="${esc(T.team)}" ${L||(!T.direct&&!lx)?'disabled':''}>${T.direct&&!tg?'<option value="">선택</option>':''}${['A','B','C'].map(g=>`<option ${tg===g?'selected':''}>${g}</option>`).join('')}</select></label>
-          ${teamChanged(T)&&!T.direct?`<input class="tx fin-in" data-tr="${esc(T.team)}" placeholder="팀 등급 조정 사유 (필수)" value="${esc(d.reason||'')}" ${L?'disabled':''}>`:''}</div></div>
-      <div class="fin-stat">팀원 가중평균 <b class="${avg!=null&&avg>1.0009?'bad':''}">${pct(avg)}</b> <span class="hint">(1차 ${pct(avg1)})</span></div>
-      ${avg!=null&&avg>1.0009&&poolOkFor(T)?`<div class="hint" style="margin:4px 0">이 팀은 100%를 넘지만 ${esc(T.execName)} 담당 팀 합산이 100% 이하라 괜찮습니다.</div>`:''}
-      ${avg!=null&&avg>1.0009&&!poolOkFor(T)?`<div class="fin-over"><span class="ftag bad">100% 초과</span> 등급을 다시 나누거나 예외 사유를 적어 주세요 <input class="tx fin-in" data-over="${esc(T.team)}" placeholder="예외 인정 사유" value="${esc(FD.over[T.team]||'')}" ${L?'disabled':''}></div>`:''}
-      ${T.members.length?`<div style="overflow:auto"><table class="fin"><thead><tr><th>팀원</th><th>1차 → 임원</th><th>점수</th><th>확인할 점</th><th>1차 피드백</th><th>최종</th><th style="width:22%">사유</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="hint">표시할 사람이 없습니다</td></tr>'}</tbody></table></div>`:'<div class="hint">팀원 평가 대상 없음</div>'}
+      <div class="fin-th"><div><b class="fin-tn">${esc(T.team)}</b> <span class="hint">${T.lead?`팀장 ${esc(T.lead.name)} · `:''}담당 임원 ${esc(T.execName)}</span> <button class="btn combo-btn" type="button" data-combo="${esc(T.team)}">경우의 수</button></div></div>
+      <div class="fin-stat">분포 <b class="${d.ok?'':'bad'}">${cntText(d)}</b> <span class="hint">· ${tgtText(d)} · 1차 ${cntText(d1)}</span></div>
+      ${!d.ok&&pOk?`<div class="hint" style="margin:4px 0">이 팀은 분포를 넘지만 ${esc(T.execName)} 담당 팀 합산이 기준 이내라 괜찮습니다.</div>`:''}
+      ${!d.ok&&!pOk?`<div class="fin-over"><span class="ftag bad">분포 초과</span> ${overText(d)} — 등급을 다시 나누거나 예외 사유를 적어 주세요 <input class="tx fin-in" data-over="${esc(T.team)}" placeholder="예외 인정 사유" value="${esc(FD.over[T.team]||'')}" ${L?'disabled':''}></div>`:''}
+      <div style="overflow:auto"><table class="fin"><thead><tr><th>이름</th><th>1차 → 임원</th><th>점수</th><th>확인할 점</th><th>1차 피드백</th><th>최종</th><th style="width:22%">사유</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="hint">표시할 사람이 없습니다</td></tr>'}</tbody></table></div>
     </div>`;}).join('');
-  const nFlag=ev.filter(r=>!r.teamLead&&subRec(r)&&finFlags(r).length).length;
-  const nChg=ev.filter(r=>!r.teamLead&&memberChanged(r)).length+teams.filter(teamChanged).length;
+  const nFlag=ev.filter(r=>subRec(r)&&finFlags(r).length).length;
+  const nChg=ev.filter(memberChanged).length;
   const checks=[
-    ['팀원 1차 · 팀장 팀 평가 모두 제출',pendM===0&&pendL===0,`팀원 미제출 ${pendM}명 · 팀장 미제출 ${pendL}명`],
-    ['모든 팀 등급 확정 (바꾼 팀·임원 직할 팀)',teams.every(teamReasonOk),''],
-    ['조정한 개인 등급 사유 입력',ev.filter(r=>!r.teamLead).every(memberReasonOk),''],
-    ['팀원 가중평균 100% 이하 (임원 담당 팀은 합산 기준, 넘으면 예외 사유)',teams.every(teamOverOk),''],
-    [`S ${FD.S.length}/${cap}명 이내`,FD.S.length<=cap,'']
+    ['1차 평가 모두 제출',pend===0,`미제출 ${pend}명`],
+    ['조정한 등급 사유 입력',ev.every(memberReasonOk),''],
+    ['팀 분포 기준 이내 (임원 담당 팀은 합산 기준, 넘으면 예외 사유)',teams.every(teamOverOk),''],
+    [`S ${FD.S.length}/${cap}명 이내`,FD.S.length<=cap,'',!ceo]
   ];
   const allOk=checks.every(c=>c[1]);
-  const execs=[...new Set(teams.filter(T=>T.members.length).map(T=>T.execName))].filter(Boolean);
   const execLine=execs.map(e=>`${esc(e)} ${execDone(e)?'✓':'·'}`).join('  ');
-  box.innerHTML=`${currentUser&&!currentUser.isCEO?'<div class="fin-note">관리자 계정입니다. 저장·확정하면 입력자(관리자)가 함께 기록됩니다. 실제 결정은 대표이사가 하도록 해 주세요.</div>':''}
-    <div class="fin-sum"><div><b>${ev.length}</b><span>평가 대상</span></div><div><b>${ev.length-pendM-pendL}/${ev.length}</b><span>평가 제출</span></div><div><b>${nFlag}</b><span>확인할 점</span></div><div><b>${nChg}</b><span>대표이사 조정</span></div><div><b>${FD.S.length}/${cap}</b><span>S (5% 이내)</span></div></div>
-    <div class="fin-chips"><span class="hint">평가자별 팀 등급</span>${chips}</div>
+  box.innerHTML=`${winNote('final')}${currentUser&&!currentUser.isCEO?'<div class="fin-note">관리자 계정입니다. 저장·확정하면 입력자(관리자)가 함께 기록됩니다. 실제 결정은 대표이사가 하도록 해 주세요.</div>':''}
+    <div class="fin-sum"><div><b>${ev.length}</b><span>평가 대상</span></div><div><b>${ev.length-pend}/${ev.length}</b><span>1차 제출</span></div><div><b>${nFlag}</b><span>확인할 점</span></div><div><b>${nChg}</b><span>대표이사 조정</span></div>${ceo?`<div><b>${FD.S.length}/${cap}</b><span>S (5% 이내)</span></div>`:`<div><b class="${all.ok?'':'bad'}">${all.ok?'이내':'초과'}</b><span>전사 분포</span></div>`}</div>
+    <div class="fin-chips"><span class="hint">전사 분포 <b class="${all.ok?'':'bad'}">${cntText(all)}</b> · ${tgtText(all)} (비율 ${ratioText()})</span></div>
+    <div class="fin-chips"><span class="hint">임원별 합산</span>${chips}</div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 4px"><label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fin_onlyex" ${FIN_ONLYEX?'checked':''}> 확인할 점·조정한 사람만 보기</label></div>
-    <div class="hint">최종 칸에서 등급을 바꾸면 사유가 필요합니다. S는 팀원만(팀장은 A까지), 팀 가중평균 계산에서 빠집니다.</div>
+    <div class="hint">최종 칸에서 등급을 바꾸면 사유가 필요합니다.${ceo?' S는 대표이사만 볼 수 있고, 분포 계산에서 빠집니다.':''}</div>
     ${cards}
     <div class="fin-team"><b>최종 확정</b>
-      <ul class="fin-checks">${checks.map(c=>`<li class="${c[1]?'ok':'no'}">${c[1]?'✓':'✕'} ${c[0]}${!c[1]&&c[2]?` <span class="hint">${c[2]}</span>`:''}</li>`).join('')}
+      <ul class="fin-checks">${checks.filter(c=>!c[3]).map(c=>`<li class="${c[1]?'ok':'no'}">${c[1]?'✓':'✕'} ${c[0]}${!c[1]&&c[2]?` <span class="hint">${c[2]}</span>`:''}</li>`).join('')}
         <li class="hint">참고 · 임원 조율 완료 ${execs.filter(execDone).length}/${execs.length} — ${execLine}</li></ul>
       <div class="actions" style="margin-top:8px">${L?`<button class="btn" id="fin_unconfirm">확정 취소</button><span class="hint" style="align-self:center">확정됨 · ${fmtKstLong(finRec('최종확정','confirm').submittedAt)} · ${esc(finRec('최종확정','confirm').evaluatorName)}</span>`
         :`<button class="btn" id="fin_save" ${FIN_DIRTY?'':'disabled'}>변경 사항 저장</button><button class="btn primary" id="fin_confirm" ${allOk?'':'disabled'}>최종 확정</button><span class="hint" style="align-self:center">${FIN_DIRTY?'저장하지 않은 변경 사항이 있습니다':allOk?'확정하면 등급이 잠깁니다':'위 항목을 모두 마쳐야 확정할 수 있습니다'}</span>`}</div>
       ${L?finTable(teams):''}</div>`;
-  /* 이벤트 */
   const dirty=()=>{FIN_DIRTY=true;keepFinScroll(renderFinal);};
   box.querySelectorAll('select[data-m]').forEach(s=>s.onchange=()=>{const em=s.dataset.m;const r=ROSTER.find(x=>x.email===em);const v=s.value;
     FD.S=FD.S.filter(x=>x!==em);
-    if(v==='S'){if(FD.S.length>=sCap())return keepFinScroll(renderFinal);FD.S.push(em);delete FD.adj[em];}
+    if(v==='S'){if(!showS()||FD.S.length>=sCap())return keepFinScroll(renderFinal);FD.S.push(em);delete FD.adj[em];}
     else if(v===baseOf(r))delete FD.adj[em];else FD.adj[em]={grade:v,reason:(FD.adj[em]||{}).reason||''};dirty();});
   box.querySelectorAll('input[data-mr]').forEach(i=>i.onchange=()=>{FD.adj[i.dataset.mr].reason=i.value;dirty();});
-  box.querySelectorAll('select[data-t]').forEach(s=>s.onchange=()=>{const T=teams.find(x=>x.team===s.dataset.t);const prev=FD.team[T.team]||{};
-    if(!T.direct&&s.value===baseOf(T.lead))delete FD.team[T.team];else FD.team[T.team]={grade:s.value,reason:prev.reason||''};dirty();});
-  box.querySelectorAll('input[data-tr]').forEach(i=>i.onchange=()=>{FD.team[i.dataset.tr].reason=i.value;dirty();});
   box.querySelectorAll('input[data-over]').forEach(i=>i.onchange=()=>{FD.over[i.dataset.over]=i.value;dirty();});
   document.getElementById('fin_onlyex').onchange=e=>{FIN_ONLYEX=e.target.checked;keepFinScroll(renderFinal);};
   box.querySelectorAll('[data-combo]').forEach(b=>b.onclick=()=>openComboModal(b.dataset.combo));
   box.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>openDetailModal(b.dataset.det));
   const sv=document.getElementById('fin_save');if(sv)sv.onclick=()=>finSave(false);
   const cf=document.getElementById('fin_confirm');if(cf)cf.onclick=()=>finSave(true);
-  const uc=document.getElementById('fin_unconfirm');if(uc)uc.onclick=async()=>{if(!confirm('최종 확정을 취소할까요? 다시 등급을 조정할 수 있게 됩니다.'))return;
+  const uc=document.getElementById('fin_unconfirm');if(uc)uc.onclick=async()=>{if(!guardWindow('final'))return;if(!confirm('최종 확정을 취소할까요? 다시 등급을 조정할 수 있게 됩니다.'))return;
     try{await finUpsert('최종확정','confirm',{name:'최종 확정',team:'',grade:'',reason:'확정 취소',status:'취소'});toast('확정을 취소했습니다');renderFinal();}catch(e){toast('취소 실패: '+e.message,'bad');}};
 }
-/* 팀 가중평균 100% 이하가 되는 A·B·C 인원 조합 (지급률 A110·B100·C90 → 평균≤100% ⇔ A 인원 ≤ C 인원, S는 별도 재원이라 제외) */
 function openComboModal(team){
   const T=finTeams().find(x=>x.team===team);if(!T)return;
   PLAN_REG=[];const co={apply:finApply,locked:finConfirmed()};
-  const bl=T.members.length?[comboBlock(T.team,T.members,memberFinal,co)]:[];const P=poolTeams(T.execName);
-  if(P.length>=2)bl.push(comboBlock(`${T.execName} 담당 팀 합산 (${P.map(t=>t.team).join(' + ')})`,P.flatMap(pm),poolFinal,{...co,teamOf:teamOfR,table:!T.members.length}));
+  const bl=[comboBlock(T.team,T.members,memberFinal,co)];const P=poolTeams(T.execName);
+  if(P.length>=2)bl.push(comboBlock(`${T.execName} 담당 팀 합산 (${P.map(t=>t.team).join(' + ')})`,P.flatMap(pm),memberFinal,{...co,teamOf:teamOfR,table:false}));
   showComboModal(T.team,bl);
 }
-/* 최종 확정: 한 사람의 어필시트 + 평가(항목별 등급·근거·피드백) 전체 보기 */
+/* 한 사람의 어필시트 + 평가(항목별 등급·근거·피드백) 전체 보기 */
 function openDetailModal(email){
   document.querySelectorAll('.wmodal.detail').forEach(m=>m.remove());
   const r=ROSTER.find(x=>x.email===email);if(!r)return;
   const ap=APPEALS.find(a=>a.period===period()&&a.targetEmail===email);
   const x=subRec(r);const o=parseJ(x&&x.itemEval)||{};
-  const base=o.set==='team'||r.teamLead?TEAM_ITEMS:EV_ITEMS;const im={};(o.items||[]).forEach(i=>im[i.k]=i);
+  const base=o.set==='team'?TEAM_ITEMS:EV_ITEMS;const im={};(o.items||[]).forEach(i=>im[i.k]=i);
   const rows=base.map(it=>{const i=im[it.k]||{};return `<tr><td><b>${it.name}</b></td><td style="text-align:center">${i.w!=null?i.w:it.w}%</td><td style="text-align:center">${i.g?`<span class="gd ${i.g}">${i.g}</span>`:'-'}</td><td>${esc(i.r||'')}</td></tr>`;}).join('');
-  const onFinal=!document.getElementById('tab-final').classList.contains('hidden');const fin=r.teamLead||!onFinal||!FD?null:memberFinal(r);const xa=r.teamLead?null:execAdjRec(r);
+  const onFinal=!document.getElementById('tab-final').classList.contains('hidden');const fin=!onFinal||!FD?null:dispG(memberFinal(r));const xa=execAdjRec(r);
   const m=document.createElement('div');m.className='wmodal detail';
-  m.innerHTML=`<div class="box" style="max-width:760px"><h3>${esc(r.name)} <span class="hint" style="font-weight:400">${esc(r.team)} · ${esc(r.rank)}</span></h3>
-    <div class="wset"><h4>${r.teamLead?'팀 평가':'1차 평가'} ${x?`· <span class="gd ${x.grade}">${x.grade}</span>`:''} <span class="hint" style="font-weight:400">${x?`평가자 ${esc(x.evaluatorName)} · ${x.status==='제출완료'?'제출 '+fmtKstLong(x.submittedAt):'작성 중'}`:'아직 평가가 없습니다'}</span></h4>
+  m.innerHTML=`<div class="box" style="max-width:760px"><h3>${esc(r.name)} <span class="hint" style="font-weight:400">${esc(r.team)} · ${esc(r.rank)}${r.teamLead?' · 팀장':''}</span></h3>
+    <div class="wset"><h4>1차 평가 ${x?`· <span class="gd ${x.grade}">${x.grade}</span>`:''} <span class="hint" style="font-weight:400">${x?`평가자 ${esc(x.evaluatorName)} · ${x.status==='제출완료'?'제출 '+fmtKstLong(x.submittedAt):'작성 중'}`:'아직 평가가 없습니다'}</span></h4>
       ${x?`<table class="fin"><thead><tr><th>평가 항목</th><th style="text-align:center">가중치</th><th style="text-align:center">등급</th><th>근거</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="hint" style="margin:6px 0">환산 점수 ${o.score!=null?Number(o.score).toFixed(2):'-'} / 3.00 · 추천 ${o.reco||'-'} → 확정 ${x.grade}${xa?` · <b style="color:var(--brand2)">임원 조율 ${xa.grade}</b> (${esc(xa.evaluatorName)}: ${esc(xa.comment||'')})`:''}${fin&&fin!==x.grade?` · <b style="color:var(--brand2)">대표이사 화면 최종 ${fin}</b>`:''}</div>
       <div class="detbox"><b>피드백</b><div>${esc(x.comment||'')}</div></div>`:''}</div>
@@ -2214,16 +2244,14 @@ function openDetailModal(email){
   m.querySelector('#det_close').onclick=()=>m.remove();
   m.addEventListener('click',e=>{if(e.target===m)m.remove();});
 }
-/* ================= 임원 조율 (2차 평가자) =================
-   임원은 담당 팀(팀장을 팀 평가하는 팀 + 직할 팀) 팀원의 1차 등급을 한 단계만(A↔B, B↔C) 바꿀 수 있다.
-   담당 팀이 2개 이상이면 팀별이 아니라 '담당 팀 합산' 가중평균이 100% 이하(A 인원 ≤ C 인원)면 된다.
-   저장: '평가기록'에 평가단계 '임원조정'(키=팀원 이메일), '임원조율완료'(키=exec:임원 이메일).
-   대표이사 화면은 임원 조정 등급을 기준(1차 → 임원 → 대표이사)으로 보여 준다. */
+/* ================= 임원 조율 (2차 평가) =================
+   임원은 담당 팀 전원(팀장 포함)의 1차 등급을 한 단계만(A↔B, B↔C, C↔D) 바꿀 수 있다.
+   담당 팀이 2개 이상이면 '담당 팀 합산' 분포가 기준 이내면 된다.
+   저장: '평가기록'에 평가단계 '임원조정'(키=이메일), '임원조율완료'(키=exec:임원 이메일). */
 function execAdjRec(r){const x=finRec('임원조정',r.email);return finActive(x)&&x.grade?x:null;}
 function baseOf(r){const x=execAdjRec(r);return x?x.grade:g1of(r);}
-function pm(T){return T.members.length?T.members:(T.lead?[T.lead]:[]);}   // 팀원 없는 팀은 팀장 1명이 그 팀
-function poolTeams(execName){return finTeams().filter(T=>T.execName===execName&&pm(T).length);}
-function poolFinal(r){if(!r.teamLead)return memberFinal(r);const T=finTeams().find(t=>t.lead===r);return T?teamFinalOf(T):baseOf(r);}
+function pm(T){return T.members;}
+function poolTeams(execName){return finTeams().filter(T=>T.execName===execName&&T.members.length);}
 function execEmailOf(name){return(ROSTER.find(p=>p.name===name)||{}).email||'';}
 function execDone(name){const x=finRec('임원조율완료','exec:'+execEmailOf(name));return !!(x&&x.status==='완료');}
 function coordTeams(name){return name?poolTeams(name):[];}
@@ -2231,51 +2259,48 @@ function isCoordinator(){const me=currentUser&&currentUser.me;return !!(me&&me.g
 let XD=null, XD_DIRTY=false;
 function coordLoad(){XD={adj:{}};coordTeams(varName).forEach(T=>pm(T).forEach(r=>{const x=finRec('임원조정',r.email);if(finActive(x)&&x.grade)XD.adj[r.email]={grade:x.grade,reason:x.comment||''};}));XD_DIRTY=false;}
 function coordGrade(r){const a=XD&&XD.adj[r.email];return a&&a.grade?a.grade:g1of(r);}
-const STEP={A:['A','B'],B:['A','B','C'],C:['B','C']};
-function avgOf(list,fn){const fs=list.map(fn).filter(g=>g&&g!=='S').map(g=>FACTOR[g]);return fs.length?fs.reduce((a,b)=>a+b,0)/fs.length:null;}
-function cntOf(list,fn){const c={A:0,B:0,C:0,S:0};list.forEach(r=>{const g=fn(r);if(c[g]!=null)c[g]++;});return c;}
-
+const STEP={A:['A','B'],B:['A','B','C'],C:['B','C','D'],D:['C','D']};
 function renderCoord(){
   const box=document.getElementById('co_body');if(!box)return;
   if(!isV2()){box.innerHTML='<div class="empty">임원 조율은 2026 정식 평가부터 사용합니다.</div>';return;}
   const teams=coordTeams(varName);if(!teams.length){box.innerHTML='<div class="empty">조율할 담당 팀이 없습니다.</div>';return;}
   if(!XD)coordLoad();
-  const done=execDone(varName);const L=done||finConfirmed();
+  const w=windowOf('coord');const winShut=!w.open&&!(currentUser&&currentUser.isAdmin);
+  const done=execDone(varName);const L=done||finConfirmed()||winShut;
   const all=teams.flatMap(T=>pm(T));const readable=all.filter(r=>subRec(r)).length;
   const pend=all.filter(r=>!subRec(r)).length;
-  const pAvg=avgOf(all,coordGrade),p1=avgOf(all,g1of);const pc=cntOf(all,coordGrade);
+  const pd=distCheck(all.map(coordGrade)),pd1=distCheck(all.map(g1of));
   const multi=teams.length>=2;
   const changed=r=>{const g=coordGrade(r);return !!g&&g!==g1of(r);};
   const reasonOk=r=>!changed(r)||((XD.adj[r.email]||{}).reason||'').trim().length>0;
   const cards=teams.map(T=>{
-    const avg=avgOf(pm(T),coordGrade),a1=avgOf(pm(T),g1of);
+    const d=distCheck(pm(T).map(coordGrade)),d1=distCheck(pm(T).map(g1of));
     const rows=pm(T).map(r=>{const x=subRec(r);const i=infoOf(r);const g=coordGrade(r);const ch=changed(r);const g1=x?x.grade:'';
-      return `<tr class="${ch?'chg':''}"><td><b class="fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(r.name)}</b> <span class="hint">${esc(r.rank)}</span></td>
+      return `<tr class="${ch?'chg':''}"><td><b class="fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(r.name)}</b> <span class="hint">${esc(r.rank)}${r.teamLead?' · 팀장':''}</span></td>
         <td style="text-align:center">${x?`<span class="gd ${g1}">${g1}</span>`:'-'}</td>
         <td>${i.score!=null?Number(i.score).toFixed(2):'-'} <span class="hint">추천 ${i.reco||'-'}</span></td>
         <td class="fcmt fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(x?x.comment:'미제출')}</td>
         <td><select class="fsel" data-x="${esc(r.email)}" ${L||!x?'disabled':''}>${(STEP[g1]||[g1]).map(o=>`<option value="${o}" ${g===o?'selected':''}>${o}${o===g1?' (1차)':''}</option>`).join('')}</select></td>
         <td>${ch?`<input class="tx fin-in" data-xr="${esc(r.email)}" placeholder="조정 사유 (필수)" value="${esc((XD.adj[r.email]||{}).reason||'')}" ${L?'disabled':''}>`:''}</td></tr>`;}).join('');
-    return `<div class="fin-team"><div class="fin-th"><div><b class="fin-tn">${esc(T.team)}</b> <span class="hint">${T.direct?'직할 팀':!T.members.length?`팀원 없음 · 팀장 ${esc(T.lead.name)}의 팀 평가 등급으로 계산`:`팀장 ${esc(T.lead.name)} · 팀 등급 ${T.lead&&subRec(T.lead)?subRec(T.lead).grade:'-'}`}</span>
+    return `<div class="fin-team"><div class="fin-th"><div><b class="fin-tn">${esc(T.team)}</b> <span class="hint">${T.lead?`팀장 ${esc(T.lead.name)}`:'직할 팀'}</span>
         <button class="btn combo-btn" type="button" data-xcombo="${esc(T.team)}">경우의 수</button></div></div>
-      <div class="fin-stat">팀원 가중평균 <b class="${avg!=null&&avg>1.0009&&!multi?'bad':''}">${pct(avg)}</b> <span class="hint">(1차 ${pct(a1)})${multi?' · 담당 팀 합산으로 맞추면 됩니다':''}</span></div>
-      <div style="overflow:auto"><table class="fin"><thead><tr><th>팀원</th><th>1차</th><th>점수</th><th>1차 피드백</th><th>조율</th><th style="width:24%">사유</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;}).join('');
-  const poolOk=pAvg==null||pAvg<=1.0009;
+      <div class="fin-stat">분포 <b class="${!d.ok&&!multi?'bad':''}">${cntText(d)}</b> <span class="hint">· ${tgtText(d)} · 1차 ${cntText(d1)}${multi?' · 담당 팀 합산으로 맞추면 됩니다':''}</span></div>
+      <div style="overflow:auto"><table class="fin"><thead><tr><th>이름</th><th>1차</th><th>점수</th><th>1차 피드백</th><th>조율</th><th style="width:24%">사유</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;}).join('');
   const checks=[
-    ['담당 팀원 1차 평가 모두 제출',pend===0,`미제출 ${pend}명`],
+    ['담당 인원 1차 평가 모두 제출',pend===0,`미제출 ${pend}명`],
     ['조정한 등급 사유 입력',all.every(reasonOk),''],
-    [multi?`담당 ${teams.length}개 팀 합산 가중평균 100% 이하`:'팀원 가중평균 100% 이하',poolOk,`지금 ${pct(pAvg)} — A ${pc.A}명 · C ${pc.C}명 (A가 C보다 많으면 안 됨)`]
+    [multi?`담당 ${teams.length}개 팀 합산 분포 기준 이내`:'팀 분포 기준 이내',pd.ok,`지금 ${cntText(pd)} — 분포 초과: ${overText(pd)}`]
   ];
   const allOk=checks.every(c=>c[1]);
-  box.innerHTML=`${readable===0&&all.length?'<div class="fin-note">팀원들의 1차 평가를 읽을 수 없습니다. 평가가 아직 없거나, 이 계정에 평가기록 읽기 권한(목록 편집)이 없는 경우입니다.</div>':''}
-    <div class="hint" style="line-height:1.7;margin-bottom:8px">담당 팀원의 1차 등급을 <b>한 단계씩만</b>(A↔B, B↔C) 조율할 수 있습니다. ${multi?`담당 팀이 ${teams.length}개라서 <b>팀을 합쳐</b> 가중평균 100% 이하(A 인원 ≤ C 인원)로 맞추면 됩니다.`:'팀 가중평균 100% 이하(A 인원 ≤ C 인원)로 맞춰 주세요.'} 최종 등급과 S는 대표이사가 정합니다.</div>
+  box.innerHTML=`${winNote('coord')}${readable===0&&all.length?'<div class="fin-note">1차 평가를 읽을 수 없습니다. 평가가 아직 없거나, 이 계정에 평가기록 읽기 권한(목록 편집)이 없는 경우입니다.</div>':''}
+    <div class="hint" style="line-height:1.7;margin-bottom:8px">담당 인원(팀장 포함)의 1차 등급을 <b>한 단계씩만</b>(A↔B, B↔C, C↔D) 조율할 수 있습니다. ${multi?`담당 팀이 ${teams.length}개라서 <b>팀을 합쳐</b> 분포 기준(${ratioText()}) 이내로 맞추면 됩니다.`:`분포 기준(${ratioText()}) 이내로 맞춰 주세요.`} 최종 등급은 대표이사가 정합니다.</div>
     <div class="fin-sum" style="grid-template-columns:repeat(4,1fr)"><div><b>${teams.length}</b><span>담당 팀</span></div><div><b>${all.length-pend}/${all.length}</b><span>1차 제출</span></div>
-      <div><b class="${poolOk?'':'bad'}">${pct(pAvg)}</b><span>${multi?'합산':'팀'} 가중평균 (1차 ${pct(p1)})</span></div><div><b>${all.filter(changed).length}</b><span>조율한 사람</span></div></div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 2px"><span class="hint">${multi?'합산':'지금'} 분포 A ${pc.A} · B ${pc.B} · C ${pc.C}</span>${multi?'<button class="btn combo-btn" type="button" data-xcombo="__pool">합산 경우의 수</button>':''}</div>
+      <div><b class="${pd.ok?'':'bad'}">${pd.ok?'이내':'초과'}</b><span>${multi?'합산':'팀'} 분포</span></div><div><b>${all.filter(changed).length}</b><span>조율한 사람</span></div></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 2px"><span class="hint">${multi?'합산':'지금'} 분포 <b>${cntText(pd)}</b> · ${tgtText(pd)} · 1차 ${cntText(pd1)}</span>${multi?'<button class="btn combo-btn" type="button" data-xcombo="__pool">합산 경우의 수</button>':''}</div>
     ${cards}
     <div class="fin-team"><b>조율 완료</b>
       <ul class="fin-checks">${checks.map(c=>`<li class="${c[1]?'ok':'no'}">${c[1]?'✓':'✕'} ${c[0]}${!c[1]&&c[2]?` <span class="hint">${c[2]}</span>`:''}</li>`).join('')}</ul>
-      <div class="actions" style="margin-top:8px">${finConfirmed()?'<span class="hint">대표이사가 최종 확정해 조율할 수 없습니다.</span>':done?`<button class="btn" id="co_undo">조율 완료 취소</button><span class="hint" style="align-self:center">조율 완료 · ${fmtKstLong(finRec('임원조율완료','exec:'+myEmail).submittedAt)}</span>`
+      <div class="actions" style="margin-top:8px">${finConfirmed()?'<span class="hint">대표이사가 최종 확정해 조율할 수 없습니다.</span>':winShut?'<span class="hint">2차 평가(임원 조율) 기간이 아닙니다.</span>':done?`<button class="btn" id="co_undo">조율 완료 취소</button><span class="hint" style="align-self:center">조율 완료 · ${fmtKstLong(finRec('임원조율완료','exec:'+myEmail).submittedAt)}</span>`
         :`<button class="btn" id="co_save" ${XD_DIRTY?'':'disabled'}>저장</button><button class="btn primary" id="co_done" ${allOk?'':'disabled'}>조율 완료</button><span class="hint" style="align-self:center">${XD_DIRTY?'저장하지 않은 변경 사항이 있습니다':allOk?'완료하면 대표이사 화면에 반영됩니다':'위 항목을 모두 마쳐야 완료할 수 있습니다'}</span>`}</div></div>`;
   const dirty=()=>{XD_DIRTY=true;keepFinScroll(renderCoord);};
   box.querySelectorAll('select[data-x]').forEach(s=>s.onchange=()=>{const em=s.dataset.x;const r=ROSTER.find(x=>x.email===em);
@@ -2288,10 +2313,11 @@ function renderCoord(){
     else{const T=teams.find(x=>x.team===k);const bl=[comboBlock(T.team,pm(T),coordGrade,co)];if(multi)bl.push(comboBlock(`담당 팀 합산 (${teams.map(t=>t.team).join(' + ')})`,all,coordGrade,cp));showComboModal(T.team,bl);}});
   const sv=document.getElementById('co_save');if(sv)sv.onclick=()=>coordSave(false);
   const dn=document.getElementById('co_done');if(dn)dn.onclick=()=>coordSave(true);
-  const ud=document.getElementById('co_undo');if(ud)ud.onclick=async()=>{if(!confirm('조율 완료를 취소할까요? 다시 조율할 수 있게 됩니다.'))return;
+  const ud=document.getElementById('co_undo');if(ud)ud.onclick=async()=>{if(!guardWindow('coord'))return;if(!confirm('조율 완료를 취소할까요? 다시 조율할 수 있게 됩니다.'))return;
     try{await refreshGraphToken();await finUpsert('임원조율완료','exec:'+myEmail,{name:varName,team:'',reason:'완료 취소',status:'취소'});toast('조율 완료를 취소했습니다');renderCoord();}catch(e){toast('취소 실패: '+e.message,'bad');}};
 }
 async function coordSave(andDone){
+  if(!guardWindow('coord'))return;
   if(andDone&&!confirm('조율을 완료할까요? 대표이사 화면에 조율한 등급이 반영됩니다.'))return;
   document.querySelectorAll('#co_save,#co_done').forEach(b=>b.disabled=true);
   try{
@@ -2306,20 +2332,19 @@ async function coordSave(andDone){
   }catch(e){toast('저장 실패: '+e.message,'bad');}
   renderCoord();
 }
-/* ===== 경우의 수: 점수 기준 조율안 =====
-   list: 사람들, gradeFn: 지금 등급, opt.allowed(r): 바꿀 수 있는 등급, opt.teamOf(r): 팀(합산일 때), opt.apply(moves,label): 채우기 */
-const GORD={A:3,B:2,C:1};
+/* ===== 경우의 수: 점수 기준 조율안 (분포 비율 기준) =====
+   list: 사람들, gradeFn: 지금 등급, opt.allowed(r): 바꿀 수 있는 등급, opt.teamOf(r): 팀(합산일 때), opt.apply(moves): 채우기 */
+const GORD={S:5,A:4,B:3,C:2,D:1};
+const NEXT={A:'B',B:'C',C:'D'};
 let PLAN_REG=[];
 function scoreOf(r){const s=infoOf(r).score;return s==null||isNaN(s)?null:Number(s);}
 function planBlock(label,list,gradeFn,opt){
-  opt=opt||{};const allowed=opt.allowed||(()=>['A','B','C']);
-  const ppl=list.map(r=>({r,g:gradeFn(r),s:scoreOf(r)})).filter(p=>p.g&&p.g!=='S');
-  const nS=list.filter(r=>gradeFn(r)==='S').length;const n=ppl.length;
-  const cnt={A:0,B:0,C:0};ppl.forEach(p=>cnt[p.g]++);
-  const avg=n?(cnt.A*110+cnt.B*100+cnt.C*90)/n:null;const over=avg!=null&&avg>100.0001;const k=cnt.A-cnt.C;
+  opt=opt||{};const allowed=opt.allowed||(()=>GRADES4);const sOf=opt.scoreFn||scoreOf;
+  const ppl=list.map(r=>({r,g:gradeFn(r),s:sOf(r)})).filter(p=>p.g&&p.g!=='S');
+  const nS=list.filter(r=>gradeFn(r)==='S').length;const n=ppl.length;const nTot=opt.nTot||0;
+  const d=distCheck(ppl.map(p=>p.g),nTot);
   const sorted=[...ppl].sort((a,b)=>(b.s??-1)-(a.s??-1));sorted.forEach((p,i)=>p.rank=i+1);
   const multi=!!opt.teamOf&&new Set(ppl.map(p=>opt.teamOf(p.r))).size>1;
-  // 점수와 등급이 어긋난 사람
   const tags=p=>{const t=[];if(p.s==null)return'<span class="ptag w">점수 없음</span>';
     if(sorted.some(q=>q.s!=null&&q.s>p.s&&GORD[q.g]<GORD[p.g]))t.push('<span class="ptag r">점수보다 등급이 높음</span>');
     if(sorted.some(q=>q.s!=null&&q.s<p.s&&GORD[q.g]>GORD[p.g]))t.push('<span class="ptag w">점수보다 등급이 낮음</span>');
@@ -2327,51 +2352,44 @@ function planBlock(label,list,gradeFn,opt){
   const sc=p=>p.s==null?'-':p.s.toFixed(2);const mx=Math.max(3,...ppl.map(p=>p.s||0));
   const who=p=>`<b>${esc(p.r.name)}</b>${multi?` <span class="hint">${esc(opt.teamOf(p.r))}</span>`:''}`;
   const table=`<table class="ptab"><tr><th>순위</th><th>이름</th><th>점수</th><th></th><th>등급</th><th>확인할 점</th></tr>${sorted.map(p=>`<tr><td>${p.rank}</td><td>${who(p)} <span class="hint">${esc(p.r.rank||'')}</span></td><td>${sc(p)}</td><td><div class="pbar"><i style="width:${p.s==null?0:Math.round(p.s/mx*100)}%"></i></div></td><td><span class="gd ${p.g}">${p.g}</span></td><td>${tags(p)}</td></tr>`).join('')}</table>`;
-  // 조율안 만들기
-  const asc=arr=>[...arr].sort((a,b)=>(a.s??99)-(b.s??99));
   const can=(p,to)=>allowed(p.r).includes(to);
+  const asc=arr=>[...arr].sort((a,b)=>(a.s??99)-(b.s??99));
   const plans=[];
-  if(over){
-    const As=asc(ppl.filter(p=>p.g==='A'&&can(p,'B'))),Bs=asc(ppl.filter(p=>p.g==='B'&&can(p,'C')));
-    const why=p=>p.s==null?'점수 없음':`${p.g==='A'?'A':'B'} 중 점수 ${p.rank===n?'최저':'낮음'} (${p.s.toFixed(2)}, ${p.rank}위)`;
-    if(As.length>=k)plans.push({t:`A ${k}명 → B`,mv:As.slice(0,k).map(p=>({p,to:'B'})),why});
-    if(Bs.length>=k)plans.push({t:`B ${k}명 → C`,mv:Bs.slice(0,k).map(p=>({p,to:'C'})),why,sub:'A 인원 유지'});
-    if(k>=2){const a=Math.ceil(k/2),c=k-a;if(As.length>=a&&Bs.length>=c)plans.push({t:`A ${a}명 · C ${c}명`,mv:[...As.slice(0,a).map(p=>({p,to:'B'})),...Bs.slice(0,c).map(p=>({p,to:'C'}))],why});}
-  }
-  // 점수 순서대로: A 수 = min(지금 A, n/2), 같은 수만큼 C
-  {const a=Math.min(cnt.A,Math.floor(n/2));const tgt=new Map();if(sorted.every(p=>p.s!=null)&&n>=2){sorted.forEach((p,i)=>tgt.set(p,i<a?'A':i>=n-a?'C':'B'));
-    const mv=[...tgt].filter(([p,g])=>g!==p.g).map(([p,to])=>({p,to}));
-    if(mv.length&&mv.every(m=>can(m.p,m.to)))plans.push({t:'점수 순서대로',mv,sub:a?`1~${a}위 A · 하위 ${a}명 C · 나머지 B`:'모두 B',why:p=>`${p.rank}위 (${sc(p)})`});}}
+  /* 안 1: 넘친 등급에서 점수가 가장 낮은 사람부터 한 단계씩 내림 (가장 적게 바꾸는 안) */
+  if(!d.ok){const cur=new Map(ppl.map(p=>[p,p.g]));let guard=0,fail=false;
+    while(guard++<200){const dc=distCheck([...cur.values()],nTot);if(dc.ok)break;const o=dc.over[0];
+      const cand=asc(ppl.filter(p=>cur.get(p)===o.g&&can(p,NEXT[o.g])));
+      if(!cand.length){fail=true;break;}cur.set(cand[0],NEXT[o.g]);}
+    const mv=[...cur].filter(([p,g])=>g!==p.g).map(([p,to])=>({p,to}));
+    if(!fail&&mv.length)plans.push({t:`넘친 등급만 ${mv.length}명 조정`,mv,why:p=>`${p.g} 중 점수 낮음 (${sc(p)}, ${p.rank}위)`});}
+  /* 안 2: 점수 순서대로 기준 인원에 맞춰 다시 나눔 */
+  if(n>=2&&!nTot&&sorted.every(p=>p.s!=null)){const t=d.tgt;const seq=[...Array(t.A).fill('A'),...Array(t.B).fill('B'),...Array(t.C).fill('C'),...Array(t.D).fill('D')];
+    const mv=sorted.map((p,i)=>({p,to:seq[i]})).filter(m=>m.to&&m.to!==m.p.g);
+    if(mv.length&&mv.every(m=>can(m.p,m.to)))plans.push({t:'점수 순서대로',mv,sub:`상위 ${t.A}명 A · ${t.B}명 B · ${t.C}명 C · ${t.D}명 D`,why:p=>`${p.rank}위 (${sc(p)})`});}
   const seen=new Set();const uniq=plans.filter(pl=>{const key=pl.mv.map(m=>m.p.r.email+m.to).sort().join('|');if(seen.has(key))return false;seen.add(key);return true;});
-  const res=pl=>{const c={...cnt};pl.mv.forEach(m=>{c[m.p.g]--;c[m.to]++;});const a=(c.A*110+c.B*100+c.C*90)/n;return{c,a};};
-  const ok=uniq.filter(pl=>res(pl).a<=100.0001);
+  const res=pl=>{const map=new Map(pl.mv.map(m=>[m.p,m.to]));return distCheck(ppl.map(p=>map.get(p)||p.g),nTot);};
+  const ok=uniq.filter(pl=>res(pl).ok);
   const cards=ok.slice(0,3).map((pl,i)=>{const R=res(pl);const id=PLAN_REG.length;
     PLAN_REG.push({label:`${label} 안 ${i+1}`,moves:pl.mv.map(m=>({r:m.p.r,to:m.to,reason:`점수 기준 조정 (${sc(m.p)}, ${m.p.rank}위/${n}명)`})),apply:opt.apply});
     const teams=new Set(pl.mv.map(m=>opt.teamOf?opt.teamOf(m.p.r):''));const lump=multi&&pl.mv.length>=2&&teams.size===1;
     return `<div class="pcard ${i===0?'best':''}"><div class="pt">안 ${i+1} · ${esc(pl.t)} ${i===0?'<span class="pbadge">추천</span>':''}</div>
       ${pl.mv.map(m=>`<div class="pmv">${who(m.p)} <span class="gd ${m.p.g}">${m.p.g}</span> → <span class="gd ${m.to}">${m.to}</span><br><span class="hint">${esc(pl.why(m.p))}</span></div>`).join('')}
       ${pl.sub?`<div class="hint">${esc(pl.sub)}</div>`:''}${lump?`<div class="ptag r" style="display:inline-block;margin-top:4px">한 팀(${esc([...teams][0])})에만 몰림</div>`:''}
-      <div class="pres">결과 A ${R.c.A} · B ${R.c.B} · C ${R.c.C} → <b style="color:var(--ok)">${R.a.toFixed(1)}% ✓</b></div>
+      <div class="pres">결과 ${cntText(R)} → <b style="color:var(--ok)">기준 이내 ✓</b></div>
       ${opt.apply&&!opt.locked?`<button class="btn ${i===0?'primary':''} pfill" type="button" data-plan="${id}">이 안으로 채우기</button>`:''}</div>`;}).join('');
-  const head=`<h4>${esc(label)} <span class="hint" style="font-weight:400">· ${n}명${nS?` (S ${nS}명 제외)`:''} · 지금 A ${cnt.A} · B ${cnt.B} · C ${cnt.C} → <b style="color:${over?'var(--bad)':'var(--ok)'}">${avg==null?'-':avg.toFixed(1)+'%'}${over?' 초과':''}</b></span></h4>`;
-  const msg=!n?'<div class="hint">대상 없음</div>':over?(cards?`<div class="hint" style="margin:8px 0 6px">${k===1?'1명':k+'명'}만 옮기면 100%가 됩니다. 점수가 낮은 사람부터 고른 안입니다${opt.step?' (한 단계씩만)':''}.</div><div class="pcards">${cards}</div>`
-      :'<div class="fin-note">한 단계 조정만으로는 맞출 수 있는 안이 없습니다. 아래 모든 조합을 참고해 주세요.</div>')
-    :`<div class="hint" style="margin:8px 0 6px">이미 100% 이하입니다.${cards?' 점수 순서와 등급이 어긋난 사람이 있으면 아래 안을 참고하세요.':''}</div>${cards?`<div class="pcards">${cards}</div>`:''}`;
-  return `<div class="wset">${head}${opt.table===false?`<details><summary class="hint">점수 순서 보기</summary>${table}</details>`:table}${msg}
-    <details style="margin-top:8px"><summary class="hint">모든 조합 보기</summary>${comboChips(ppl.map(p=>p.g))}</details></div>`;
-}
-function comboChips(fin){
-  const n=fin.length;const cur={A:fin.filter(g=>g==='A').length,B:fin.filter(g=>g==='B').length,C:fin.filter(g=>g==='C').length};
-  if(!n)return'<span class="hint">대상 없음</span>';const curAvg=(cur.A*110+cur.B*100+cur.C*90)/n;const ok=curAvg<=100.0001;
-  const combos=[];for(let a=0;a<=n;a++)for(let c=a;c<=n-a;c++){const b=n-a-c;combos.push({a,b,c,avg:(a*110+b*100+c*90)/n});}combos.sort((x,y)=>y.a-x.a||x.c-y.c);
-  return `<div class="cmbs" style="margin-top:6px">${ok?'':`<span class="cmb cur over">지금 A ${cur.A} · B ${cur.B} · C ${cur.C}<small>${curAvg.toFixed(1)}% · 초과</small></span>`}${combos.map(o=>`<span class="cmb ${o.a===cur.A&&o.c===cur.C?'cur':''} ${o.a===o.c?'eq':''}">A ${o.a} · B ${o.b} · C ${o.c}<small>${o.avg.toFixed(1)}%</small></span>`).join('')}</div>`;
+  const head=`<h4>${esc(label)} <span class="hint" style="font-weight:400">· ${nTot&&nTot!==n?`등급 입력 ${n}/${nTot}명`:n+'명'}${nS&&showS()?` (S ${nS}명 제외)`:''} · 지금 ${cntText(d)} → <b style="color:${d.ok?'var(--ok)':'var(--bad)'}">${d.ok?'기준 이내':'분포 초과'}</b></span></h4>
+    <div class="hint">비율 ${ratioText()} → ${d.n}명 ${tgtText(d)}${d.ok?'':` · 초과: ${overText(d)}`}</div>`;
+  const msg=!n?'<div class="hint">대상 없음</div>':!d.ok?(cards?`<div class="hint" style="margin:8px 0 6px">점수가 낮은 사람부터 고른 안입니다${opt.step?' (한 단계씩만)':''}.</div><div class="pcards">${cards}</div>`
+      :'<div class="fin-note">한 단계 조정만으로는 맞출 수 있는 안이 없습니다. 위 점수 순서를 참고해 직접 조정해 주세요.</div>')
+    :`<div class="hint" style="margin:8px 0 6px">이미 분포 기준 이내입니다.${cards?' 점수 순서와 등급이 어긋난 사람이 있으면 아래 안을 참고하세요.':''}</div>${cards?`<div class="pcards">${cards}</div>`:''}`;
+  return `<div class="wset">${head}${opt.table===false?`<details><summary class="hint">점수 순서 보기</summary>${table}</details>`:table}${msg}</div>`;
 }
 function comboBlock(label,list,gradeFn,opt){return planBlock(label,list,gradeFn,opt);}
 function showComboModal(title,blocks){
   document.querySelectorAll('.wmodal.combo').forEach(m=>m.remove());
   const m=document.createElement('div');m.className='wmodal combo';
   m.innerHTML=`<div class="box" style="max-width:820px"><h3>${esc(title)} · 경우의 수</h3>
-    <div class="hint" style="line-height:1.7">지급률이 A 110% · B 100% · C 90%라서 <b>A 인원이 C 인원보다 많으면</b> 100%를 넘습니다. 점수는 1차 평가자가 항목별로 매긴 환산 점수입니다. 평가자마다 가중치가 달라 <b>다른 팀끼리 점수 비교는 참고용</b>입니다.</div>
+    <div class="hint" style="line-height:1.7">분포 기준은 <b>${ratioText()}</b>입니다(관리자 설정). 위 등급부터 누적 인원이 기준을 넘으면 '분포 초과'입니다. 점수는 1차 평가자가 항목별로 매긴 환산 점수이며, 평가자마다 가중치가 달라 <b>다른 팀끼리 점수 비교는 참고용</b>입니다.</div>
     ${blocks.join('')}<div class="hint">"이 안으로 채우기"는 조율 칸과 사유만 채웁니다. 저장 전에 사람마다 바꿀 수 있습니다.</div>
     <div class="acts"><button class="btn primary" type="button" id="combo_close">닫기</button></div></div>`;
   document.body.appendChild(m);
@@ -2380,21 +2398,18 @@ function showComboModal(title,blocks){
   m.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const P=PLAN_REG[+b.dataset.plan];if(!P||!P.apply)return;
     if(!confirm(`${P.label}을(를) 조율 칸에 채울까요?\n${P.moves.map(x=>`${x.r.name} → ${x.to}`).join('\n')}`))return;P.apply(P.moves);m.remove();toast('조율 칸을 채웠습니다. 사유를 확인하고 저장해 주세요');});
 }
-
 function coordApply(moves){moves.forEach(x=>{const em=x.r.email;if(x.to===g1of(x.r))delete XD.adj[em];else XD.adj[em]={grade:x.to,reason:x.reason};});XD_DIRTY=true;keepFinScroll(renderCoord);}
-function finApply(moves){moves.forEach(x=>{const r=x.r;if(r.teamLead){const T=finTeams().find(t=>t.lead===r);if(!T)return;if(x.to===baseOf(r))delete FD.team[T.team];else FD.team[T.team]={grade:x.to,reason:x.reason};}
-  else{if(x.to===baseOf(r))delete FD.adj[r.email];else FD.adj[r.email]={grade:x.to,reason:x.reason};}});FIN_DIRTY=true;keepFinScroll(renderFinal);}
+function finApply(moves){moves.forEach(x=>{const r=x.r;FD.S=FD.S.filter(e=>e!==r.email);if(x.to===baseOf(r))delete FD.adj[r.email];else FD.adj[r.email]={grade:x.to,reason:x.reason};});FIN_DIRTY=true;keepFinScroll(renderFinal);}
 const teamOfR=r=>r.team;
 
 function keepFinScroll(fn){const y=window.scrollY;fn();window.scrollTo(0,y);}
 function finTable(teams){
   const rows=[];
-  teams.forEach(T=>{const tg=teamFinalOf(T);
-    rows.push(`<tr class="gh"><td colspan="5">${esc(T.team)} · 팀 등급 ${tg||'-'}${T.direct?' · 임원 직할':''}</td></tr>`);
-    if(T.lead){const g=baseOf(T.lead);rows.push(`<tr><td><b>${esc(T.lead.name)}</b> <span class="hint">팀장 · 팀 평가</span></td><td>${g||'-'}</td><td><b>${tg}</b></td><td>${tg?Math.round(FACTOR[tg]*100)+'%':'-'}</td><td class="hint">${tg!==g?'대표이사 조정: '+esc((FD.team[T.team]||{}).reason||''):''}</td></tr>`);}
-    T.members.forEach(r=>{const g=g1of(r),f=memberFinal(r);rows.push(`<tr><td>${esc(r.name)} <span class="hint">${esc(r.rank)} · 1차</span></td><td>${g||'-'}</td><td><b>${f||'-'}</b></td><td>${f?Math.round(FACTOR[f]*100)+'%':'-'}</td><td class="hint">${f==='S'?'S 부여 (별도 재원)':f!==g?'대표이사 조정: '+esc((FD.adj[r.email]||{}).reason||''):''}</td></tr>`);});
+  teams.forEach(T=>{
+    rows.push(`<tr class="gh"><td colspan="5">${esc(T.team)}</td></tr>`);
+    T.members.forEach(r=>{const g=g1of(r),xa=execAdjRec(r),f=dispG(memberFinal(r));rows.push(`<tr><td>${esc(r.name)} <span class="hint">${esc(r.rank)}${r.teamLead?' · 팀장':''}</span></td><td>${g||'-'}</td><td>${xa?xa.grade:'-'}</td><td><b>${f||'-'}</b></td><td class="hint">${memberFinal(r)==='S'&&showS()?'S 부여':memberChanged(r)?'대표이사 조정: '+esc((FD.adj[r.email]||{}).reason||''):''}</td></tr>`);});
   });
-  return `<div style="overflow:auto;margin-top:12px"><table class="fin"><thead><tr><th>이름</th><th>1차·팀 평가</th><th>최종</th><th>지급률</th><th>비고</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  return `<div style="overflow:auto;margin-top:12px"><table class="fin"><thead><tr><th>이름</th><th>1차</th><th>임원 조율</th><th>최종</th><th>비고</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 async function finUpsert(stage,key,o){
   if(!GS.lists||!GS.lists['평가기록'])throw new Error('평가기록에 쓰기 권한이 없습니다');
@@ -2407,30 +2422,69 @@ async function finUpsert(stage,key,o){
 }
 async function finSave(andConfirm){
   if(finConfirmed())return toast('이미 확정되었습니다','warn');
+  if(!guardWindow('final'))return;
   if(andConfirm&&!confirm('최종 확정할까요? 확정 후에는 「확정 취소」 전까지 등급을 바꿀 수 없습니다.'))return;
   const btns=[...document.querySelectorAll('#fin_save,#fin_confirm')];btns.forEach(b=>b.disabled=true);
   try{
     await refreshGraphToken();
     const ev=evaluees();
-    for(const r of ev.filter(x=>!x.teamLead)){
+    for(const r of ev){
       const ex=finRec('최종',r.email);const g1=g1of(r);
       if(FD.S.includes(r.email))await finUpsert('최종',r.email,{name:r.name,team:r.team,grade:'S',reason:'S 부여',extra:{type:'final',from:g1}});
       else if(memberChanged(r))await finUpsert('최종',r.email,{name:r.name,team:r.team,grade:memberFinal(r),reason:(FD.adj[r.email]||{}).reason||'',extra:{type:'final',from:g1}});
       else if(finActive(ex))await finUpsert('최종',r.email,{name:r.name,team:r.team,grade:'',reason:'',status:'취소'});
     }
     for(const T of finTeams()){
-      const k='team:'+T.team;const ex=finRec('팀등급',k);
-      if(teamChanged(T))await finUpsert('팀등급',k,{name:T.team,team:T.team,grade:teamFinalOf(T),reason:(FD.team[T.team]||{}).reason||'',extra:{type:'team',from:T.lead?baseOf(T.lead):''}});
-      else if(finActive(ex))await finUpsert('팀등급',k,{name:T.team,team:T.team,grade:'',reason:'',status:'취소'});
-      const ox=finRec('팀예외',k);const ov=(FD.over[T.team]||'').trim();
+      const k='team:'+T.team;const ox=finRec('팀예외',k);const ov=(FD.over[T.team]||'').trim();
       if(ov)await finUpsert('팀예외',k,{name:T.team,team:T.team,reason:ov});else if(finActive(ox))await finUpsert('팀예외',k,{name:T.team,team:T.team,reason:'',status:'취소'});
     }
-    if(andConfirm)await finUpsert('최종확정','confirm',{name:'최종 확정',team:'',reason:`S ${FD.S.length}명 · 조정 ${ev.filter(r=>!r.teamLead&&memberChanged(r)).length}명`,status:'확정'});
+    if(andConfirm)await finUpsert('최종확정','confirm',{name:'최종 확정',team:'',reason:`S ${FD.S.length}명 · 조정 ${ev.filter(memberChanged).length}명`,status:'확정'});
     FIN_DIRTY=false;toast(andConfirm?'최종 확정했습니다':'저장했습니다');
   }catch(e){toast('저장 실패: '+e.message,'bad');}
   renderFinal();
 }
 
+
+/* ===== 설정: 등급 비율 · 평가 일정 (관리자) ===== */
+const SET_WIN_FIELDS=[['어필작성시작','어필시트 작성 시작'],['어필작성마감','어필시트 작성 마감'],['평가입력시작','1차 평가 시작'],['평가입력마감','1차 평가 마감'],
+  ['조율시작','2차 평가(임원 조율) 시작'],['조율마감','2차 평가(임원 조율) 마감'],['확정시작','3차 평가(대표이사 확정) 시작'],['확정마감','3차 평가(대표이사 확정) 마감']];
+function fillSetEval(){
+  const card=document.getElementById('set_eval_card');if(!card)return;
+  const admin=!!(currentUser&&currentUser.isAdmin);const r=ratioCfg();
+  GRADES4.forEach(g=>{const i=document.getElementById('set_r'+g);i.value=r[g];i.disabled=!admin;i.oninput=sumMsg;});
+  document.getElementById('set_wins').innerHTML=SET_WIN_FIELDS.map(([k,l])=>`<div class="field"><label class="lb" style="font-size:13px">${l}</label><input class="tx" data-wk="${k}" value="${esc(SETTINGS[k]||'')}" placeholder="YYYY-MM-DD HH:MM" ${admin?'':'disabled'}></div>`).join('');
+  const b=document.getElementById('set_eval_save');b.disabled=!admin;b.onclick=saveSetEval;
+  document.getElementById('set_eval_msg').textContent=admin?'':'관리자만 수정할 수 있습니다.';
+  sumMsg();
+  function sumMsg(){const t=GRADES4.reduce((a,g)=>a+(+document.getElementById('set_r'+g).value||0),0);const el=document.getElementById('set_rsum');
+    el.innerHTML=`합계 <b style="color:${t===100?'var(--ok)':'var(--bad)'}">${t}%</b> · 예: 평가 대상 8명이면 ${(()=>{const o=SETTINGS['등급비율'];SETTINGS['등급비율']=GRADES4.map(g=>+document.getElementById('set_r'+g).value||0).join('/');const d=distCheck([],8);SETTINGS['등급비율']=o;return tgtText(d);})()}`;}
+}
+async function upsertSetting(key,val){
+  if(!GS.lists||!GS.lists['설정'])throw new Error("'설정' 리스트에 접근할 수 없습니다");
+  const id=SETTING_IDS[key];
+  if(id)await updateItem(GS.token,GS.siteId,GS.lists['설정'],id,{field_1:val});
+  else{const res=await createItem(GS.token,GS.siteId,GS.lists['설정'],{Title:key,field_1:val});SETTING_IDS[key]=res&&res.id;}
+  SETTINGS[key]=val;
+}
+async function saveSetEval(){
+  if(!(currentUser&&currentUser.isAdmin))return toast('관리자만 수정할 수 있습니다','warn');
+  const vals=GRADES4.map(g=>+document.getElementById('set_r'+g).value);
+  if(vals.some(v=>isNaN(v)||v<0))return toast('비율은 0 이상의 숫자로 입력해 주세요','warn');
+  if(vals.reduce((a,b)=>a+b,0)!==100)return toast('비율 합계가 100이 되어야 합니다','warn');
+  const wins=[...document.querySelectorAll('#set_wins [data-wk]')].map(i=>[i.dataset.wk,i.value.trim()]);
+  const bad=wins.filter(([k,v])=>v&&parseSettingParts(v)===undefined);
+  if(bad.length)return toast('날짜 형식을 확인해 주세요: '+bad.map(b=>b[0]).join(', '),'warn');
+  if(!confirm('등급 비율과 평가 일정을 저장할까요? 모든 사람 화면에 바로 적용됩니다.'))return;
+  const btn=document.getElementById('set_eval_save');btn.disabled=true;
+  try{
+    await refreshGraphToken();
+    const ratio=`A:${vals[0]},B:${vals[1]},C:${vals[2]},D:${vals[3]}`;
+    if((SETTINGS['등급비율']||'')!==ratio)await upsertSetting('등급비율',ratio);
+    for(const [k,v] of wins)if((SETTINGS[k]||'')!==v)await upsertSetting(k,v);
+    cacheDeadlines();refreshWindowUI();toast('비율·일정을 저장했습니다');
+  }catch(e){toast('저장 실패: '+e.message,'bad');}
+  btn.disabled=false;fillSetEval();
+}
 /* ================= 로그인 / 로그아웃 (Azure AD / MSAL) =================
    Microsoft 365 계정으로 로그인하며, 실제 데이터 접근 통제는 SharePoint 리스트 권한(서버 측)이 담당합니다.
    화면상의 탭 표시/숨김은 UX 편의를 위한 것으로, 최종 접근 제어는 SharePoint 권한 설정으로 이중 보장하는 것을 권장합니다. */
@@ -2924,8 +2978,8 @@ window.simLogin=simLogin;
 
 /* ---- 자동 채우기 ---- */
 function wRow(evE){return ST.lists['평가기록'].find(x=>x.createdBy===evE&&x.fields.field_6==='가중치'&&x.fields.Title==='2026-H2');}
-function autoWeights(){let n=0;evaluatorsOf().forEach(ev=>{const e=EM(ev);if(wRow(e))return;const tg=evaluees().filter(p=>p[6]===ev);
-  const o={v:1,type:'weights'};if(tg.some(p=>!p[5]))o.indiv={perf:40,acc:20,comp:20,att:15,pot:5};if(tg.some(p=>p[5]))o.team={kpi:40,ops:20,risk:15,policy:15,collab:10};
+function autoWeights(){let n=0;evaluatorsOf().forEach(ev=>{const e=EM(ev);const wr=wRow(e);if(wr){const o=JSON.parse(wr.fields.ItemEval||'{}');if(!o.indiv){o.indiv={perf:40,acc:20,comp:20,att:15,pot:5};wr.fields.ItemEval=JSON.stringify(o);n++;}return;}const tg=evaluees().filter(p=>p[6]===ev);
+  const o={v:1,type:'weights'};o.indiv={perf:40,acc:20,comp:20,att:15,pot:5};
   const me=PEOPLE.find(p=>p[0]===ev)||[];
   ST.lists['평가기록'].push({id:String(++ST.seq),createdBy:e,fields:{Title:'2026-H2',field_1:e,field_2:ev,field_3:me[1]||'',field_4:e,field_5:ev,field_6:'가중치',field_7:'',field_8:0,field_9:'기본값(자동 설정)',field_10:'확정',field_11:new Date().toISOString(),ItemEval:JSON.stringify(o)}});n++;});
   persist();return n;}
@@ -2934,13 +2988,13 @@ function autoEvals(){autoWeights();let n=0;const IND=['perf','acc','comp','att',
   evaluees().forEach((p,i)=>{const e=p[7];const evE=EM(p[6]);if(!evE)return;
     const old=ST.lists['평가기록'].find(x=>x.fields.Title==='2026-H2'&&x.fields.field_1===e&&x.createdBy===evE&&!SPECIAL.includes(x.fields.field_6));
     if(old&&old.fields.field_10==='제출완료')return;
-    const wo=JSON.parse(wRow(evE).fields.ItemEval);const keys=p[5]?TEAM:IND;const W=(p[5]?wo.team:wo.indiv)||{};const pick=['A','B','B','B','C','A','B','B','A','B','C','B'];
+    const wo=JSON.parse(wRow(evE).fields.ItemEval);const keys=IND;const W=wo.indiv||{perf:40,acc:20,comp:20,att:15,pot:5};const pick=['A','B','B','B','C','A','B','B','A','B','C','B'];
     const items=keys.map((k,j)=>({k,w:W[k],g:pick[(i*3+j)%pick.length],r:''}));
-    const score=Math.round(items.reduce((a,x)=>a+({A:3,B:2,C:1})[x.g]*x.w/100,0)*100)/100;const reco=score>=2.5?'A':score>=1.8?'B':'C';
-    const grade=(i%7===3)?(reco==='A'?'B':reco==='C'?'B':'A'):reco;   // 일부는 추천과 다르게(대표이사 화면 '확인할 점' 확인용)
-    const fields={Title:'2026-H2',field_1:e,field_2:p[0],field_3:p[1],field_4:evE,field_5:p[6],field_6:p[5]?'팀 평가':'1차',field_7:grade,field_8:({S:1.2,A:1.1,B:1.0,C:0.9})[grade],
-      field_9:`(자동 입력) ${p[0]}님은 ${p[5]?'팀 운영과 팀 성과':'맡은 업무'}에서 ${grade==='A'?'뛰어난':grade==='B'?'안정적인':'보완이 필요한'} 결과를 냈습니다.`,field_10:'제출완료',field_11:new Date().toISOString(),
-      ItemEval:JSON.stringify({v:1,set:p[5]?'team':'indiv',items,score,reco})};
+    const score=Math.round(items.reduce((a,x)=>a+({A:3,B:2,C:1})[x.g]*x.w/100,0)*100)/100;const reco=score>=2.5?'A':score>=1.8?'B':score>=1.3?'C':'D';
+    const grade=(i%7===3)?(reco==='A'?'B':reco==='C'?'B':'A'):(i%9===5?'D':reco);   // 일부는 추천과 다르게(대표이사 화면 '확인할 점' 확인용)
+    const fields={Title:'2026-H2',field_1:e,field_2:p[0],field_3:p[1],field_4:evE,field_5:p[6],field_6:'1차',field_7:grade,field_8:({S:1.2,A:1.1,B:1.0,C:0.9,D:0.8})[grade],
+      field_9:`(자동 입력) ${p[0]}님은 맡은 업무에서 ${grade==='A'?'뛰어난':grade==='B'?'안정적인':grade==='C'?'보완이 필요한':'많은 보완이 필요한'} 결과를 냈습니다.`,field_10:'제출완료',field_11:new Date().toISOString(),
+      ItemEval:JSON.stringify({v:1,set:'indiv',items,score,reco})};
     if(old)Object.assign(old.fields,fields);else ST.lists['평가기록'].push({id:String(++ST.seq),createdBy:evE,fields});n++;});
   persist();return n;}
 
@@ -2949,7 +3003,7 @@ function roleOf(p){
   if(p[3]==='대표')return'대표이사 · 최종 확정';
   const t=evaluees().filter(x=>x[6]===p[0]);
   if(p[3]==='임원')return t.length?`임원 · 평가 ${t.length}명 (팀장 ${t.filter(x=>x[5]).length} · 팀원 ${t.filter(x=>!x[5]).length})`:'임원 · 평가 대상 없음';
-  let s=!p[4]?'평가 대상 아님':p[5]?`팀장 · 팀원 ${t.length}명 평가 · 본인은 ${p[6]}에게 팀 평가`:`팀원 · ${p[6]}에게 평가받음`;
+  let s=!p[4]?'평가 대상 아님':p[5]?`팀장 · 팀원 ${t.length}명 평가 · 본인은 ${p[6]}에게 1차 평가받음`:`팀원 · ${p[6]}에게 평가받음`;
   if(ADMINS.includes(p[7]))s+=' · 관리자';return s;}
 function openLoader(){
   let m=document.getElementById('simPicker');if(m)m.remove();
@@ -2993,13 +3047,14 @@ function guideRows(){
    ['어필시트',N(mem),'글자 수 상한(핵심 성과 1,500 등) · 조치 추가(최대 3) · ? 가이드 · 임시저장 → 제출(마감 전까지 다시 수정·제출 가능)'],
    ['팀장 어필',N(lead),'조직성과(팀장 전용) 칸'],
    ['가중치',[N(lead),N(exec2),N(execT)].filter(x=>x!=='-').join(' / '),'평가자 입력 탭 첫 진입 시 팝업 · 합계 100%·5~50%·5% 단위 · 저장 후 수정 불가 · 저장 전 피평가자 선택 잠김'],
-   ['1차 평가',`${N(lead)} → ${N(mem)}`,'항목 A/B/C · 내 가중치로 환산 점수 · 추천 등급 자동 선택 · 팀 예산 게이지 · 제출 후 잠금'],
+   ['1차 평가',`${N(lead)} → ${N(mem)}`,'항목 A/B/C · 추천 등급 A~D 자동 · 팀 분포(누구에게 어떤 등급) · 분포 초과 표시 · 경우의 수 · 제출 후 잠금'],
    ['어필 없음',noAp?`${noApEv} → ${noAp}`:'-','어필시트 미제출 피평가자 표시'],
-   ['팀 평가',exec2?`${N(exec2)} → ${evaluees().filter(x=>x[6]===exec2[0]&&x[5]).map(x=>x[0]).join('·')}`:'-','팀장 전용 5개 항목(팀 성과 등) · 게이지 숨김'],
+   ['팀장 1차',exec2?`${N(exec2)} → ${evaluees().filter(x=>x[6]===exec2[0]&&x[5]).map(x=>x[0]).join('·')}`:'-','팀장도 임원에게 팀원과 같은 항목으로 1차 평가 · 어필시트 조직성과 칸 없음'],
    ['임원 직할',direct?`${N(exec2)} → ${direct[1]}`:'-','임원이 팀원을 직접 1차 평가'],
-   ['임원 조율',PEOPLE.filter(p=>p[3]==='임원'&&!ADMINS.includes(p[7])).map(p=>p[0]).join(' / '),'팀 조율 탭 · 1차 등급 한 단계씩(A↔B, B↔C) · 사유 필수 · 2개 팀 이상은 합산 평균 100% 이하면 OK · 경우의 수 · 조율 완료 → 대표이사 화면 기준 등급'],
+   ['임원 조율',PEOPLE.filter(p=>p[3]==='임원'&&!ADMINS.includes(p[7])).map(p=>p[0]).join(' / '),'팀 조율 탭 · 팀장 포함 1차 등급 한 단계씩(A↔B·B↔C·C↔D) · 사유 필수 · 2개 팀 이상은 합산 분포 기준 이내면 OK · 경우의 수'],
+   ['비율·일정 설정',N(adm),'설정 탭 · A·B·C·D 비율(합계 100) · 4단계 평가 일정 저장'],
    ['관리자 열람',N(adm),'평가자 입력 탭에서 평가자를 골라 읽기 전용 열람 · 그 평가자 가중치 표시'],
-   ['최종 확정',N(ceo),`팀 등급 맞추기(직할 팀은 직접) · S ${Math.floor(n*0.05)}명(${n}명×5%) · 등급 재분배+사유 · 100% 초과 예외 · 최종 확정/취소`]];
+   ['최종 확정',N(ceo),`S는 대표이사 화면에만 · S ${Math.floor(n*0.05)}명(${n}명×5%) · 등급 A~D 재분배+사유 · 분포 초과 예외 사유 · 최종 확정/취소`]];
 }
 function renderPanel(){
   let p=document.getElementById('simPanel');if(!p){p=document.createElement('div');p.id='simPanel';document.body.appendChild(p);}
