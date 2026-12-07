@@ -1959,7 +1959,7 @@ function openEvalCombo(){
   const sFn=x=>{if(x.name===target){const st=itemState();return st.score;}const o=parseJ((recOf(x)||{}).itemEval)||{};return o.score==null?null:Number(o.score);};
   const allowed=x=>{const rc=recOf(x);return x.name!==target&&rc&&rc.status==='제출완료'?[rc.grade]:GRADES4;};
   PLAN_REG=[];
-  showComboModal(`${evaluator} · 1차 평가`,[comboBlock(`내 평가 대상 ${list.length}명`,list,gFn,{allowed,scoreFn:sFn,apply:VIEW_ONLY?null:evalApply,nTot:list.length})]);
+  showComboModal(`${evaluator} · 1차 평가`,[comboBlock('내 평가 대상',list,gFn,{allowed,scoreFn:sFn,apply:VIEW_ONLY?null:evalApply,nTot:list.length})]);
 }
 function evalApply(moves){
   const target=document.getElementById('ev_target').value;const others=[];
@@ -2363,7 +2363,7 @@ function planBlock(label,list,gradeFn,opt){
     const mv=[...cur].filter(([p,g])=>g!==p.g).map(([p,to])=>({p,to}));
     if(!fail&&mv.length)plans.push({t:`넘친 등급만 ${mv.length}명 조정`,mv,why:p=>`${p.g} 중 점수 낮음 (${sc(p)}, ${p.rank}위)`});}
   /* 안 2: 점수 순서대로 기준 인원에 맞춰 다시 나눔 */
-  if(n>=2&&!nTot&&sorted.every(p=>p.s!=null)){const t=d.tgt;const seq=[...Array(t.A).fill('A'),...Array(t.B).fill('B'),...Array(t.C).fill('C'),...Array(t.D).fill('D')];
+  if(n>=2&&(!nTot||n===nTot)&&sorted.every(p=>p.s!=null)){const t=d.tgt;const seq=[...Array(t.A).fill('A'),...Array(t.B).fill('B'),...Array(t.C).fill('C'),...Array(t.D).fill('D')];
     const mv=sorted.map((p,i)=>({p,to:seq[i]})).filter(m=>m.to&&m.to!==m.p.g);
     if(mv.length&&mv.every(m=>can(m.p,m.to)))plans.push({t:'점수 순서대로',mv,sub:`상위 ${t.A}명 A · ${t.B}명 B · ${t.C}명 C · ${t.D}명 D`,why:p=>`${p.rank}위 (${sc(p)})`});}
   const seen=new Set();const uniq=plans.filter(pl=>{const key=pl.mv.map(m=>m.p.r.email+m.to).sort().join('|');if(seen.has(key))return false;seen.add(key);return true;});
