@@ -742,6 +742,7 @@
 
         <main class="main">
   <!-- ============ 본인 어필시트 ============ -->
+  <section id="tab-none" class="hidden"><div class="card"><h2>지금은 열린 메뉴가 없습니다</h2><p class="sub" id="none_msg"></p></div></section>
   <section id="tab-appeal">
     <div class="card">
       <h2>본인 어필시트</h2>
@@ -1407,7 +1408,21 @@ function allowedTabs(){
   if(isCoordinator())t.push('coord');
   if(currentUser.isCEO||currentUser.isAdmin)t.push('final');
   if(currentUser.isAdmin)t.push('set');
+  /* 2026-12: 정식 평가는 지금 단계의 탭만 보여 줌 (관리자·대표이사 제외)
+     어필시트 기간 → 어필시트 / 1차 평가 기간 → 평가자 입력 / 2차 평가 기간 → 팀 조율. 보여줄 탭이 없으면 어필시트(읽기)로 */
+  if(isV2()&&!currentUser.isAdmin&&!currentUser.isCEO&&window.SIM_PHASE!=='all'){
+    const ph=currentPhase();const want={appeal:'appeal',eval:'eval',coord:'coord',final:null}[ph];
+    const f=t.filter(x=>x===want);
+    if(f.length)return f;
+    return t.includes('appeal')?['appeal']:[];
+  }
   return t;
+}
+function currentPhase(){   /* 시작 시각이 지난 마지막 단계 (아직 어필 시작 전이면 'appeal') */
+  if(window.SIM_PHASE&&window.SIM_PHASE!=='all')return window.SIM_PHASE;
+  let ph='appeal';
+  ['appeal','eval','coord','final'].forEach(k=>{const w=windowOf(k);if(w.startMs!==null&&nowMs()>=w.startMs)ph=k;});
+  return ph;
 }
 function roleLabelText(){
   if(!currentUser)return'';
@@ -1451,6 +1466,7 @@ let tT;function toast(msg,type){const el=document.getElementById('toast');el.tex
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('hidden'))return;
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   ['appeal','eval','agg','coord','final','set'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+  document.getElementById('tab-none').classList.add('hidden');
   if(b.dataset.tab==='final')renderFinal();
   if(b.dataset.tab==='coord')renderCoord();
   if(b.dataset.tab==='set')fillSetEval();
@@ -2497,6 +2513,12 @@ function applyAccessTabs(){
     if(ok&&!firstVisible)firstVisible=b;
   });
   if(firstVisible)firstVisible.click();
+  const none=document.getElementById('tab-none');
+  if(!firstVisible&&currentUser){['appeal','eval','agg','coord','final','set'].forEach(t=>document.getElementById('tab-'+t).classList.add('hidden'));
+    const L={appeal:'어필시트 작성',eval:'1차 평가',coord:'2차 평가(임원 조율)',final:'3차 평가(대표이사 확정)'};const ph=currentPhase();
+    document.getElementById('none_msg').textContent=`지금은 ${L[ph]} 기간입니다. 내가 할 단계가 시작되면 해당 메뉴가 자동으로 열립니다. 위쪽 일정을 확인해 주세요.`;
+    none.classList.remove('hidden');}
+  else none.classList.add('hidden');
 }
 async function doLogin(){
   const err=document.getElementById('login_err');err.style.display='none';

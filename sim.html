@@ -743,6 +743,7 @@
 
         <main class="main">
   <!-- ============ 본인 어필시트 ============ -->
+  <section id="tab-none" class="hidden"><div class="card"><h2>지금은 열린 메뉴가 없습니다</h2><p class="sub" id="none_msg"></p></div></section>
   <section id="tab-appeal">
     <div class="card">
       <h2>본인 어필시트</h2>
@@ -1408,7 +1409,21 @@ function allowedTabs(){
   if(isCoordinator())t.push('coord');
   if(currentUser.isCEO||currentUser.isAdmin)t.push('final');
   if(currentUser.isAdmin)t.push('set');
+  /* 2026-12: 정식 평가는 지금 단계의 탭만 보여 줌 (관리자·대표이사 제외)
+     어필시트 기간 → 어필시트 / 1차 평가 기간 → 평가자 입력 / 2차 평가 기간 → 팀 조율. 보여줄 탭이 없으면 어필시트(읽기)로 */
+  if(isV2()&&!currentUser.isAdmin&&!currentUser.isCEO&&window.SIM_PHASE!=='all'){
+    const ph=currentPhase();const want={appeal:'appeal',eval:'eval',coord:'coord',final:null}[ph];
+    const f=t.filter(x=>x===want);
+    if(f.length)return f;
+    return t.includes('appeal')?['appeal']:[];
+  }
   return t;
+}
+function currentPhase(){   /* 시작 시각이 지난 마지막 단계 (아직 어필 시작 전이면 'appeal') */
+  if(window.SIM_PHASE&&window.SIM_PHASE!=='all')return window.SIM_PHASE;
+  let ph='appeal';
+  ['appeal','eval','coord','final'].forEach(k=>{const w=windowOf(k);if(w.startMs!==null&&nowMs()>=w.startMs)ph=k;});
+  return ph;
 }
 function roleLabelText(){
   if(!currentUser)return'';
@@ -1452,6 +1467,7 @@ let tT;function toast(msg,type){const el=document.getElementById('toast');el.tex
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('hidden'))return;
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   ['appeal','eval','agg','coord','final','set'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+  document.getElementById('tab-none').classList.add('hidden');
   if(b.dataset.tab==='final')renderFinal();
   if(b.dataset.tab==='coord')renderCoord();
   if(b.dataset.tab==='set')fillSetEval();
@@ -2498,6 +2514,12 @@ function applyAccessTabs(){
     if(ok&&!firstVisible)firstVisible=b;
   });
   if(firstVisible)firstVisible.click();
+  const none=document.getElementById('tab-none');
+  if(!firstVisible&&currentUser){['appeal','eval','agg','coord','final','set'].forEach(t=>document.getElementById('tab-'+t).classList.add('hidden'));
+    const L={appeal:'어필시트 작성',eval:'1차 평가',coord:'2차 평가(임원 조율)',final:'3차 평가(대표이사 확정)'};const ph=currentPhase();
+    document.getElementById('none_msg').textContent=`지금은 ${L[ph]} 기간입니다. 내가 할 단계가 시작되면 해당 메뉴가 자동으로 열립니다. 위쪽 일정을 확인해 주세요.`;
+    none.classList.remove('hidden');}
+  else none.classList.add('hidden');
 }
 async function doLogin(){
   const err=document.getElementById('login_err');err.style.display='none';
@@ -2875,6 +2897,7 @@ setInterval(()=>{
 },20000);
 </script>
 <script>
+try{window.SIM_PHASE=localStorage.getItem('ymp_sim_phase')||'all';}catch(e){window.SIM_PHASE='all';}
 /* ===================== 시뮬레이션 모드 =====================
    실제 사이트 코드를 그대로 쓰고, 로그인과 SharePoint 쓰기만 가짜(브라우저 저장)로 바꾼다.
    공개 페이지이므로 실명을 파일에 넣지 않는다 — Microsoft 로그인 후 실제 '명단'·'설정(관리자)'을 읽기만 해서 인물을 만든다.
@@ -3054,6 +3077,7 @@ function guideRows(){
    ['임원 직할',direct?`${N(exec2)} → ${direct[1]}`:'-','임원이 팀원을 직접 1차 평가'],
    ['임원 조율',PEOPLE.filter(p=>p[3]==='임원'&&!ADMINS.includes(p[7])).map(p=>p[0]).join(' / '),'팀 조율 탭 · 팀장 포함 1차 등급 한 단계씩(A↔B·B↔C·C↔D) · 사유 필수 · 2개 팀 이상은 합산 분포 기준 이내면 OK · 경우의 수'],
    ['비율·일정 설정',N(adm),'설정 탭 · A·B·C·D 비율(합계 100) · 4단계 평가 일정 저장'],
+   ['단계별 탭',N(mem),'패널의 "단계"에서 어필시트/1차/2차 기간을 고르면, 그 기간에 보이는 탭만 남는지 확인 (관리자·대표이사는 전체)'],
    ['관리자 열람',N(adm),'평가자 입력 탭에서 평가자를 골라 읽기 전용 열람 · 그 평가자 가중치 표시'],
    ['최종 확정',N(ceo),`S는 대표이사 화면에만 · S ${Math.floor(n*0.05)}명(${n}명×5%) · 등급 A~D 재분배+사유 · 분포 초과 예외 사유 · 최종 확정/취소`]];
 }
@@ -3071,6 +3095,7 @@ function renderPanel(){
       <button class="btn" id="simAW">남은 평가자 가중치 자동 설정</button>
       <button class="btn" id="simAE">남은 평가 자동 제출</button>
       <button class="btn" id="simReset">입력 초기화</button>
+      <select id="simPhase" title="단계별로 보이는 탭 확인" style="padding:6px 10px;border-radius:10px;border:1px solid #ddd;font:inherit"><option value="all">단계: 전체 보기</option><option value="appeal">어필시트 기간</option><option value="eval">1차 평가 기간</option><option value="coord">2차 평가 기간</option><option value="final">3차 평가 기간</option></select>
       <button class="btn" id="simReload">명단 다시 불러오기</button></div>
     <details><summary>테스트할 기능 · 추천 로그인</summary><table>${guideRows().map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('')}</table></details>
    </div>`;
@@ -3078,6 +3103,7 @@ function renderPanel(){
   const re=async(msg)=>{toast(msg);if(ME)await simLogin(ME);else renderPanel();};
   p.querySelector('#simWho').onclick=openPicker;
   p.querySelector('#simAW').onclick=()=>re(`가중치 ${autoWeights()}명 자동 설정 (기본값)`);
+  const sp=p.querySelector('#simPhase');sp.value=window.SIM_PHASE||'all';sp.onchange=()=>{window.SIM_PHASE=sp.value;try{localStorage.setItem('ymp_sim_phase',sp.value)}catch(e){};if(typeof applyAccessTabs==='function'&&currentUser)applyAccessTabs();};
   p.querySelector('#simAE').onclick=()=>re(`평가 ${autoEvals()}건 자동 제출`);
   p.querySelector('#simReset').onclick=async()=>{if(!confirm('시뮬레이션 입력을 모두 지우고 처음 상태로 돌릴까요? (명단은 그대로)'))return;
     const ro=ST.lists['명단'].map(x=>x.fields);const adm=(ST.lists['설정'].find(x=>x.fields.Title==='관리자')||{fields:{}}).fields.field_1;freshStore(ro,adm);persist();await re('처음 상태로 돌렸습니다');};
