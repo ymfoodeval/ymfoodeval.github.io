@@ -783,16 +783,9 @@
 
         <div style="height:22px"></div>
         <div class="sec-eyebrow">돌아보기 및 개선<span class="kindtag">지난 기간 · 개선</span><span class="help" data-guide="review"></span></div>
-        <p class="hint" style="margin:-4px 0 12px">잘못을 따지는 칸이 아니라 <b>다음에 더 잘하기 위한</b> 칸입니다. 아쉬웠던 일 하나와 그 원인을 솔직하게 적고, 이미 했거나 앞으로 할 조치를 적어 주세요.</p>
-        <div class="grid">
-          <div class="field"><label class="lb">아쉬웠던 점<span class="lim">최대 500자</span></label>
-            <textarea class="tx sm" id="rv_miss" placeholder="예: 생산 클레임 1건 발생. 작업자 확인 절차가 사람마다 달랐음"></textarea></div>
-          <div class="field"><label class="lb">원인 · 배운 점<span class="lim">최대 500자</span></label>
-            <textarea class="tx sm" id="rv_cause" placeholder="예: 점검 기준이 문서로 없어 숙련도 차이가 품질 차이로 이어짐"></textarea></div>
-          <div class="field full"><label class="lb">조치<span class="lim">각 최대 500자 · 최대 3개</span></label>
-            <div id="rv_act_list"></div>
-            <button class="btn addbtn" id="rv_act_add" type="button">+ 조치 추가</button></div>
-        </div>
+        <p class="hint" style="margin:-4px 0 12px">잘못을 따지는 칸이 아니라 <b>다음에 더 잘하기 위한</b> 칸입니다. 사례 하나마다 <b>도전·아쉬웠던 점 → 원인·배운 점 → 조치</b>를 한 세트로 적고, 다른 사례가 있으면 <b>[+ 사례 추가]</b>로 한 세트를 더 적어 주세요. (최대 3개)</p>
+        <div id="rv_case_list"></div>
+        <button class="btn addbtn" id="rv_case_add" type="button">+ 사례 추가</button>
 
         <div style="height:22px"></div>
         <div class="sec-eyebrow">내년에 하고 싶은 업무<span class="kindtag">내년 · 희망</span><span class="lim">최대 600자</span><span class="help" data-guide="next"></span></div>
@@ -1481,8 +1474,10 @@ function renderAppealIdentity(){
   document.getElementById('ap_teamrank').value=r?`${r.team} · ${r.rank}`:(name?'명단에 등록되지 않은 이름입니다':'');
   if(!name){map.innerHTML='<span class="chip ghost">이름을 선택하세요</span>';return;}
   if(!r){map.innerHTML='<span class="chip ghost">명단 미등록 — 평가라인 없음</span>';return;}
-  const chain=stageChain(r).map(([k,label])=>{const v=r[k];
+  let chain=stageChain(r).map(([k,label])=>{const v=r[k];
     return v?`<span class="chip"><small>${label}</small>${v}</span>`:`<span class="chip ghost"><small>${label}</small>—</span>`;}).join('');
+  if(isV2()){const T=finTeams().find(t=>t.team===r.team);const ex=T&&T.execName;
+    chain+=ex?`<span class="chip"><small>2차 (임원 조율)</small>${ex}</span>`:'<span class="chip ghost"><small>2차 (임원 조율)</small>—</span>';}
   map.innerHTML=chain||'<span class="chip ghost">평가자 없음</span>';
   loadAppealDraft(name);
 }
@@ -1514,7 +1509,7 @@ const GUIDE_IMG_CORE='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53
 const GUIDE={
   core:{title:"핵심 성과 작성 가이드 (정량 · 결과)",img:GUIDE_IMG_CORE,text:"<b>숫자로 확인되는 결과</b>를 적는 칸입니다. 한 일 중 가장 중요한 1~3개를 골라 <b>무엇을 했나 → 전과 후가 어떻게 달라졌나(숫자) → 내 기여</b> 순서로 적어 주세요. 숫자가 없는 일이면 건수·기간·횟수·금액·비율로 바꿔 보세요. \"열심히 했다\", \"꼼꼼하게 했다\" 같은 태도는 '역량' 칸에 씁니다.",ex:"예) 포장 라인 자동화 업체 선정·배치 설계 담당 → 하루 생산량 600박스 → 800박스 (+33%), 기여 약 70%<br>예) 월 급여 마감 5일 → 2일, 정정 건수 월 6건 → 1건<br>예) 신규 거래처 3곳 입점, 월 매출 4,000만 원 증가"},
   comp:{title:"역량 작성 가이드 (정성 · 과정)",img:GUIDE_IMG_COMP,text:"<b>어떻게 일했는지</b>, 즉 일하는 방식과 태도를 적는 칸입니다. 숫자는 없어도 됩니다. 역량 이름을 한 단어로 적고(책임감·꼼꼼함·소통 등), 그 역량이 드러난 <b>실제 장면</b>을 \"상황 → 내가 한 행동 → 결과\"로 써 주세요. 아래처럼 <b>'~함'으로 끝나는 행동 문장</b>으로 쓰면 쉽습니다.",ex:"<b>책임감</b> · 맡은 일은 기한 전에 끝냄 · 문제가 생기면 먼저 보고하고 해결안을 함께 가져옴 · 휴가 전 인수인계 문서를 미리 남김<br><b>꼼꼼함</b> · 제출 전 숫자를 한 번 더 검산함 · 체크리스트로 빠진 항목이 없는지 확인함 · 같은 실수가 반복되지 않게 원인을 기록함<br><b>문제 해결</b> · 막힌 일을 원인부터 나눠 차례로 풀어냄 · 임시방편이 아닌 재발 방지책까지 만듦 · 기존 방식에 얽매이지 않고 다른 방법을 시도함<br><b>소통·협업</b> · 진행 상황을 묻기 전에 먼저 공유함 · 다른 부서 입장을 듣고 일정을 함께 조정함 · 회의 결과를 정리해 관련자에게 바로 전달함 · 동료가 바쁠 때 먼저 손을 보탬<br><b>주도성</b> · 시키지 않아도 개선할 점을 찾아 제안함 · 새로운 업무를 먼저 맡겠다고 나섬 · 반복 업무를 자동화·양식화해 시간을 줄임<br><b>성장·학습</b> · 받은 피드백을 다음 업무에 바로 반영함 · 필요한 지식을 스스로 공부해 업무에 적용함 · 배운 내용을 팀원에게 공유함<br><b>고객·품질 지향</b> · 고객 요청을 기한 안에 끝까지 확인하고 회신함 · 불량·클레임을 숨기지 않고 즉시 알림 · 기준·절차를 지키고 예외는 기록으로 남김<br><b>리더십(팀장)</b> · 팀원과 1:1 면담으로 목표를 맞춤 · 회사 방침의 취지를 팀원에게 설명하고 실행을 이끎 · 팀원의 성과를 공정하게 인정함<br>예) 책임감 · 원료 입고가 3일 늦어진다는 연락을 받고, 생산 순서를 먼저 바꾸고 영업팀에 바로 공유해 출고 차질을 막음"},
-  review:{title:"돌아보기 및 개선 작성 가이드 (지난 기간 · 개선)",img:GUIDE_IMG_REVIEW,text:"잘못을 따지는 칸이 아니라, 다음에 더 잘하기 위한 칸입니다. 아쉬웠던 일 하나와 그 이유를 솔직하게 적고, 이미 고쳤으면 \"이미 조치함\", 앞으로 고칠 거면 \"앞으로 조치\"를 골라 주세요. 조치가 여러 개면 \"+ 조치 추가\"로 나눠 적어 주세요.",ex:"예) 아쉬운 점: 클레임 1건 → 원인: 교대할 때 점검 방법이 사람마다 달랐음 → 조치(이미): 공정별 체크리스트 도입"},
+  review:{title:"돌아보기 및 개선 작성 가이드 (지난 기간 · 개선)",img:GUIDE_IMG_REVIEW,text:"잘못을 따지는 칸이 아니라, 다음에 더 잘하기 위한 칸입니다. 아쉬웠던 일 하나와 그 이유를 솔직하게 적고, 이미 고쳤으면 \"이미 조치함\", 앞으로 고칠 거면 \"앞으로 조치\"를 골라 주세요. 다른 사례도 쓰려면 \"+ 사례 추가\"로 한 세트(도전·아쉬웠던 점, 원인·배운 점, 조치)를 더 적어 주세요.",ex:"예) 아쉬운 점: 클레임 1건 → 원인: 교대할 때 점검 방법이 사람마다 달랐음 → 조치(이미): 공정별 체크리스트 도입"},
   next:{title:"내년에 하고 싶은 업무 작성 가이드 (내년 · 희망)",img:'',text:"내년에 <b>맡아 보고 싶은 일, 더 키우고 싶은 업무, 도전하거나 배우고 싶은 것</b>을 적어 주세요. 평가 점수에 들어가지 않고, 업무 배치·교육 지원을 정할 때 참고합니다. 왜 하고 싶은지, 그러려면 어떤 지원(교육·장비·인원)이 필요한지 함께 적으면 좋습니다.",ex:"예) 원가 분석 업무를 직접 맡아 월별 제품 원가 리포트를 만들고 싶음 — 엑셀 데이터 분석 교육 필요<br>예) 신규 라인 셋업에 참여하고 싶음 — 설비 관리 자격증 취득 지원 희망"},
   org:{title:"조직성과 작성 가이드 (팀장)",img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMTIgMTUwIiB3aWR0aD0iMzEyIiBoZWlnaHQ9IjE1MCIgZm9udC1mYW1pbHk9IidNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsJ05vdG8gU2FucyBLUicsc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjMxMiIgaGVpZ2h0PSIxNTAiIHJ4PSI4IiBmaWxsPSIjRkZGNkVGIi8+PHRleHQgeD0iMTQiIHk9IjIyIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjQjg0RTBGIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuyhsOyngeyEseqzvCAo7YyA7J6lKSDCtyDshLgg7Lm47Jy866GcIOuCmOuIoOyEnDwvdGV4dD48cmVjdCB4PSIxMiIgeT0iMzQiIHdpZHRoPSI5MiIgaGVpZ2h0PSIxMDAiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNGMkM3QTUiLz48cmVjdCB4PSIxMiIgeT0iMzQiIHdpZHRoPSI5MiIgaGVpZ2h0PSIyNiIgcng9IjYiIGZpbGw9IiNGMDdBMkEiLz48dGV4dCB4PSI1OCIgeT0iNTIiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKRoCDtjIAg7ISx6rO8PC90ZXh0Pjx0ZXh0IHg9IjU4IiB5PSI4NiIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7tgbTroIjsnoQg7KCE64WEIDPqsbQ8L3RleHQ+PHRleHQgeD0iNTgiIHk9IjEwOCIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7ihpIgMeqxtDwvdGV4dD48cmVjdCB4PSIxMTAiIHk9IjM0IiB3aWR0aD0iOTIiIGhlaWdodD0iMTAwIiByeD0iNiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjRjJDN0E1Ii8+PHJlY3QgeD0iMTEwIiB5PSIzNCIgd2lkdGg9IjkyIiBoZWlnaHQ9IjI2IiByeD0iNiIgZmlsbD0iI0YwN0EyQSIvPjx0ZXh0IHg9IjE1NiIgeT0iNTIiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKRoSDsoJXssYUg7IaM7Ya1PC90ZXh0Pjx0ZXh0IHg9IjE1NiIgeT0iODYiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Muq1kOuMgCDst6jsp4A8L3RleHQ+PHRleHQgeD0iMTU2IiB5PSIxMDgiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJiMmIyYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MToxIOuptOuLtCDshKTrqoU8L3RleHQ+PHJlY3QgeD0iMjA4IiB5PSIzNCIgd2lkdGg9IjkyIiBoZWlnaHQ9IjEwMCIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI0YyQzdBNSIvPjxyZWN0IHg9IjIwOCIgeT0iMzQiIHdpZHRoPSI5MiIgaGVpZ2h0PSIyNiIgcng9IjYiIGZpbGw9IiNGMDdBMkEiLz48dGV4dCB4PSIyNTQiIHk9IjUyIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7ikaIg7KGw7KeBIO2YgeyLoDwvdGV4dD48dGV4dCB4PSIyNTQiIHk9Ijg2IiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMyYjJiMmIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuuLpOqzteyglTwvdGV4dD48dGV4dCB4PSIyNTQiIHk9IjEwOCIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMmIyYjJiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7snpHsl4XsnpAg7JaR7ISxPC90ZXh0Pjwvc3ZnPg==',text:"팀 전체가 이번 기간에 이룬 것을 적어 주세요. ① 팀이 낸 주요 성과(전년 대비 변화 등), ② 회사 방침을 팀원에게 어떻게 전하고 실행했는지, ③ 팀에서 새로 만들거나 바꾼 일하는 방식, 이 세 가지를 나눠 쓰면 됩니다.",ex:"예) 팀 성과: 클레임 전년 3건 → 1건 / 정책 소통: 2교대 전환 취지를 1:1 면담으로 설명 / 혁신: 여러 공정을 다룰 수 있는 작업자 양성 제도화"},
   eval:{title:"평가자 입력 가이드",img:GUIDE_IMG_EVAL,text:"항목마다 보는 눈이 다릅니다. <b>업무 성과·품질</b>은 결과(숫자·건수)로, <b>직무 역량·책임·협업</b>은 이 기간에 실제로 본 행동으로, <b>개선·학습</b>은 실제로 바뀐 것으로 판단해 주세요. 항목별 A(기대 이상)·B(기대 수준)·C(기대 미만)를 고르면 추천 등급(A·B·C·D)이 자동으로 나옵니다. 근거 한 줄에는 사실(무슨 일, 언제)을 적고, \"성실함\"처럼 성격을 평가하는 말은 피해 주세요. 종합 피드백은 잘한 점 1개, 개선할 점 1개, 다음 기간 기대 1개를 써 주세요.",ex:"예) 업무 성과 A: 급여 마감 5일 → 2일 단축 / 책임·협업 B: 진행 공유는 했으나 인수인계 문서 누락 1회<br>피드백: 잘한 점 - 라인 자동화 주도, 개선할 점 - 진행 상황 공유를 주 1회로, 기대 - 신규 라인 안정화"},
@@ -1551,22 +1546,33 @@ function addComp(name='',ex=''){
 function syncCompBtn(){const n=document.getElementById('ap_comp_list').children.length;const b=document.getElementById('ap_comp_add');
   b.disabled=n>=3;b.textContent=n>=3?'최대 3개까지 입력할 수 있습니다':'+ 역량 추가';}
 document.getElementById('ap_comp_add').addEventListener('click',()=>addComp());
-function addAct(type='이미 조치함',text=''){
-  const list=document.getElementById('rv_act_list');if(list.children.length>=3)return;
-  const d=document.createElement('div');d.className='compitem actitem';
-  d.innerHTML=`<div class="row"><div class="actchips"><button type="button" class="actchip" data-v="이미 조치함">이미 조치함</button><button type="button" class="actchip" data-v="앞으로 조치">앞으로 조치</button></div><button type="button" class="del">삭제</button></div>
-   <textarea class="tx sm" placeholder="예: 9월부터 공정별 체크리스트를 도입해 교대 시 확인하도록 함. 이후 동일 유형 클레임 0건"></textarea>`;
-  const chips=[...d.querySelectorAll('.actchip')];
-  const setT=v=>chips.forEach(x=>x.classList.toggle('on',x.dataset.v===v));
-  chips.forEach(c=>c.addEventListener('click',()=>setT(c.dataset.v)));setT(type==='앞으로 조치'?'앞으로 조치':'이미 조치함');
-  d.querySelector('textarea').value=text;
-  d.querySelector('.del').onclick=()=>{d.remove();syncActBtn();};
-  list.appendChild(d);bindCnt(d.querySelector('textarea'),500);syncActBtn();
+function addCase(c){
+  c=c||{};const list=document.getElementById('rv_case_list');if(list.children.length>=3)return;
+  const d=document.createElement('div');d.className='compitem caseitem';
+  d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><b class="casen" style="color:var(--brand2)">사례</b><button type="button" class="del">삭제</button></div>
+   <div class="grid">
+    <div class="field"><label class="lb">도전 · 아쉬웠던 점<span class="lim">최대 500자</span></label><textarea class="tx sm" data-f="miss" placeholder="예: 생산 클레임 1건 발생. 작업자 확인 절차가 사람마다 달랐음"></textarea></div>
+    <div class="field"><label class="lb">원인 · 배운 점<span class="lim">최대 500자</span></label><textarea class="tx sm" data-f="cause" placeholder="예: 점검 기준이 문서로 없어 숙련도 차이가 품질 차이로 이어짐"></textarea></div>
+    <div class="field full"><label class="lb">조치<span class="lim">최대 500자</span></label>
+      <div class="actchips" style="margin-bottom:6px"><button type="button" class="actchip" data-v="이미 조치함">이미 조치함</button><button type="button" class="actchip" data-v="앞으로 조치">앞으로 조치</button></div>
+      <textarea class="tx sm" data-f="act" placeholder="예: 9월부터 공정별 체크리스트를 도입해 교대 시 확인하도록 함. 이후 동일 유형 클레임 0건"></textarea></div>
+   </div>`;
+  const chips=[...d.querySelectorAll('.actchip')];const setT=v=>chips.forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  chips.forEach(ch=>ch.addEventListener('click',()=>setT(ch.dataset.v)));setT(c.actType==='앞으로 조치'?'앞으로 조치':'이미 조치함');
+  ['miss','cause','act'].forEach(k=>{const t=d.querySelector(`[data-f="${k}"]`);t.value=c[k]||'';bindCnt(t,500);});
+  d.querySelector('.del').onclick=()=>{d.remove();syncCaseBtn();};
+  list.appendChild(d);syncCaseBtn();
 }
-function syncActBtn(){const n=document.getElementById('rv_act_list').children.length;const b=document.getElementById('rv_act_add');
-  b.disabled=n>=3;b.textContent=n>=3?'최대 3개까지 입력할 수 있습니다':'+ 조치 추가';}
-document.getElementById('rv_act_add').addEventListener('click',()=>addAct());
-[['rv_miss',500],['rv_cause',500],['rv_goal',600],['ap_org',1000]].forEach(([id,m])=>bindCnt(document.getElementById(id),m));
+function syncCaseBtn(){const items=[...document.querySelectorAll('#rv_case_list .caseitem')];items.forEach((d,i)=>d.querySelector('.casen').textContent=`사례 ${i+1}`);
+  const b=document.getElementById('rv_case_add');b.disabled=items.length>=3;b.textContent=items.length>=3?'최대 3개까지 입력할 수 있습니다':'+ 사례 추가';}
+document.getElementById('rv_case_add').addEventListener('click',()=>addCase());
+function caseList(r){   /* 예전 형식(아쉬운 점·원인 1개 + 조치 여러 개)도 사례 1개로 읽음 */
+  if(Array.isArray(r.cases)&&r.cases.length)return r.cases;
+  const acts=Array.isArray(r.acts)&&r.acts.length?r.acts:(r.act?[{type:r.actType,text:r.act}]:[]);
+  if(!r.miss&&!r.cause&&!acts.length)return[];
+  return[{miss:r.miss||'',cause:r.cause||'',actType:(acts[0]||{}).type||'이미 조치함',act:acts.map(a=>a.text).join('\n')}];
+}
+[['rv_goal',600],['ap_org',1000]].forEach(([id,m])=>bindCnt(document.getElementById(id),m));
 function applyAppealPeriodUI(){
   const v2=isV2();
   document.getElementById('ap_v2').classList.toggle('hidden',!v2);
@@ -1577,11 +1583,12 @@ function applyAppealPeriodUI(){
 }
 function v2Collect(){
   const comps=[...document.querySelectorAll('#ap_comp_list .compitem')].map(d=>({name:d.querySelector('input').value.trim(),ex:d.querySelector('textarea').value.trim()})).filter(c=>c.name||c.ex);
-  const acts=[...document.querySelectorAll('#rv_act_list .actitem')].map(d=>({type:d.querySelector('.actchip.on')?.dataset.v||'이미 조치함',text:d.querySelector('textarea').value.trim()})).filter(a=>a.text);
-  const actType=acts[0]?acts[0].type:'이미 조치함',act=acts.map(a=>a.text).join('\n');
+  const cases=[...document.querySelectorAll('#rv_case_list .caseitem')].map(d=>({miss:d.querySelector('[data-f=miss]').value.trim(),cause:d.querySelector('[data-f=cause]').value.trim(),
+    actType:d.querySelector('.actchip.on')?.dataset.v||'이미 조치함',act:d.querySelector('[data-f=act]').value.trim()})).filter(c=>c.miss||c.cause||c.act);
+  const c0=cases[0]||{};const acts=cases.filter(c=>c.act).map(c=>({type:c.actType,text:c.act}));
   return{
     collab:JSON.stringify({v:2,comps,org:g('ap_org')}),
-    challenge:JSON.stringify({v:2,miss:g('rv_miss'),cause:g('rv_cause'),acts,actType,act}),
+    challenge:JSON.stringify({v:3,cases,miss:c0.miss||'',cause:c0.cause||'',acts,actType:c0.actType||'이미 조치함',act:c0.act||''}),
     goal:g('rv_goal')
   };
 }
@@ -1590,21 +1597,18 @@ function v2Fill(a){
   const list=document.getElementById('ap_comp_list');list.innerHTML='';
   (c.comps&&c.comps.length?c.comps:[{name:'',ex:''}]).forEach(x=>addComp(x.name||'',x.ex||''));
   document.getElementById('ap_org').value=c.org||'';
-  document.getElementById('rv_miss').value=r.miss||'';
-  document.getElementById('rv_cause').value=r.cause||'';
-  const al=document.getElementById('rv_act_list');al.innerHTML='';
-  const acts=Array.isArray(r.acts)&&r.acts.length?r.acts:(r.act?[{type:r.actType,text:r.act}]:[{type:'이미 조치함',text:''}]);
-  acts.forEach(x=>addAct(x.type||'이미 조치함',x.text||''));
+  const cl=document.getElementById('rv_case_list');cl.innerHTML='';
+  const cs=caseList(r);(cs.length?cs:[{}]).forEach(x=>addCase(x));
   document.getElementById('rv_goal').value=(a&&a.goal)||'';
-  ['rv_miss','rv_cause','rv_goal','ap_org'].forEach(id=>{const t=document.getElementById(id);t._cnt&&t._cnt();});
+  ['rv_goal','ap_org'].forEach(id=>{const t=document.getElementById(id);t._cnt&&t._cnt();});
 }
 /* 평가자 화면용 어필 표시 (H1/H2 공통) */
 function appealHtml(ap){
   if(!isV2(ap.period))return kv('핵심성과',ap.core)+kv('협업·조직기여',ap.collab)+kv('도전·개선',ap.challenge)+kv('차기목표',ap.goal);
   const c=parseJ(ap.collab)||{},r=parseJ(ap.challenge)||{};
   const comps=(c.comps||[]).map(x=>`· ${esc(x.name)}${x.ex?' — '+esc(x.ex):''}`).join('\n');
-  const actL=(Array.isArray(r.acts)&&r.acts.length?r.acts:(r.act?[{type:r.actType,text:r.act}]:[])).map(a=>`조치(${a.type||''}): `+a.text);
-  const rv=[r.miss&&'아쉬웠던 점: '+r.miss,r.cause&&'원인·배운 점: '+r.cause,...actL].filter(Boolean).join('\n');
+  const cs=caseList(r);
+  const rv=cs.map((c,i)=>[cs.length>1?`[사례 ${i+1}]`:'',c.miss&&'도전·아쉬웠던 점: '+c.miss,c.cause&&'원인·배운 점: '+c.cause,c.act&&`조치(${c.actType||''}): `+c.act].filter(Boolean).join('\n')).join('\n\n');
   return kv('핵심 성과',ap.core)+(comps?`<div class="kv"><b>역량</b><span style="white-space:pre-wrap">${comps}</span></div>`:'')
     +kv('돌아보기 및 개선',rv)+kv('내년에 하고 싶은 업무',ap.goal)+kv('조직성과 (팀장)',c.org||'');
 }
