@@ -860,7 +860,7 @@
         <div style="height:18px"></div>
         <div class="sec-eyebrow"><span id="ev_items_title">항목별 평가</span><span class="help" id="ev_help_indiv" data-guide="eval"></span><span class="help hidden" id="ev_help_team" data-guide="evalTeam"></span> <span id="ev_items_sub" style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0">어필시트 항목과 별개로, 평가 기간의 업무 전반을 평가합니다</span></div>
         <div id="ev_team_members" class="hidden"></div>
-        <table class="evitems"><thead><tr><th style="width:36%">평가 항목</th><th>가중치</th><th>등급</th><th style="width:34%">근거 (선택)</th></tr></thead><tbody id="ev_items"></tbody></table>
+        <table class="evitems"><thead><tr><th style="width:60%">평가 항목</th><th>가중치</th><th>등급</th></tr></thead><tbody id="ev_items"></tbody></table>
         <div class="evresult"><div>환산 점수<br><b id="ev_score">-</b> <span class="hint">/ 3.00</span></div>
           <div class="hint" style="line-height:1.6">A=3 · B=2 · C=1 × 가중치 · 2.5 이상 A · 1.8 이상 B · 1.3 이상 C · 그 외 D<br>항목을 모두 고르면 아래 등급이 자동 선택됩니다. 최종 등급은 대표이사가 전체 현황을 보고 확정합니다.</div>
           <div style="margin-left:auto">추천 등급 <b id="ev_reco">-</b></div></div>
@@ -1633,8 +1633,7 @@ function renderItemsTable(items,isTeam){
   CUR_ITEMS=items;CUR_TEAM=!!isTeam;
   document.getElementById('ev_items').innerHTML=items.map(it=>`<tr data-k="${it.k}">
   <td><b>${it.name}</b><small>${it.d}</small></td><td class="w">${it.w}%</td>
-  <td><div class="igr">${['A','B','C'].map(x=>`<button type="button" data-g="${x}">${x}</button>`).join('')}</div></td>
-  <td><input class="tx" type="text" maxlength="100" placeholder="이 등급을 준 이유 (한 줄)"></td></tr>`).join('');
+  <td><div class="igr">${['A','B','C'].map(x=>`<button type="button" data-g="${x}">${x}</button>`).join('')}</div></td></tr>`).join('');
   document.querySelectorAll('#ev_items .igr').forEach(gr=>gr.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
     if(b.disabled)return;gr.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));calcItems(true);})));
   const team=CUR_TEAM;
@@ -1646,7 +1645,7 @@ function renderItemsTable(items,isTeam){
 renderItemsTable(EV_ITEMS);
 function itemState(){
   const rows=[...document.querySelectorAll('#ev_items tr')];
-  const out={v:1,set:CUR_TEAM?'team':'indiv',items:rows.map((tr,i)=>({k:tr.dataset.k,w:CUR_ITEMS[i].w,g:tr.querySelector('.igr button.on')?.dataset.g||'',r:tr.querySelector('input').value.trim()}))};
+  const out={v:1,set:CUR_TEAM?'team':'indiv',items:rows.map((tr,i)=>({k:tr.dataset.k,w:CUR_ITEMS[i].w,g:tr.querySelector('.igr button.on')?.dataset.g||'',r:(tr.querySelector('input')?.value||'').trim()}))};
   const done=out.items.every(x=>x.g);
   out.score=done?Math.round(CUR_ITEMS.reduce((a,it,i)=>a+ITEM_SC[out.items[i].g]*it.w/100,0)*100)/100:null;
   out.reco=done?(out.score>=2.5?'A':out.score>=1.8?'B':out.score>=1.3?'C':'D'):'';
@@ -1663,7 +1662,7 @@ function fillItems(json){
   const o=parseJ(json)||{};const m={};(o.items||[]).forEach(x=>m[x.k]=x);
   document.querySelectorAll('#ev_items tr').forEach(tr=>{const x=m[tr.dataset.k]||{};
     tr.querySelectorAll('.igr button').forEach(b=>{b.classList.toggle('on',b.dataset.g===x.g);b.disabled=false;});
-    const inp=tr.querySelector('input');inp.value=x.r||'';inp.readOnly=false;});
+    const inp=tr.querySelector('input');if(inp){inp.value=x.r||'';inp.readOnly=false;}});
   calcItems(false);
 }
 function lockItems(){document.querySelectorAll('#ev_items .igr button').forEach(b=>b.disabled=true);document.querySelectorAll('#ev_items input').forEach(i=>i.readOnly=true);}
@@ -2274,31 +2273,25 @@ function renderCoord(){
   const pd=distCheck(all.map(coordGrade)),pd1=distCheck(all.map(g1of));
   const multi=teams.length>=2;
   const changed=r=>{const g=coordGrade(r);return !!g&&g!==g1of(r);};
-  const reasonOk=r=>!changed(r)||((XD.adj[r.email]||{}).reason||'').trim().length>0;
-  const cards=teams.map(T=>{
-    const d=distCheck(pm(T).map(coordGrade)),d1=distCheck(pm(T).map(g1of));
-    const rows=pm(T).map(r=>{const x=subRec(r);const i=infoOf(r);const g=coordGrade(r);const ch=changed(r);const g1=x?x.grade:'';
-      return `<tr class="${ch?'chg':''}"><td><b class="fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(r.name)}</b> <span class="hint">${esc(r.rank)}${r.teamLead?' · 팀장':''}</span></td>
+  const rowsAll=teams.flatMap(T=>pm(T).map(r=>({T,r}))).map(({T,r})=>{const x=subRec(r);const i=infoOf(r);const g=coordGrade(r);const ch=changed(r);const g1=x?x.grade:'';
+      return `<tr class="${ch?'chg':''}"><td style="white-space:nowrap;color:var(--brand2);font-weight:700">${esc(T.team)}</td><td style="white-space:nowrap"><b class="fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(r.name)}</b> <span class="hint">${esc(r.rank)}${r.teamLead?' · 팀장':''}</span></td>
         <td style="text-align:center">${x?`<span class="gd ${g1}">${g1}</span>`:'-'}</td>
-        <td>${i.score!=null?Number(i.score).toFixed(2):'-'} <span class="hint">추천 ${i.reco||'-'}</span></td>
+        <td style="white-space:nowrap">${i.score!=null?Number(i.score).toFixed(2):'-'} <span class="hint">추천 ${i.reco||'-'}</span></td>
         <td class="fcmt fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(x?x.comment:'미제출')}</td>
         <td><select class="fsel" data-x="${esc(r.email)}" ${L||!x?'disabled':''}>${(STEP[g1]||[g1]).map(o=>`<option value="${o}" ${g===o?'selected':''}>${o}${o===g1?' (1차)':''}</option>`).join('')}</select></td>
-        <td>${ch?`<input class="tx fin-in" data-xr="${esc(r.email)}" placeholder="조정 사유 (필수)" value="${esc((XD.adj[r.email]||{}).reason||'')}" ${L?'disabled':''}>`:''}</td></tr>`;}).join('');
-    return `<div class="fin-team"><div class="fin-th"><div><b class="fin-tn">${esc(T.team)}</b> <span class="hint">${T.lead?`팀장 ${esc(T.lead.name)}`:'직할 팀'}</span>
-        <button class="btn combo-btn" type="button" data-xcombo="${esc(T.team)}">경우의 수</button></div></div>
-      <div class="fin-stat">분포 <b class="${!d.ok&&!multi?'bad':''}">${cntText(d)}</b> <span class="hint">· ${tgtText(d)} · 1차 ${cntText(d1)}${multi?' · 담당 팀 합산으로 맞추면 됩니다':''}</span></div>
-      <div style="overflow:auto"><table class="fin"><thead><tr><th>이름</th><th>1차</th><th>점수</th><th>1차 피드백</th><th>조율</th><th style="width:24%">사유</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;}).join('');
+        <td>${ch?`<input class="tx fin-in" data-xr="${esc(r.email)}" placeholder="사유 (선택)" value="${esc((XD.adj[r.email]||{}).reason||'')}" ${L?'disabled':''}>`:''}</td></tr>`;}).join('');
+  const cards=`<div class="fin-team"><div class="fin-th"><div><b class="fin-tn">담당 인원 ${all.length}명</b> <span class="hint">${teams.map(T=>esc(T.team)).join(' · ')}</span> <button class="btn combo-btn" type="button" data-xcombo="__pool">경우의 수</button></div></div>
+      <div style="overflow:auto"><table class="fin"><thead><tr><th>팀</th><th>이름</th><th>1차</th><th>점수</th><th>1차 피드백</th><th>조율</th><th style="width:20%">사유 (선택)</th></tr></thead><tbody>${rowsAll}</tbody></table></div></div>`;
   const checks=[
     ['담당 인원 1차 평가 모두 제출',pend===0,`미제출 ${pend}명`],
-    ['조정한 등급 사유 입력',all.every(reasonOk),''],
     [multi?`담당 ${teams.length}개 팀 합산 분포 기준 이내`:'팀 분포 기준 이내',pd.ok,`지금 ${cntText(pd)} — 분포 초과: ${overText(pd)}`]
   ];
   const allOk=checks.every(c=>c[1]);
   box.innerHTML=`${winNote('coord')}${readable===0&&all.length?'<div class="fin-note">1차 평가를 읽을 수 없습니다. 평가가 아직 없거나, 이 계정에 평가기록 읽기 권한(목록 편집)이 없는 경우입니다.</div>':''}
-    <div class="hint" style="line-height:1.7;margin-bottom:8px">담당 인원(팀장 포함)의 1차 등급을 <b>한 단계씩만</b>(A↔B, B↔C, C↔D) 조율할 수 있습니다. ${multi?`담당 팀이 ${teams.length}개라서 <b>팀을 합쳐</b> 분포 기준(${ratioText()}) 이내로 맞추면 됩니다.`:`분포 기준(${ratioText()}) 이내로 맞춰 주세요.`} 최종 등급은 대표이사가 정합니다.</div>
+    <div class="hint" style="line-height:1.7;margin-bottom:8px">담당 인원(팀장 포함)의 1차 등급을 <b>한 단계씩만</b>(A↔B, B↔C, C↔D) 조율할 수 있습니다. 사유는 선택입니다. ${multi?`담당 팀이 ${teams.length}개라서 <b>팀을 합쳐</b> 분포 기준(${ratioText()}) 이내로 맞추면 됩니다.`:`분포 기준(${ratioText()}) 이내로 맞춰 주세요.`} 최종 등급은 대표이사가 정합니다.</div>
     <div class="fin-sum" style="grid-template-columns:repeat(4,1fr)"><div><b>${teams.length}</b><span>담당 팀</span></div><div><b>${all.length-pend}/${all.length}</b><span>1차 제출</span></div>
       <div><b class="${pd.ok?'':'bad'}">${pd.ok?'이내':'초과'}</b><span>${multi?'합산':'팀'} 분포</span></div><div><b>${all.filter(changed).length}</b><span>조율한 사람</span></div></div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 2px"><span class="hint">${multi?'합산':'지금'} 분포 <b>${cntText(pd)}</b> · ${tgtText(pd)} · 1차 ${cntText(pd1)}</span>${multi?'<button class="btn combo-btn" type="button" data-xcombo="__pool">합산 경우의 수</button>':''}</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 2px"><span class="hint">${multi?'합산':'지금'} 분포 <b>${cntText(pd)}</b> · ${tgtText(pd)} · 1차 ${cntText(pd1)}</span></div>
     ${cards}
     <div class="fin-team"><b>조율 완료</b>
       <ul class="fin-checks">${checks.map(c=>`<li class="${c[1]?'ok':'no'}">${c[1]?'✓':'✕'} ${c[0]}${!c[1]&&c[2]?` <span class="hint">${c[2]}</span>`:''}</li>`).join('')}</ul>
@@ -2311,7 +2304,7 @@ function renderCoord(){
   box.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>openDetailModal(b.dataset.det));
   box.querySelectorAll('[data-xcombo]').forEach(b=>b.onclick=()=>{const k=b.dataset.xcombo;
     PLAN_REG=[];const co={allowed:r=>STEP[g1of(r)]||[g1of(r)],apply:coordApply,locked:L,step:true};const cp={...co,teamOf:teamOfR,table:false};
-    if(k==='__pool')showComboModal(`${varName} 담당 ${teams.length}개 팀 합산`,[comboBlock(`담당 팀 합산 (${teams.map(T=>T.team).join(' + ')})`,all,coordGrade,{...cp,table:true})]);
+    if(k==='__pool')showComboModal(`${varName} 담당 인원`,[comboBlock(multi?`담당 팀 합산 (${teams.map(T=>T.team).join(' + ')})`:teams[0].team,all,coordGrade,{...cp,table:true})]);
     else{const T=teams.find(x=>x.team===k);const bl=[comboBlock(T.team,pm(T),coordGrade,co)];if(multi)bl.push(comboBlock(`담당 팀 합산 (${teams.map(t=>t.team).join(' + ')})`,all,coordGrade,cp));showComboModal(T.team,bl);}});
   const sv=document.getElementById('co_save');if(sv)sv.onclick=()=>coordSave(false);
   const dn=document.getElementById('co_done');if(dn)dn.onclick=()=>coordSave(true);
