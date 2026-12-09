@@ -3201,6 +3201,170 @@ const bn=document.createElement('div');bn.className='simbanner';bn.textContent='
 renderPanel();openPicker();
 })();
 
+/* ===== 어필시트 마스코트 도우미 (규칙 기반, 외부 전송 없음) ===== */
+(function(){
+const MASCOT_NAME='';            /* 이름이 정해지면 넣기 → 말풍선 앞에 표시 */
+const OFF_KEY='ymp_mascot_off';
+const HAIR='#f47c62',SKIN='#f8d6c8',INK='#232624',BLUSH='#f6a99a';
+
+function face(kind){
+  const eyesDot=`<circle cx="50" cy="94" r="5.2" fill="${INK}"/><circle cx="84" cy="90" r="5.2" fill="${INK}"/>
+    <circle cx="51.6" cy="92.4" r="1.6" fill="#fff"/><circle cx="85.6" cy="88.4" r="1.6" fill="#fff"/>`;
+  let eyes=eyesDot,mouth='',brow='';
+  if(kind==='happy'){
+    eyes=`<path d="M44 96 Q50 87 56 96" stroke="${INK}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          <path d="M78 92 Q84 83 90 92" stroke="${INK}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+    mouth=`<path d="M52 110 Q66 112 78 108 Q74 126 63 126 Q53 125 52 110Z" fill="#c4555a"/><path d="M57 120 Q64 116 72 119 Q68 125 63 125 Q59 124 57 120Z" fill="#f08a8f"/>`;
+  }else if(kind==='worry'){
+    brow=`<path d="M42 84 L56 78" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M92 80 L79 74" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
+    mouth=`<path d="M54 118 Q60 112 66 117 Q72 122 77 115" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    eyes+=`<path d="M100 78 q4 8 0 11 q-4 -3 0 -11z" fill="#7cc4f0"/>`;
+  }else if(kind==='tongue'){
+    mouth=`<path d="M44 110 Q60 124 80 108" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+           <path d="M66 115 Q68 128 76 127 Q83 125 80 112 Z" fill="#e0707a"/><path d="M73 117 L74 124" stroke="#c4555a" stroke-width="1.4" stroke-linecap="round"/>`;
+  }else{
+    mouth=`<path d="M46 110 Q62 124 80 109" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  }
+  return `<svg viewBox="0 0 160 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+   <path d="M22 160 C2 120 2 52 52 24 C100 0 158 30 152 98 C150 126 158 156 140 170 C124 180 110 168 112 150 L40 150 C46 172 28 176 22 160Z" fill="${HAIR}"/>
+   <ellipse cx="70" cy="102" rx="54" ry="52" fill="${SKIN}"/>
+   <path d="M16 100 C16 56 54 34 100 44 C124 50 140 66 146 92 C128 70 100 60 74 64 C46 68 28 82 16 100Z" fill="${HAIR}"/>
+   <ellipse cx="104" cy="110" rx="10" ry="5.5" fill="${BLUSH}" opacity=".85"/>
+   ${brow}${eyes}${mouth}</svg>`;
+}
+
+const css=`
+#ymMascot{position:fixed;right:22px;bottom:22px;z-index:9000;display:none;align-items:flex-end;gap:8px;font-family:inherit}
+#ymMascot.show{display:flex}
+#ymMascot .mbody{width:88px;height:99px;cursor:pointer;filter:drop-shadow(0 6px 12px rgba(0,0,0,.18));transition:transform .2s}
+#ymMascot .mbody:hover{transform:translateY(-3px)}
+#ymMascot .mbody.pop{animation:ymPop .45s ease}
+@keyframes ymPop{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(-4deg)}100%{transform:scale(1)}}
+#ymMascot .bub{max-width:280px;background:#fff;color:#2b2b2b;border:1.5px solid #fbb98a;border-radius:16px 16px 4px 16px;padding:11px 14px 9px;
+  font-size:14px;line-height:1.55;box-shadow:0 8px 22px rgba(30,20,10,.15);opacity:0;transform:translateY(6px);transition:all .25s;pointer-events:none;margin-bottom:46px}
+#ymMascot .bub.on{opacity:1;transform:none;pointer-events:auto}
+#ymMascot .bub b.nm{color:#c2410c;margin-right:4px}
+#ymMascot .bub .ft{display:flex;justify-content:flex-end;margin-top:6px}
+#ymMascot .bub .off{font-size:11.5px;color:#9a9a9a;background:none;border:0;cursor:pointer;padding:0}
+#ymMascot .bub .off:hover{color:#c2410c;text-decoration:underline}
+#ymMascot.mini .mbody{width:44px;height:50px;opacity:.55}
+#ymMascot.mini .bub{display:none}
+body.dark #ymMascot .bub{background:#2a2420;color:#f3e9e0;border-color:#a8582a}
+@media (max-width:640px){#ymMascot .bub{max-width:200px;font-size:13px}#ymMascot .mbody{width:70px;height:79px}}`;
+
+let root,body,bub,hideT,last={face:'normal',msg:''},greeted=false,lastShownKey='';
+let lastSave=Date.now(),typingSince=0,saveNagged=false;
+
+function isOff(){try{return localStorage.getItem(OFF_KEY)==='1'}catch(e){return false}}
+function setOff(v){try{localStorage.setItem(OFF_KEY,v?'1':'0')}catch(e){};root.classList.toggle('mini',v);if(!v)say('normal','다시 왔어요! 옆에서 계속 도와드릴게요.');}
+
+function say(f,msg,ms){
+  if(!root||isOff())return;
+  last={face:f,msg};
+  body.innerHTML=face(f);body.classList.remove('pop');void body.offsetWidth;body.classList.add('pop');
+  bub.innerHTML=(MASCOT_NAME?`<b class="nm">${MASCOT_NAME}</b>`:'')+msg+`<div class="ft"><button class="off" type="button">도우미 끄기</button></div>`;
+  bub.querySelector('.off').onclick=e=>{e.stopPropagation();setOff(true);};
+  bub.classList.add('on');clearTimeout(hideT);hideT=setTimeout(()=>bub.classList.remove('on'),ms||7000);
+}
+
+const L=s=>[...(s||'').trim()].length;
+const hasNum=s=>/\d|[일이삼사오육칠팔구십백천만억]+\s*(건|명|개|회|시간|일|원|%|배)/.test(s);
+const hasDelta=s=>/→|->|에서|으로|감소|증가|단축|절감|줄|늘|개선|%|배/.test(s);
+const vague=s=>/열심히|최선을|성실히|노력했|노력함/.test(s);
+
+function advise(el){
+  if(!el)return null;
+  const v=el.value||'';const n=L(v);
+  if(el.id==='ap_core'){
+    if(n===0)return['normal','핵심 성과부터 써 볼까요? <b>무엇을 얼마나</b> 해냈는지, 건수·시간·금액으로요.'];
+    if(n<100)return['worry','앗, 너무 짧아요! 무엇을 해냈는지 조금만 더 써 주세요. (지금 '+n+'자)'];
+    if(!hasNum(v))return['tongue','숫자가 하나도 없는데요~? 건수·시간·금액·비율을 넣어 볼까요?'];
+    if(!hasDelta(v))return['normal','<b>전 → 후</b>가 어떻게 달라졌는지 보여 주면 최고예요. 예: 3일 → 2시간'];
+    if(n>1400)return['worry','곧 1,500자예요! 꼭 필요한 성과만 남겨 볼까요?'];
+    if(n>=300)return['happy','지금이 딱 좋아요! 숫자도, 전후 비교도 잘 들어갔어요.'];
+    return['happy','좋아요! 여럿이 한 일이면 <b>내가 맡은 부분</b>도 한 줄 넣어 주세요.'];
+  }
+  const comp=el.closest&&el.closest('.compitem:not(.caseitem)');
+  if(comp){
+    const nm=(comp.querySelector('input')?.value||'').trim(),ex=comp.querySelector('textarea')?.value||'';const en=L(ex);
+    if(!nm&&!en)return['normal','역량은 <b>어떻게 일했는지</b>예요. 책임감, 꼼꼼함, 소통처럼 한 단어로 먼저 적어 주세요.'];
+    if(nm&&!en)return['tongue',`'${nm}'… 어디서 보여 줬는데요~? 실제 장면을 적어 주세요.`];
+    if(!nm)return['normal','사례 좋네요! 위에 <b>역량 이름</b>도 한 단어로 붙여 주세요.'];
+    if(en<50)return['worry','장면이 잘 안 보여요! <b>상황 → 내 행동 → 결과</b> 순서로 써 볼까요?'];
+    if(vague(ex)&&en<150)return['tongue','열심히 말고, <b>뭘 했는지</b>요~ 구체적인 행동을 적어 주세요.'];
+    return['happy','오, 장면이 그려져요!'];
+  }
+  const cs=el.closest&&el.closest('.caseitem');
+  if(cs){
+    const g=k=>(cs.querySelector(`[data-f="${k}"]`)?.value||'').trim();
+    const miss=g('miss'),cause=g('cause'),act=g('act');
+    if(!miss&&!cause&&!act)return['normal','잘못을 따지는 칸이 아니에요. <b>다음에 더 잘하기 위한</b> 칸이니 편하게 써 주세요.'];
+    if(miss&&!cause)return['normal','왜 그랬는지, 무엇을 배웠는지 <b>원인 · 배운 점</b>도 한 줄 적어 주세요.'];
+    if(miss&&!act)return['tongue','그래서 어떻게 할 건데요~? <b>조치</b>까지 적으면 완성이에요.'];
+    if(miss&&cause&&act)return['happy','이런 게 진짜 성장이죠!'];
+    return['normal','<b>도전 · 아쉬웠던 점</b>부터 적어 주면 흐름이 자연스러워요.'];
+  }
+  if(el.id==='rv_goal'){
+    if(n===0)return['normal','내년엔 뭘 해 보고 싶어요? 한 줄이라도 좋아요. 점수와는 상관없어요!'];
+    if(n<20)return['worry','조금만 더 구체적으로요! 필요한 지원(교육·장비)도 적어 주면 좋아요.'];
+    return['happy','멋진 계획이에요! 응원할게요.'];
+  }
+  return null;
+}
+
+function appealVisible(){const t=document.getElementById('tab-appeal');return !!(t&&t.offsetParent!==null&&getComputedStyle(t).display!=='none');}
+
+function deadlineCheck(){
+  try{
+    if(typeof windowOf!=='function')return false;
+    const w=windowOf('appeal');if(!w.open||!w.endEx)return false;
+    const left=w.endEx-(typeof nowMs==='function'?nowMs():Date.now());
+    if(left>0&&left<24*3600e3){say('worry','마감이 하루도 안 남았어요! '+(typeof fmtKST==='function'?fmtKST(w.endMs):'')+' 마감이에요. 서둘러요!',9000);return true;}
+  }catch(e){}
+  return false;
+}
+
+function init(){
+  if(root)return;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  root=document.createElement('div');root.id='ymMascot';
+  root.innerHTML='<div class="bub"></div><div class="mbody" title="도우미"></div>';
+  document.body.appendChild(root);
+  bub=root.querySelector('.bub');body=root.querySelector('.mbody');body.innerHTML=face('normal');
+  root.classList.toggle('mini',isOff());
+  body.onclick=()=>{if(isOff())return setOff(false);say(last.face,last.msg||'궁금한 칸을 누르면 제가 한마디 해 드릴게요!');};
+
+  const tab=()=>document.getElementById('tab-appeal');
+  let tT;
+  const react=el=>{const a=advise(el);if(!a)return;const key=a[0]+a[1];if(key===lastShownKey&&bub.classList.contains('on'))return;lastShownKey=key;say(a[0],a[1]);};
+  document.addEventListener('focusin',e=>{const t=tab();if(t&&t.contains(e.target)&&/TEXTAREA|INPUT/.test(e.target.tagName))react(e.target);});
+  document.addEventListener('input',e=>{const t=tab();if(!t||!t.contains(e.target))return;
+    if(!typingSince)typingSince=Date.now();
+    clearTimeout(tT);tT=setTimeout(()=>{react(e.target);
+      if(!saveNagged&&Date.now()-lastSave>10*60e3){saveNagged=true;setTimeout(()=>say('normal','쓴 지 꽤 됐어요. <b>임시저장</b> 한 번 눌러 두세요~',8000),2500);}
+    },1100);});
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ap_save')){lastSave=Date.now();saveNagged=false;}});
+
+  /* 제출·저장 결과를 토스트에서 받아 반응 */
+  if(typeof window.toast==='function'){
+    const orig=window.toast;
+    window.toast=function(msg,type){orig.apply(this,arguments);
+      if(!appealVisible())return;
+      if(msg==='제출 완료')setTimeout(()=>say('happy','제출 완료! 한 해 동안 정말 수고 많으셨어요 🎉',9000),300);
+      else if(msg==='임시저장했습니다')say('happy','저장 완료! 이어서 천천히 써도 돼요.',4000);
+      else if(type==='warn'&&/핵심 성과/.test(msg))say('worry','핵심 성과가 비어 있어요! 이건 꼭 채워야 제출돼요.');
+    };
+  }
+
+  setInterval(()=>{
+    const v=appealVisible();root.classList.toggle('show',v);
+    if(v&&!greeted){greeted=true;
+      setTimeout(()=>{if(!deadlineCheck())say('normal','안녕하세요! 어필시트 쓰는 걸 옆에서 도와드릴게요.<br><span style="font-size:12px;color:#8a8a8a">제 말은 평가 점수와 전혀 상관없어요.</span>',8000);},600);}
+  },500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
 </script>
 </body>
 </html>
