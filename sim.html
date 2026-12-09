@@ -3242,7 +3242,8 @@ const css=`
 #ymMascot .bub .ft{display:flex;justify-content:flex-end;margin-top:6px}
 #ymMascot .bub .off{font-size:11.5px;color:#9a9a9a;background:none;border:0;cursor:pointer;padding:0}
 #ymMascot .bub .off:hover{color:#c2410c;text-decoration:underline}
-#ymMascot.mini .mbody{width:44px;height:51px;opacity:.55}
+#ymMascot.mini .mbody{width:40px;height:47px;opacity:.35;filter:none}
+#ymMascot.mini .mbody:hover{opacity:.9;transform:rotate(-8deg)}
 #ymMascot.mini .bub{display:none}
 body.dark #ymMascot .bub{background:#2a2420;color:#f3e9e0;border-color:#a8582a}
 @media (max-width:640px){#ymMascot .bub{max-width:200px;font-size:13px}#ymMascot .mbody{width:70px;height:82px}}`;
@@ -3250,15 +3251,15 @@ body.dark #ymMascot .bub{background:#2a2420;color:#f3e9e0;border-color:#a8582a}
 let root,body,bub,hideT,last={face:'normal',msg:''},greeted=false,lastShownKey='';
 let lastSave=Date.now(),typingSince=0,saveNagged=false;
 
-function isOff(){try{return localStorage.getItem(OFF_KEY)==='1'}catch(e){return false}}
-function setOff(v){try{localStorage.setItem(OFF_KEY,v?'1':'0')}catch(e){};root.classList.toggle('mini',v);if(!v)say('normal','다시 왔어요! 옆에서 계속 도와드릴게요.');}
+function isOff(){try{return localStorage.getItem(OFF_KEY)!=='0'}catch(e){return true}}   /* 기본 꺼짐 (이스터에그) */
+function setOff(v){try{localStorage.setItem(OFF_KEY,v?'1':'0')}catch(e){};root.classList.toggle('mini',v);if(v)body.innerHTML=face('tongue');if(!v){greeted=true;say('happy','짠! 찾았네요? 저는 영미예요.<br>어필시트 쓰는 걸 옆에서 도와드릴게요.<br><span style="font-size:12px;color:#8a8a8a">제 말은 평가 점수와 전혀 상관없어요.</span>',9000);}}
 
 function say(f,msg,ms){
   if(!root||isOff())return;
   last={face:f,msg};
   body.innerHTML=face(f);body.classList.remove('pop');void body.offsetWidth;body.classList.add('pop');
   bub.innerHTML=(MASCOT_NAME?`<b class="nm">${MASCOT_NAME}</b> `:'')+msg+`<div class="ft"><button class="off" type="button">도우미 끄기</button></div>`;
-  bub.querySelector('.off').onclick=e=>{e.stopPropagation();setOff(true);};
+  bub.querySelector('.off').onclick=e=>{e.stopPropagation();bub.classList.remove('on');setOff(true);};
   bub.classList.add('on');clearTimeout(hideT);hideT=setTimeout(()=>bub.classList.remove('on'),ms||7000);
 }
 
@@ -3323,9 +3324,9 @@ function init(){
   if(root)return;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   root=document.createElement('div');root.id='ymMascot';
-  root.innerHTML='<div class="bub"></div><div class="mbody" title="도우미"></div>';
+  root.innerHTML='<div class="bub"></div><div class="mbody"></div>';
   document.body.appendChild(root);
-  bub=root.querySelector('.bub');body=root.querySelector('.mbody');body.innerHTML=face('normal');
+  bub=root.querySelector('.bub');body=root.querySelector('.mbody');body.innerHTML=face(isOff()?'tongue':'normal');
   root.classList.toggle('mini',isOff());
   body.onclick=()=>{if(isOff())return setOff(false);say(last.face,last.msg||'궁금한 칸을 누르면 제가 한마디 해 드릴게요!');};
 
@@ -3353,7 +3354,7 @@ function init(){
 
   setInterval(()=>{
     const v=appealVisible();root.classList.toggle('show',v);
-    if(v&&!greeted){greeted=true;
+    if(v&&!greeted&&!isOff()){greeted=true;
       setTimeout(()=>{if(!deadlineCheck())say('normal','안녕하세요! 어필시트 쓰는 걸 옆에서 도와드릴게요.<br><span style="font-size:12px;color:#8a8a8a">제 말은 평가 점수와 전혀 상관없어요.</span>',8000);},600);}
   },500);
 }
