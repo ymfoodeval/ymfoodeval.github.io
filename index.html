@@ -1173,7 +1173,7 @@ function windowLine(w){
 function renderDeadlineBar(el,src){
   if(!el)return;
   const a=windowOf('appeal',src),e=windowOf('eval',src),c2=windowOf('coord',src),f3=windowOf('final',src);
-  let html=windowLine(a)+windowLine(e)+windowLine(c2)+windowLine(f3);
+  let html=windowLine(a)+windowLine(e)+windowLine(c2)+(currentUser&&currentUser.isCEO?windowLine(f3):'');   /* 3차(대표이사 확정) 기간은 대표이사 화면에만 */
   if(currentUser&&currentUser.isAdmin){
     const warns=[];
     if(a.bad||e.bad||c2.bad||f3.bad)warns.push('설정 리스트의 날짜 형식을 읽지 못했습니다 (YYYY-MM-DD 또는 YYYY-MM-DD HH:MM). 해당 항목은 제한 없이 열려 있습니다.');
