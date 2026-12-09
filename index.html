@@ -753,6 +753,10 @@
       <h2>본인 어필시트</h2>
       <p class="sub">스스로의 성과를 먼저 정리해 제출합니다. 제출한 내용은 평가 입력 기간에 1차 평가자가 확인하고 피드백을 작성합니다.</p>
 
+      <div class="hidden" id="ap_proxy_row" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px">
+        <div class="field" style="min-width:240px"><label class="lb">작성 대상</label><select class="tx" id="ap_proxy"><option value="">본인</option></select></div>
+        <button class="btn" type="button" id="ap_import">작성 내용 붙여넣기</button>
+      </div>
       <div class="sec-eyebrow">기본 정보</div>
       <div class="grid">
         <div class="field">
@@ -1479,7 +1483,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
   if(b.dataset.tab==='agg')renderAgg();
   if(b.dataset.tab==='eval'){applyWeightGate();if(weightsRequired()&&!myWeights())openWeightModal();}
 });
-document.getElementById('period').addEventListener('change',()=>{fillNames();renderAppealIdentity();setEvaluatorIdentity();FD=null;XD=null;if(!document.getElementById('tab-final').classList.contains('hidden'))renderFinal();if(!document.getElementById('tab-coord').classList.contains('hidden'))renderCoord();});   // setEvaluatorIdentity 안에서 가중치 게이트 갱신
+document.getElementById('period').addEventListener('change',()=>{PROXY='';if(document.getElementById('ap_proxy'))document.getElementById('ap_proxy').value='';setupProxyRow();fillNames();renderAppealIdentity();setEvaluatorIdentity();FD=null;XD=null;if(!document.getElementById('tab-final').classList.contains('hidden'))renderFinal();if(!document.getElementById('tab-coord').classList.contains('hidden'))renderCoord();});   // setEvaluatorIdentity 안에서 가중치 게이트 갱신
 
 /* ================= 어필시트 ================= */
 function fillNames(){const sel=document.getElementById('ap_name');const cur=sel.value;
@@ -1488,7 +1492,44 @@ function fillNames(){const sel=document.getElementById('ap_name');const cur=sel.
 }
 /* 현재 어필시트의 대상자 이름 — 계정에 name이 매핑돼 있으면 그 값, 아니면 드롭다운 선택값 */
 let fixedName='';
-function apName(){return fixedName||document.getElementById('ap_name').value;}
+let PROXY='';
+function isProxyUser(){return !!(currentUser&&currentUser.isAdmin&&myEmail&&String(SETTINGS['어필입력권한']||'').toLowerCase().split(/[,;\s]+/).includes(myEmail.toLowerCase()));}
+function apName(){return PROXY||fixedName||document.getElementById('ap_name').value;}
+function apEmail(){if(PROXY){const r=emp(PROXY);return r?r.email:myEmail;}return myEmail;}
+function setupProxyRow(){
+  const row=document.getElementById('ap_proxy_row');if(!row)return;
+  if(!isProxyUser()||!isV2()){row.classList.add('hidden');row.style.display='none';PROXY='';return;}
+  row.classList.remove('hidden');row.style.display='flex';
+  const sel=document.getElementById('ap_proxy');const cur=sel.value;
+  sel.innerHTML='<option value="">본인</option>'+evaluees().filter(r=>r.email!==myEmail).map(r=>`<option value="${esc(r.name)}">${esc(r.team)} · ${esc(r.name)}</option>`).join('');
+  sel.value=cur;
+}
+function applyProxy(){
+  PROXY=document.getElementById('ap_proxy').value||'';
+  const fx=document.getElementById('ap_name_fixed');fx.value=PROXY||fixedName;
+  renderAppealIdentity();
+}
+function importAppealCode(){
+  document.querySelectorAll('.wmodal.imp').forEach(m=>m.remove());
+  const m=document.createElement('div');m.className='wmodal imp';
+  m.innerHTML=`<div class="box"><h3>작성 내용 붙여넣기</h3><div class="hint" style="margin-bottom:8px">받은 코드(YMAP1:로 시작)를 붙여 넣으세요. 지금 화면의 입력 칸이 그 내용으로 바뀝니다. 확인 후 [임시저장] 또는 [제출]을 눌러야 저장됩니다.</div>
+    <textarea class="tx" id="imp_txt" style="min-height:160px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px"></textarea>
+    <div class="acts"><button class="btn" type="button" id="imp_cancel">취소</button><button class="btn primary" type="button" id="imp_ok">불러오기</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#imp_cancel').onclick=()=>m.remove();
+  m.querySelector('#imp_ok').onclick=()=>{
+    try{
+      const raw=m.querySelector('#imp_txt').value.trim().replace(/\s+/g,'');const b64=raw.replace(/^YMAP1:/,'');
+      const o=JSON.parse(decodeURIComponent(escape(atob(b64))));
+      if(o.name&&emp(o.name)&&document.getElementById('ap_proxy').querySelector(`option[value="${o.name}"]`)){document.getElementById('ap_proxy').value=o.name;applyProxy();}
+      document.getElementById('ap_core').value=o.core||'';
+      v2Fill({collab:JSON.stringify({v:2,comps:o.comps||[]}),challenge:JSON.stringify({v:3,cases:o.cases||[]}),goal:o.goal||''});
+      updateCharCounts&&updateCharCounts();m.remove();toast(`${o.name||''} 작성 내용을 불러왔습니다. 확인 후 저장해 주세요`);
+    }catch(e){toast('코드를 읽지 못했습니다. 처음부터 끝까지 빠짐없이 붙여 넣었는지 확인해 주세요','bad');}
+  };
+}
+document.getElementById('ap_proxy').addEventListener('change',applyProxy);
+document.getElementById('ap_import').addEventListener('click',importAppealCode);
 function renderAppealIdentity(){
   const name=apName();const r=emp(name);const map=document.getElementById('ap_map');
   document.getElementById('ap_teamrank').value=r?`${r.team} · ${r.rank}`:(name?'명단에 등록되지 않은 이름입니다':'');
@@ -1706,7 +1747,7 @@ function appealPayload(){const r=emp(apName());if(!r)return null;
   return p;
 }
 function loadAppealDraft(name){
-  const a=APPEALS.find(x=>x.period===period()&&x.targetEmail===myEmail);
+  const a=APPEALS.find(x=>x.period===period()&&x.targetEmail===apEmail());
   applyAppealPeriodUI();
   if(isV2()){v2Fill(a);document.getElementById('ap_core').value=a?.core||'';renderAppealStamp();return;}
   document.getElementById('ap_collab').value=a?.collab||'';
@@ -1745,7 +1786,7 @@ updateCharCounts();
 function renderAppealStamp(){
   updateCharCounts();
   const s=document.getElementById('ap_stamp');if(!s)return;
-  const a=APPEALS.find(x=>x.period===period()&&x.targetEmail===myEmail);
+  const a=APPEALS.find(x=>x.period===period()&&x.targetEmail===apEmail());
   s.textContent=(a&&a.status==='제출완료'&&a.submittedAt)?'제출완료: '+fmtKstLong(a.submittedAt):'';
 }
 async function saveAppealDraft(){const name=apName();if(!name)return toast('로그인 정보를 확인하세요','warn');
@@ -2062,14 +2103,15 @@ async function upsertAppeal(p,status){
   if(!GS.lists||!GS.lists['어필시트'])throw new Error('어필시트에 쓰기 권한이 없습니다. 관리자에게 문의해 주세요.');
   await refreshGraphToken();
   const submittedAt=new Date().toISOString();
-  const fields={Title:p.period,field_1:myEmail,field_2:p.empName,field_3:p.empTeam,field_4:p.empRank,
+  const tEmail=apEmail();
+  const fields={Title:p.period,field_1:tEmail,field_2:p.empName,field_3:p.empTeam,field_4:p.empRank,
     field_5:p.core,field_6:p.collab,field_7:p.challenge,field_8:p.goal,field_9:status,
     field_10:submittedAt};
-  const existing=APPEALS.find(a=>a.period===p.period&&a.targetEmail===myEmail);
+  const existing=APPEALS.find(a=>a.period===p.period&&a.targetEmail===tEmail);
   if(existing){await updateItem(GS.token,GS.siteId,GS.lists['어필시트'],existing.spId,fields);
     Object.assign(existing,{empName:p.empName,empTeam:p.empTeam,empRank:p.empRank,core:p.core,collab:p.collab,challenge:p.challenge,goal:p.goal,status,submittedAt});}
   else{const r=await createItem(GS.token,GS.siteId,GS.lists['어필시트'],fields);
-    APPEALS.push({spId:r.id,period:p.period,targetEmail:myEmail,empName:p.empName,empTeam:p.empTeam,empRank:p.empRank,core:p.core,collab:p.collab,challenge:p.challenge,goal:p.goal,status,submittedAt});}
+    APPEALS.push({spId:r.id,period:p.period,targetEmail:tEmail,empName:p.empName,empTeam:p.empTeam,empRank:p.empRank,core:p.core,collab:p.collab,challenge:p.challenge,goal:p.goal,status,submittedAt});}
   rebuildLog();renderAgg();
 }
 async function upsertEval(p,status){
@@ -2588,6 +2630,7 @@ async function postLogin(account){
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
     applyAccessTabs();
+    setupProxyRow();
     fixedName=varName;
     document.getElementById('ap_name_fixed').value=varName;
     document.getElementById('ap_name_fixed').classList.remove('hidden');

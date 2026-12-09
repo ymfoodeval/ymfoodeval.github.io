@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>2026 성과평가 · 어필시트 작성</title>
+<style>
+:root{--b1:#fb7d2b;--b2:#c2410c;--b3:#ffedd5;--ink:#151b24;--mu:#55606f;--ok:#1f8a4c;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;color:var(--ink);
+ background:linear-gradient(180deg,#ff9a33 0%,#ff7d10 46%,#ef6704 100%) fixed;padding:28px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}
+.card{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:24px 26px;margin-bottom:16px;
+ backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 26px 60px rgba(90,35,5,.25)}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:-.015em}h2{font-size:18px;margin:0 0 6px;color:var(--b2)}
+.sub{color:var(--mu);font-size:13.5px;margin:0 0 16px;line-height:1.6}
+.tag{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--b3);color:var(--b2);vertical-align:middle}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
+.lim{font-weight:600;color:var(--mu);font-size:12px;margin-left:6px}
+input.tx,textarea.tx{width:100%;border:1px solid rgba(255,255,255,.75);border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;background:rgba(255,255,255,.85);color:var(--ink)}
+textarea.tx{min-height:96px;resize:vertical;line-height:1.55}textarea.core{min-height:200px}
+input.tx:focus,textarea.tx:focus{outline:none;border-color:var(--b1);box-shadow:0 0 0 3px var(--b3)}
+.cnt{text-align:right;font-size:12px;color:var(--mu);margin-top:3px}.cnt.over{color:var(--bad);font-weight:700}
+.btn{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.6);border-radius:14px;padding:11px 20px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.btn:hover{background:rgba(255,255,255,.85)}.btn.primary{border-color:rgba(251,125,43,.6);color:var(--b2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.item{border:1px solid rgba(0,0,0,.07);background:rgba(255,255,255,.5);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.del{border:none;background:none;color:var(--bad);font-weight:700;cursor:pointer;font:inherit;font-size:13px}
+.chips{display:flex;gap:6px;margin:6px 0}.chip{border:1px solid rgba(0,0,0,.1);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--b3);border-color:var(--b1);color:var(--b2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+.login{max-width:400px;margin:10vh auto 0;text-align:center}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.hint{color:var(--mu);font-size:12.5px;line-height:1.6}
+.done{background:#fff7ee;border:1px solid #f6b98c;border-radius:14px;padding:14px 16px}
+.code{width:100%;min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:linear-gradient(135deg,#fb7d2b,#c2410c);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+.hidden{display:none!important}
+</style></head><body>
+<div class="wrap">
+  <div class="card login" id="loginBox">
+    <h1>2026 성과평가</h1>
+    <p class="sub">어필시트 작성 페이지입니다. 안내받은 아이디와 비밀번호로 들어와 주세요.</p>
+    <input class="tx" id="lid" placeholder="아이디" autocomplete="username" style="margin-bottom:8px">
+    <input class="tx" id="lpw" type="password" placeholder="비밀번호" autocomplete="current-password">
+    <div class="err" id="lerr"></div>
+    <button class="btn primary" id="lbtn" style="width:100%;margin-top:6px">들어가기</button>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card">
+      <h1>2026 성과평가 · 어필시트</h1>
+      <p class="sub">작성 내용은 이 브라우저에 자동 저장됩니다. 다 쓰면 맨 아래 <b>[작성 완료]</b>를 누르고, 나오는 코드를 경영관리팀 성과평가 담당자에게 메신저로 보내 주세요.<br>어필시트 마감: 2026년 12월 15일(화) 11:59</p>
+      <label>성명</label><input class="tx" id="f_name" placeholder="본인 이름">
+    </div>
+
+    <div class="card">
+      <h2>핵심 성과<span class="tag">정량 · 결과</span></h2>
+      <p class="sub"><b>"무엇을, 얼마나 해냈나"</b>를 숫자로 보여 주는 칸입니다. 건수·금액·시간·비율처럼 확인할 수 있는 결과를 전(Before) → 후(After)로 적고, 여럿이 함께한 일이면 내가 맡은 부분(기여도)을 밝혀 주세요.</p>
+      <textarea class="tx core" id="f_core" maxlength="1500" placeholder="예: 설비 정비 주기 개선 — 월 고장 정지 6회 → 2회, 정지 시간 월 9시간 → 3시간 (정비 계획 수립·실행 담당)"></textarea>
+      <div class="cnt" data-for="f_core"></div>
+    </div>
+
+    <div class="card">
+      <h2>역량<span class="tag">정성 · 과정</span></h2>
+      <p class="sub"><b>"어떻게 일했나"</b>를 보여 주는 칸입니다. 일하는 방식과 태도(책임감, 꼼꼼함, 소통, 문제 해결 등)를 적고, 그게 드러난 실제 장면을 "상황 → 내가 한 행동 → 결과"로 써 주세요. (최대 3개)</p>
+      <div id="compList"></div>
+      <button class="btn" id="compAdd">+ 역량 추가</button>
+    </div>
+
+    <div class="card">
+      <h2>돌아보기 및 개선<span class="tag">지난 기간 · 개선</span></h2>
+      <p class="sub">사례 하나마다 <b>도전·아쉬웠던 점 → 원인·배운 점 → 조치</b>를 한 세트로 적고, 다른 사례가 있으면 [+ 사례 추가]로 한 세트를 더 적어 주세요. (최대 3개)</p>
+      <div id="caseList"></div>
+      <button class="btn" id="caseAdd">+ 사례 추가</button>
+    </div>
+
+    <div class="card">
+      <h2>내년에 하고 싶은 업무<span class="tag">내년 · 희망</span></h2>
+      <p class="sub">내년에 맡아 보고 싶은 일, 더 키우고 싶은 업무, 도전하거나 배우고 싶은 것을 적어 주세요. 평가 점수가 아니라 업무 배치와 성장 지원을 위한 참고 자료입니다.</p>
+      <textarea class="tx" id="f_goal" maxlength="600" placeholder="예: 설비 예방정비 체계를 직접 만들어 보고 싶음 — 설비 관리 교육 지원 희망"></textarea>
+      <div class="cnt" data-for="f_goal"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:flex-start;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" id="finish">작성 완료</button>
+        <button class="btn" id="logout">나가기</button>
+        <span class="hint" id="saved"></span>
+      </div>
+      <div id="doneBox" class="done hidden" style="margin-top:14px">
+        <b style="color:var(--b2)">아래 코드를 복사해 경영관리팀 성과평가 담당자에게 메신저로 보내 주세요.</b>
+        <div class="hint" style="margin:4px 0 8px">코드 안에 작성한 내용이 모두 들어 있습니다. 보낸 뒤에도 내용을 고치고 다시 [작성 완료]를 눌러 새 코드를 보내면 됩니다.</div>
+        <textarea class="tx code" id="codeOut" readonly></textarea>
+        <div style="margin-top:8px"><button class="btn primary" id="copyCode">코드 복사</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const HASH='31695159301f10455bd3de79c73e5730e31577b12ef22bbe270a2364c3773d98';
+const KEY='ymp_offline_appeal_v1';
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function login(){
+  const h=await sha($('lid').value.trim()+':'+$('lpw').value);
+  if(h!==HASH){$('lerr').textContent='아이디 또는 비밀번호가 맞지 않습니다.';return;}
+  try{sessionStorage.setItem('ymp_off_ok','1');}catch(e){}
+  openApp();
+}
+$('lbtn').onclick=login;$('lpw').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+$('logout').onclick=()=>{try{sessionStorage.removeItem('ymp_off_ok');}catch(e){}location.reload();};
+function cnt(t,max){const c=document.querySelector(`.cnt[data-for="${t.id}"]`)||t.nextElementSibling;if(!c||!c.classList.contains('cnt'))return;const n=[...t.value].length;c.textContent=`(${n.toLocaleString()} / ${max.toLocaleString()}자)`;c.classList.toggle('over',n>max);}
+function bind(t,max){t.maxLength=max;t.addEventListener('input',()=>{cnt(t,max);save();});cnt(t,max);}
+function compItem(c){c=c||{};const d=document.createElement('div');d.className='item comp';
+  d.innerHTML=`<div class="row"><input class="tx" maxlength="30" placeholder="역량 (예: 책임감, 꼼꼼함, 문제 해결, 소통)" style="flex:1"><button class="del">삭제</button></div>
+  <label>사례<span class="lim">최대 500자</span></label><textarea class="tx" placeholder="상황 → 내가 한 행동 → 결과&#10;예: 야간 설비 고장 연락을 받고 바로 원인을 찾아 임시 조치 후, 다음 날 부품을 교체해 생산 차질을 막음"></textarea><div class="cnt"></div>`;
+  d.querySelector('input').value=c.name||'';d.querySelector('textarea').value=c.ex||'';
+  d.querySelector('input').addEventListener('input',save);bind(d.querySelector('textarea'),500);
+  d.querySelector('.del').onclick=()=>{d.remove();sync();save();};$('compList').appendChild(d);sync();}
+function caseItem(c){c=c||{};const d=document.createElement('div');d.className='item case';
+  d.innerHTML=`<div class="row"><b class="cn" style="color:var(--b2)">사례</b><button class="del">삭제</button></div>
+  <div class="grid"><div><label>도전 · 아쉬웠던 점<span class="lim">최대 500자</span></label><textarea class="tx" data-f="miss"></textarea><div class="cnt"></div></div>
+  <div><label>원인 · 배운 점<span class="lim">최대 500자</span></label><textarea class="tx" data-f="cause"></textarea><div class="cnt"></div></div>
+  <div class="full"><label>조치<span class="lim">최대 500자</span></label><div class="chips"><button class="chip" data-v="이미 조치함">이미 조치함</button><button class="chip" data-v="앞으로 조치">앞으로 조치</button></div><textarea class="tx" data-f="act"></textarea><div class="cnt"></div></div></div>`;
+  const chips=[...d.querySelectorAll('.chip')];const set=v=>chips.forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  chips.forEach(ch=>ch.onclick=()=>{set(ch.dataset.v);save();});set(c.actType==='앞으로 조치'?'앞으로 조치':'이미 조치함');
+  ['miss','cause','act'].forEach(k=>{const t=d.querySelector(`[data-f="${k}"]`);t.value=c[k]||'';bind(t,500);});
+  d.querySelector('.del').onclick=()=>{d.remove();sync();save();};$('caseList').appendChild(d);sync();}
+function sync(){const cs=document.querySelectorAll('#compList .comp').length,ks=[...document.querySelectorAll('#caseList .case')];
+  $('compAdd').disabled=cs>=3;$('caseAdd').disabled=ks.length>=3;ks.forEach((d,i)=>d.querySelector('.cn').textContent=`사례 ${i+1}`);}
+$('compAdd').onclick=()=>{compItem();save();};$('caseAdd').onclick=()=>{caseItem();save();};
+function collect(){return{v:1,name:$('f_name').value.trim(),core:$('f_core').value.trim(),
+  comps:[...document.querySelectorAll('#compList .comp')].map(d=>({name:d.querySelector('input').value.trim(),ex:d.querySelector('textarea').value.trim()})).filter(c=>c.name||c.ex),
+  cases:[...document.querySelectorAll('#caseList .case')].map(d=>({miss:d.querySelector('[data-f=miss]').value.trim(),cause:d.querySelector('[data-f=cause]').value.trim(),actType:d.querySelector('.chip.on')?.dataset.v||'이미 조치함',act:d.querySelector('[data-f=act]').value.trim()})).filter(c=>c.miss||c.cause||c.act),
+  goal:$('f_goal').value.trim(),at:new Date().toISOString()};}
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(collect()));$('saved').textContent='자동 저장됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});}catch(e){}},400);}
+function openApp(){
+  $('loginBox').classList.add('hidden');$('app').classList.remove('hidden');
+  let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  $('f_name').value=o.name||'';$('f_core').value=o.core||'';$('f_goal').value=o.goal||'';
+  (o.comps&&o.comps.length?o.comps:[{}]).forEach(compItem);(o.cases&&o.cases.length?o.cases:[{}]).forEach(caseItem);
+  bind($('f_core'),1500);bind($('f_goal'),600);$('f_name').addEventListener('input',save);
+}
+$('finish').onclick=()=>{const o=collect();
+  if(!o.name)return toast('성명을 입력해 주세요');if(!o.core)return toast('핵심 성과를 입력해 주세요');
+  try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  const code='YMAP1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  $('codeOut').value=code;$('doneBox').classList.remove('hidden');$('doneBox').scrollIntoView({behavior:'smooth',block:'center'});};
+$('copyCode').onclick=async()=>{const t=$('codeOut');try{await navigator.clipboard.writeText(t.value);}catch(e){t.select();document.execCommand('copy');}toast('코드를 복사했습니다. 메신저에 붙여 넣어 보내 주세요');};
+try{if(sessionStorage.getItem('ymp_off_ok')==='1')openApp();}catch(e){}
+</script>
+</body></html>
