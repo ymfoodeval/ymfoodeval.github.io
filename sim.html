@@ -2448,7 +2448,7 @@ function renderCoord(){
   ];
   const allOk=checks.every(c=>c[1]);
   box.innerHTML=`${winNote('coord')}${readable===0&&all.length?'<div class="fin-note">1차 평가를 읽을 수 없습니다. 평가가 아직 없거나, 이 계정에 평가기록 읽기 권한(목록 편집)이 없는 경우입니다.</div>':''}
-    <div class="hint" style="line-height:1.7;margin-bottom:8px">담당 인원(팀장 포함)의 1차 등급을 <b>한 단계씩만</b>(A↔B, B↔C, C↔D) 조율할 수 있습니다. 사유는 선택입니다. ${multi?`담당 팀이 ${teams.length}개라서 <b>팀을 합쳐</b> 분포 기준(${ratioText()}) 이내로 맞추면 됩니다.`:`분포 기준(${ratioText()}) 이내로 맞춰 주세요.`} 최종 등급은 대표이사가 정합니다.</div>
+    <div class="hint" style="line-height:1.7;margin-bottom:8px">담당 인원(팀장 포함)의 1차 등급을 <b>한 단계씩만</b>(A↔B, B↔C, C↔D) 조율할 수 있습니다. 사유는 선택이며, D로 조정할 때만 필수입니다. ${acapMode()?`담당 인원 전체(${pd.nTot}명) 기준 <b>A는 최대 ${pd.capA}명</b>까지입니다 (최소는 0명, B·C·D는 자유). 조율 후 등급 기준으로 판단합니다.`:multi?`담당 팀이 ${teams.length}개라서 <b>팀을 합쳐</b> 분포 기준(${ratioText()}) 이내로 맞추면 됩니다.`:`분포 기준(${ratioText()}) 이내로 맞춰 주세요.`} 최종 등급은 대표이사가 정합니다.</div>
     <div class="fin-sum" style="grid-template-columns:repeat(4,1fr)"><div><b>${teams.length}</b><span>담당 팀</span></div><div><b>${all.length-pend}/${all.length}</b><span>1차 제출</span></div>
       <div><b class="${pd.ok?'':'bad'}">${pd.ok?'이내':'초과'}</b><span>${multi?'합산':'팀'} 분포</span></div><div><b>${all.filter(changed).length}</b><span>조율한 사람</span></div></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 2px"><span class="hint">${multi?'합산':'지금'} 분포 <b>${cntText(pd)}</b> · ${tgtText(pd)} · 1차 ${cntText(pd1)}</span></div>
