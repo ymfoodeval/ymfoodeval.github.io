@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[시연] 2차 평가 · 팀 조율 안내</title>
+<style>
+  /* 자동 시연용 화면 — 실제 사이트와 같은 '오렌지 글라스' 모양, 모든 이름·숫자는 가상 */
+  :root{--b1:#fb7d2b;--b2:#c2410c;--b3:#ffedd5;--ink:#151b24;--ink2:#55606f;--line:#ecd9c9;--ok:#1f8a4c;--okbg:#e3f6ea;--bad:#c0392b;--badbg:#fbe4e1}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:var(--ink)}
+  body{background:radial-gradient(120% 90% at 25% 8%,#ffb15e 0%,#ff8a1f 40%,#f06a05 100%);overflow:hidden}
+  .wrap{position:absolute;inset:0;display:flex;justify-content:center;padding:22px 26px 0;overflow:hidden}
+  .app{width:min(1500px,100%);display:flex;flex-direction:column;gap:14px;transition:transform .9s ease}
+  .glass{background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,248,240,.78));border:1px solid rgba(255,255,255,.7);border-radius:20px;
+    box-shadow:0 22px 50px rgba(154,52,18,.22),0 2px 0 rgba(255,255,255,.8) inset;backdrop-filter:blur(14px)}
+  header{display:flex;align-items:center;gap:16px;padding:14px 20px}
+  .logo{background:#fff;border-radius:12px;padding:8px 14px;font-weight:900;color:var(--b2);letter-spacing:-.5px}
+  .ttl b{font-size:20px}.ttl small{display:block;color:var(--ink2);font-size:12px}
+  .yr{background:var(--b1);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px;margin-left:6px}
+  header .sp{flex:1}
+  .pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+  .dl{padding:12px 18px;display:grid;gap:6px;font-size:13px}
+  .dl span.st{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:8px}
+  .st.on{background:var(--okbg);color:var(--ok)}.st.off{background:#eef1f6;color:#425065}
+  .main{display:grid;grid-template-columns:220px 1fr;gap:14px;min-height:0}
+  nav{padding:14px;display:flex;flex-direction:column;gap:8px;align-self:start}
+  nav .lbl{font-size:12px;color:var(--ink2);padding:2px 6px}
+  nav .tab{border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;color:var(--ink2)}
+  nav .tab.on{background:#fff;color:var(--b2);box-shadow:0 6px 14px rgba(154,52,18,.12)}
+  nav .tab small{font-size:11px;opacity:.7;font-weight:600}
+  section{padding:20px 24px}
+  h2{margin:0 0 4px;font-size:22px}
+  .sub{color:var(--ink2);font-size:13.5px;margin:0 0 14px;line-height:1.6}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+  .stats div{background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .stats b{display:block;font-size:24px;color:var(--b2)}.stats span{font-size:12px;color:var(--ink2)}
+  .stats b.bad{color:var(--bad)}.stats b.ok{color:var(--ok)}
+  .dist{font-size:14px;margin:6px 0 12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.7);border:1px solid var(--line)}
+  .dist b{font-size:15px}.dist .bad{color:var(--bad)}.dist .ok{color:var(--ok)}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;background:rgba(255,255,255,.7);border-radius:14px;overflow:hidden}
+  th{background:var(--b3);color:var(--b2);text-align:left;padding:9px 10px;font-size:12.5px}
+  td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:middle}
+  tr.hl td{background:rgba(255,237,213,.75)}
+  .gd{display:inline-block;min-width:22px;text-align:center;font-weight:900;border-radius:6px;padding:1px 6px}
+  .gd.A{color:#c2410c;background:#ffedd5}.gd.B{color:#334155;background:#eef1f6}.gd.C{color:#a8590f;background:#fdecd2}.gd.D{color:#c0392b;background:#fbe4e1}
+  .sel{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;min-width:96px;font-weight:700}
+  .sel.ch{border-color:var(--b1);color:var(--b2);background:#fff7ef}
+  .rsn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;min-width:220px;color:#9aa3ad;font-size:12.5px}
+  .rsn.req{border-color:var(--bad);color:var(--bad)}
+  .rsn.f{color:var(--ink)}
+  .chk{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:14px}
+  .chk div{margin:4px 0}.chk .ok{color:var(--ok)}.chk .bad{color:var(--bad)}
+  .acts{display:flex;gap:10px;margin-top:12px;align-items:center}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px}
+  .btn.pri{background:linear-gradient(135deg,#ff9a3d,#f06a05);color:#fff;border:0}
+  .btn.sm{padding:6px 12px;font-size:12px}
+  /* 시연 장치 */
+  #cursor{position:fixed;left:0;top:0;width:26px;height:26px;z-index:50;pointer-events:none;transition:transform .9s cubic-bezier(.5,.1,.25,1);transform:translate(70vw,80vh)}
+  #cursor svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+  #cursor.click::after{content:'';position:absolute;left:-14px;top:-14px;width:30px;height:30px;border-radius:50%;border:3px solid #fff;animation:ck .5s ease-out}
+  @keyframes ck{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+  .spot{outline:4px solid #fff;outline-offset:4px;border-radius:12px;box-shadow:0 0 0 9999px rgba(30,15,5,.28),0 0 24px 6px rgba(255,255,255,.85);position:relative;z-index:20;transition:outline .3s}
+  #cap{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:60;max-width:1100px;width:calc(100% - 80px);
+    background:rgba(17,20,28,.88);color:#fff;border-radius:18px;padding:18px 26px;font-size:24px;line-height:1.5;font-weight:700;text-align:center;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);transition:all .45s ease}
+  #cap.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #cap em{font-style:normal;color:#ffb46b}
+  #cap small{display:block;font-size:16px;font-weight:500;opacity:.8;margin-top:4px}
+  #toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-30px);opacity:0;background:var(--ok);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;z-index:70;transition:all .4s}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #modal{position:fixed;inset:0;background:rgba(30,15,5,.35);display:none;align-items:center;justify-content:center;z-index:40}
+  #modal .box{width:760px;padding:22px 26px}
+  .pcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:#fff}
+  .pcard.best{border-color:var(--b1);box-shadow:0 0 0 3px rgba(251,125,43,.18)}
+  .pt{font-weight:800;margin-bottom:6px}.pbadge{background:var(--b1);color:#fff;border-radius:999px;font-size:11px;padding:2px 8px;margin-left:6px}
+  #intro,#outro{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 25% 8%,#ffb15e 0%,#ff8a1f 40%,#f06a05 100%);transition:opacity .8s}
+  #intro .card,#outro .card{padding:46px 60px;text-align:center;max-width:980px}
+  #intro h1,#outro h1{font-size:44px;margin:0 0 10px;letter-spacing:-1px}
+  #intro p,#outro p{font-size:20px;color:var(--ink2);margin:0}
+  #outro ol{text-align:left;font-size:22px;line-height:1.9;margin:18px 0 0;padding-left:28px}
+  #outro li b{color:var(--b2)}
+  #start{margin-top:26px;font-size:18px;padding:14px 30px}
+  .hide{opacity:0;pointer-events:none}
+  .note{font-size:12px;color:#fff;position:fixed;right:16px;top:8px;z-index:90;opacity:.8}
+</style>
+</head>
+<body>
+<div class="note">시연용 화면 · 이름과 숫자는 모두 가상입니다</div>
+<div class="wrap"><div class="app" id="app">
+  <header class="glass">
+    <div class="logo">영미산업</div>
+    <div class="ttl"><b>성과평가</b><span class="yr">2026</span><small>본인 어필 기반 종합평가</small></div>
+    <div class="sp"></div>
+    <div class="pill">평가기간 · 2026 정식 평가</div>
+    <div class="pill">김상무 · 임원</div>
+  </header>
+  <div class="glass dl">
+    <div><span class="st off">마감</span><b>1차 평가</b> 12.16 09:00 ~ 12.17 13:59</div>
+    <div><span class="st on">진행중</span><b>2차 평가 (임원 조율)</b> 12.17 14:00 ~ 12.21 11:59 · 임원의 1차 평가(평가자 입력)도 이 기간에 함께 진행합니다</div>
+  </div>
+  <div class="main">
+    <nav class="glass">
+      <div class="lbl">메뉴</div>
+      <div class="tab" id="tabEval">평가자 입력 <small>(1차 평가)</small></div>
+      <div class="tab on" id="tabCoord">팀 조율</div>
+    </nav>
+    <section class="glass" id="coord">
+      <h2>팀 조율</h2>
+      <p class="sub">2차 평가입니다. 담당 인원(팀장 포함)의 1차 등급을 <b>한 단계씩만</b>(A↔B, B↔C, C↔D) 조율합니다. 사유는 선택이며, D로 조정할 때만 필수입니다.<br>
+      담당 인원 전체(17명) 기준 <b>A는 최대 5명</b>까지입니다 (17명 × 30%, 반올림 · 최소는 0명, B·C·D는 자유).</p>
+      <div class="stats" id="stats">
+        <div><b>3</b><span>담당 팀</span></div>
+        <div><b>17/17</b><span>1차 제출</span></div>
+        <div><b class="bad" id="stDist">초과</b><span>합산 분포</span></div>
+        <div><b id="stCh">0</b><span>조율한 사람</span></div>
+      </div>
+      <div class="dist" id="dist">지금 분포 <b id="dCnt">A 6 · B 8 · C 3 · D 0</b> · <span class="bad" id="dMsg"><b>A 상한 초과</b> — A 6명 (최대 5명)</span>
+        <button class="btn sm" id="comboBtn" style="margin-left:8px">경우의 수</button></div>
+      <table id="tbl"><thead><tr><th>팀</th><th>이름</th><th>1차</th><th>점수</th><th>1차 피드백</th><th>조율</th><th>사유</th></tr></thead><tbody id="tb"></tbody></table>
+      <div class="chk" id="chk">
+        <b>조율 완료 조건</b>
+        <div class="ok">✓ 담당 인원 1차 평가 모두 제출</div>
+        <div class="bad" id="ckDist">✕ 담당 3개 팀 합산 A 상한 이내 — 지금 A 6명 (최대 5명)</div>
+      </div>
+      <div class="acts"><button class="btn" id="saveBtn">저장</button><button class="btn pri" id="doneBtn">조율 완료</button><span class="sub" style="margin:0">완료하면 대표이사 화면에 반영됩니다</span></div>
+    </section>
+  </div>
+</div></div>
+
+<div id="modal"><div class="box glass">
+  <h3 style="margin:0 0 6px">담당 인원 · 경우의 수</h3>
+  <div class="sub" style="margin:0">A 상한(5명)에 맞추는 방법을 점수 기준으로 제안합니다. 참고용이며 그대로 적용하지 않아도 됩니다.</div>
+  <div class="pcard best"><div class="pt">안 1 · A 1명 → B<span class="pbadge">추천</span></div><div>한서준 (운영팀) <span class="gd A">A</span> → <span class="gd B">B</span> <span class="sub">A 중 점수가 가장 낮음 (2.45, 6위)</span></div><div class="sub" style="margin:6px 0 0">결과 A 5 · B 9 · C 3 → 기준 이내 ✓</div></div>
+  <div class="pcard"><div class="pt">안 2 · 점수 순서대로</div><div class="sub" style="margin:0">점수 상위 5명만 A, 나머지는 지금 등급 유지</div></div>
+</div></div>
+
+<div id="cursor"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+<div id="cap"></div>
+<div id="toast">조율 완료 · 대표이사 화면에 반영됩니다</div>
+
+<div id="intro"><div class="card glass">
+  <h1>2차 평가 · 팀 조율 안내</h1>
+  <p>임원 평가자용 · 약 2분</p>
+  <button class="btn pri" id="start">▶ 시연 시작</button>
+</div></div>
+<div id="outro" class="hide"><div class="card glass">
+  <h1>정리</h1>
+  <ol>
+    <li>2차 기간에는 <b>팀장 1차 평가</b>와 <b>팀 조율</b>을 함께 합니다</li>
+    <li>담당 인원의 <b>30%</b>(반올림)까지만 A — 안 줘도 됩니다</li>
+    <li>조율은 <b>한 단계씩</b>, D로 바꿀 때는 <b>사유 필수</b></li>
+    <li>조율 완료 후 <b>대표이사</b>가 최종 확정합니다</li>
+  </ol>
+  <button class="btn" id="again" style="margin-top:22px">↺ 다시 보기</button>
+</div></div>
+
+<script>
+/* ---- 가상 데이터 (실존 인물과 무관) ---- */
+const ROWS=[
+ ['운영팀','정하늘','사원','A',2.90,'물류 일정 관리 탁월'],
+ ['운영팀','한서준','대리','A',2.45,'배차 개선 주도'],
+ ['운영팀','오세린','대리','B',2.10,'재고 관리 안정적'],
+ ['운영팀','윤다온','차장','B',2.00,'현장 소통 원활'],
+ ['운영팀','서지후','대리','C',1.55,'보고 지연 잦음'],
+ ['운영팀','문가은','사원','B',1.95,'성실한 업무 처리'],
+ ['생산팀','박팀장','부장·팀장','A',2.80,'설비 도입 성공'],
+ ['생산팀','임도윤','차장','A',2.70,'생산 시간 단축'],
+ ['생산팀','강예준','과장','A',2.60,'다기능 인력 양성'],
+ ['생산팀','조하린','과장','B',2.05,'품질 안정 기여'],
+ ['생산팀','신유찬','과장','C',1.50,'작업 기준 미준수 2회'],
+ ['생산팀','권시아','차장','B',1.90,'안정적 운영'],
+ ['생산팀','배준서','과장','B',2.00,'설비 점검 성실'],
+ ['연구팀','최팀장','차장·팀장','B',2.20,'인증 연장 완료'],
+ ['연구팀','홍채윤','과장','A',2.75,'원가 절감 2천만 원'],
+ ['연구팀','남지안','대리','B',2.15,'신제품 개발 기여'],
+ ['연구팀','유도현','대리','C',1.60,'일정 관리 미흡'],
+];
+const tb=document.getElementById('tb');
+ROWS.forEach((r,i)=>{const tr=document.createElement('tr');tr.id='r'+i;
+  tr.innerHTML=`<td style="color:var(--b2);font-weight:700">${r[0]}</td><td><b>${r[1]}</b> <span style="color:var(--ink2);font-size:12px">${r[2]}</span></td>
+  <td><span class="gd ${r[3]}">${r[3]}</span></td><td>${r[4].toFixed(2)}</td><td style="color:var(--ink2)">${r[5]}</td>
+  <td><span class="sel" id="s${i}">${r[3]} (1차)</span></td><td><span class="rsn" id="x${i}">${r[3]==='C'?'사유 (선택)':'사유 (선택)'}</span></td>`;tb.appendChild(tr);});
+
+/* ---- 시연 도구 ---- */
+const $=id=>document.getElementById(id);const app=$('app');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let spotEl=null;
+function spot(el){if(spotEl)spotEl.classList.remove('spot');spotEl=el;if(el)el.classList.add('spot');}
+function cap(html,ms){const c=$('cap');c.innerHTML=html;c.classList.add('on');return sleep(ms||4200);}
+function capOff(){$('cap').classList.remove('on');}
+function zoom(sc,ox,oy){app.style.transformOrigin=`${ox}% ${oy}%`;app.style.transform=`scale(${sc})`;}
+async function move(el,dx=.5,dy=.5){const r=el.getBoundingClientRect();const x=r.left+r.width*dx,y=r.top+r.height*dy;$('cursor').style.transform=`translate(${x}px,${y}px)`;await sleep(950);}
+async function click(el,dx,dy){await move(el,dx,dy);const c=$('cursor');c.classList.remove('click');void c.offsetWidth;c.classList.add('click');await sleep(450);}
+async function type(el,text){el.classList.add('f');el.textContent='';for(const ch of text){el.textContent+=ch;await sleep(70);}}
+function setGrade(i,g,fromG){const s=$('s'+i);s.textContent=g===fromG?`${g} (1차)`:g;s.classList.toggle('ch',g!==fromG);}
+function updDist(a,b,c,d,ok){$('dCnt').textContent=`A ${a} · B ${b} · C ${c} · D ${d}`;
+  $('dMsg').className=ok?'ok':'bad';$('dMsg').innerHTML=ok?`<b>A 상한 이내</b> — A ${a}명 (최대 5명)`:`<b>A 상한 초과</b> — A ${a}명 (최대 5명)`;
+  $('stDist').textContent=ok?'이내':'초과';$('stDist').className=ok?'ok':'bad';
+  $('ckDist').className=ok?'ok':'bad';$('ckDist').textContent=(ok?'✓':'✕')+` 담당 3개 팀 합산 A 상한 이내 — 지금 A ${a}명 (최대 5명)`;}
+
+/* ---- 시나리오 ---- */
+async function run(){
+  $('intro').classList.add('hide');await sleep(900);
+  await cap('2차 평가 기간에는 <em>두 가지</em>를 함께 진행합니다<small>① 팀장·직할 팀원 1차 평가(평가자 입력) ② 담당 팀 조율</small>',5200);
+  spot($('tabEval'));await click($('tabEval'));
+  await cap('먼저 <em>평가자 입력 (1차 평가)</em>에서 담당 팀장들의 1차 평가를 제출합니다<small>입력 방법은 팀장들이 1차에서 한 것과 같습니다</small>',5000);
+  spot($('tabCoord'));await click($('tabCoord'));
+  await cap('그다음 <em>팀 조율</em> 화면으로 이동합니다',3200);
+  spot(document.querySelector('#coord .sub'));
+  await cap('담당 인원 전체(이 예시는 17명) 기준으로 <em>A는 최대 30%</em>까지입니다<small>17명 × 30% = 5.1 → 반올림 5명 · A를 꼭 채울 필요는 없습니다</small>',5600);
+  spot($('stats'));
+  await cap('위쪽 숫자로 진행 상황을 봅니다<small>1차 제출 17/17 · 합산 분포가 지금 <em>초과</em></small>',4200);
+  spot($('dist'));zoom(1.08,50,30);
+  await cap('1차 결과 A가 <em>6명</em>이라 상한(5명)을 1명 넘었습니다',4400);
+  zoom(1,50,30);spot($('tbl'));
+  [0,1,6,7,8,14].forEach(i=>$('r'+i).classList.add('hl'));
+  await cap('표에서 A를 받은 사람과 점수를 함께 확인합니다<small>점수 = 1차 평가자가 항목별로 매긴 환산 점수(3점 만점)</small>',5200);
+  spot($('comboBtn'));await click($('comboBtn'));$('modal').style.display='flex';spot(null);
+  await cap('<em>경우의 수</em>를 누르면 점수 기준으로 맞추는 방법을 제안해 줍니다<small>참고용입니다 — 최종 판단은 임원께서 합니다</small>',5200);
+  $('modal').style.display='none';
+  spot($('r1'));zoom(1.1,50,62);
+  await cap('예시: A 중 점수가 가장 낮은 <em>한서준</em> 대리를 A → B로 한 단계 조율합니다',4200);
+  await click($('s1'));setGrade(1,'B','A');$('r1').classList.remove('hl');
+  await click($('x1'),.3,.5);await type($('x1'),'점수 기준 조정 (2.45, 6위)');
+  $('stCh').textContent='1';updDist(5,9,3,0,true);
+  await cap('A가 5명이 되어 <em>상한 이내</em>로 바뀌었습니다<small>조율은 한 단계씩(A↔B, B↔C, C↔D)만 가능합니다</small>',4800);
+  spot($('r10'));
+  await cap('D로 조정할 때는 <em>사유가 필수</em>입니다',3200);
+  await click($('s10'));setGrade(10,'D','C');const x10=$('x10');x10.textContent='D 사유 (필수)';x10.classList.add('req');updDist(5,9,2,1,true);
+  await cap('D를 고르면 사유 칸이 <em>필수</em>로 바뀌고, 비어 있으면 저장되지 않습니다',4400);
+  await click($('s10'));setGrade(10,'C','C');x10.textContent='사유 (선택)';x10.classList.remove('req');updDist(5,9,3,0,true);
+  zoom(1,50,50);spot($('chk'));
+  await cap('완료 조건이 모두 ✓ 이면 조율을 마칠 수 있습니다',3800);
+  spot($('saveBtn'));await click($('saveBtn'));
+  await cap('중간에 <em>저장</em>해 두고 나중에 이어서 해도 됩니다',3400);
+  spot($('doneBtn'));await click($('doneBtn'));spot(null);
+  $('toast').classList.add('on');await sleep(1800);$('toast').classList.remove('on');
+  await cap('<em>조율 완료</em>를 누르면 대표이사 화면에 반영되고, 대표이사가 최종 등급을 확정합니다',5000);
+  capOff();await sleep(600);$('outro').classList.remove('hide');
+}
+function reset(){location.search.includes('autoplay')?location.reload():location.href=location.pathname+'?autoplay=1';}
+$('start').onclick=run;$('again').onclick=reset;
+if(/autoplay=1/.test(location.search))setTimeout(run,1200);
+</script>
+</body>
+</html>
