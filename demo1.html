@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[시연] 1차 평가 · 평가자 입력 안내</title>
+<style>
+  /* 자동 시연용 화면 — 실제 사이트와 같은 '오렌지 글라스' 모양, 모든 이름·숫자는 가상 */
+  :root{--b1:#fb7d2b;--b2:#c2410c;--b3:#ffedd5;--ink:#151b24;--ink2:#55606f;--line:#ecd9c9;--ok:#1f8a4c;--okbg:#e3f6ea;--bad:#c0392b;--badbg:#fbe4e1}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:var(--ink)}
+  body{background:radial-gradient(120% 90% at 25% 8%,#ffb15e 0%,#ff8a1f 40%,#f06a05 100%);overflow:hidden}
+  .wrap{position:absolute;inset:0;display:flex;justify-content:center;padding:22px 26px 160px;overflow-y:auto;scrollbar-width:none}.wrap::-webkit-scrollbar{display:none}
+  .app{width:min(1500px,100%);display:flex;flex-direction:column;gap:14px;height:max-content}
+  .glass{background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,248,240,.78));border:1px solid rgba(255,255,255,.7);border-radius:20px;
+    box-shadow:0 22px 50px rgba(154,52,18,.22),0 2px 0 rgba(255,255,255,.8) inset;backdrop-filter:blur(14px)}
+  header{display:flex;align-items:center;gap:16px;padding:14px 20px}
+  .logo{background:#fff;border-radius:12px;padding:8px 14px;font-weight:900;color:var(--b2);letter-spacing:-.5px}
+  .ttl b{font-size:20px}.ttl small{display:block;color:var(--ink2);font-size:12px}
+  .yr{background:var(--b1);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px;margin-left:6px}
+  header .sp{flex:1}
+  .pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+  .dl{padding:12px 18px;display:grid;gap:6px;font-size:13px}
+  .dl span.st{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:8px}
+  .st.on{background:var(--okbg);color:var(--ok)}.st.off{background:#eef1f6;color:#425065}
+  .main{display:grid;grid-template-columns:220px 1fr;gap:14px;min-height:0}
+  nav{padding:14px;display:flex;flex-direction:column;gap:8px;align-self:start}
+  nav .lbl{font-size:12px;color:var(--ink2);padding:2px 6px}
+  nav .tab{border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;color:var(--ink2)}
+  nav .tab.on{background:#fff;color:var(--b2);box-shadow:0 6px 14px rgba(154,52,18,.12)}
+  nav .tab small{font-size:11px;opacity:.7;font-weight:600}
+  section{padding:20px 24px}
+  h2{margin:0 0 4px;font-size:22px}
+  .sub{color:var(--ink2);font-size:13.5px;margin:0 0 14px;line-height:1.6}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+  .stats div{background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .stats b{display:block;font-size:24px;color:var(--b2)}.stats span{font-size:12px;color:var(--ink2)}
+  .stats b.bad{color:var(--bad)}.stats b.ok{color:var(--ok)}
+  .dist{font-size:14px;margin:6px 0 12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.7);border:1px solid var(--line)}
+  .dist b{font-size:15px}.dist .bad{color:var(--bad)}.dist .ok{color:var(--ok)}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;background:rgba(255,255,255,.7);border-radius:14px;overflow:hidden}
+  th{background:var(--b3);color:var(--b2);text-align:left;padding:9px 10px;font-size:12.5px}
+  td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:middle}
+  tr.hl td{background:rgba(255,237,213,.75)}
+  .gd{display:inline-block;min-width:22px;text-align:center;font-weight:900;border-radius:6px;padding:1px 6px}
+  .gd.A{color:#c2410c;background:#ffedd5}.gd.B{color:#334155;background:#eef1f6}.gd.C{color:#a8590f;background:#fdecd2}.gd.D{color:#c0392b;background:#fbe4e1}
+  .sel{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;min-width:96px;font-weight:700}
+  .sel.ch{border-color:var(--b1);color:var(--b2);background:#fff7ef}
+  .rsn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;min-width:220px;color:#9aa3ad;font-size:12.5px}
+  .rsn.req{border-color:var(--bad);color:var(--bad)}
+  .rsn.f{color:var(--ink)}
+  .chk{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:14px}
+  .chk div{margin:4px 0}.chk .ok{color:var(--ok)}.chk .bad{color:var(--bad)}
+  .acts{display:flex;gap:10px;margin-top:12px;align-items:center}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px}
+  .btn.pri{background:linear-gradient(135deg,#ff9a3d,#f06a05);color:#fff;border:0}
+  .btn.sm{padding:6px 12px;font-size:12px}
+  /* 시연 장치 */
+  #cursor{position:fixed;left:0;top:0;width:26px;height:26px;z-index:50;pointer-events:none;transition:transform .9s cubic-bezier(.5,.1,.25,1);transform:translate(70vw,80vh)}
+  #cursor svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+  #cursor.click::after{content:'';position:absolute;left:-14px;top:-14px;width:30px;height:30px;border-radius:50%;border:3px solid #fff;animation:ck .5s ease-out}
+  @keyframes ck{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+  .spot{outline:4px solid #fff;outline-offset:4px;border-radius:12px;box-shadow:0 0 0 9999px rgba(30,15,5,.28),0 0 24px 6px rgba(255,255,255,.85);position:relative;z-index:20;transition:outline .3s}
+  #cap{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:60;max-width:1100px;width:calc(100% - 80px);
+    background:rgba(17,20,28,.88);color:#fff;border-radius:18px;padding:18px 26px;font-size:24px;line-height:1.5;font-weight:700;text-align:center;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);transition:all .45s ease}
+  #cap.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #cap em{font-style:normal;color:#ffb46b}
+  #cap small{display:block;font-size:16px;font-weight:500;opacity:.8;margin-top:4px}
+  #toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-30px);opacity:0;background:var(--ok);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;z-index:70;transition:all .4s}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #modal{position:fixed;inset:0;background:rgba(30,15,5,.35);display:none;align-items:center;justify-content:center;z-index:40}
+  #modal .box{width:760px;padding:22px 26px}
+  .pcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:#fff}
+  .pcard.best{border-color:var(--b1);box-shadow:0 0 0 3px rgba(251,125,43,.18)}
+  .pt{font-weight:800;margin-bottom:6px}.pbadge{background:var(--b1);color:#fff;border-radius:999px;font-size:11px;padding:2px 8px;margin-left:6px}
+  #intro,#outro{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 25% 8%,#ffb15e 0%,#ff8a1f 40%,#f06a05 100%);transition:opacity .8s}
+  #intro .card,#outro .card{padding:46px 60px;text-align:center;max-width:980px}
+  #intro h1,#outro h1{font-size:44px;margin:0 0 10px;letter-spacing:-1px}
+  #intro p,#outro p{font-size:20px;color:var(--ink2);margin:0}
+  #outro ol{text-align:left;font-size:22px;line-height:1.9;margin:18px 0 0;padding-left:28px}
+  #outro li b{color:var(--b2)}
+  #start{margin-top:26px;font-size:18px;padding:14px 30px}
+  .hide{opacity:0;pointer-events:none}
+  .note{font-size:12px;color:#fff;position:fixed;right:16px;top:8px;z-index:90;opacity:.8}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 12px}
+  .lb{font-size:12.5px;font-weight:800;color:var(--ink2);margin-bottom:5px}
+  .inp{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-weight:700}
+  .sel2{position:relative}.sel2::after{content:'▾';position:absolute;right:12px;color:var(--ink2)}
+  .dd{display:none;border:1px solid var(--line);background:#fff;border-radius:12px;margin-top:4px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+  .dd div{padding:8px 12px;font-size:14px;border-top:1px solid #f3e8de}.dd div:first-child{border:0}
+  .dd i{font-style:normal;font-size:11px;color:var(--ok);margin-left:6px}.dd div.hov{background:var(--b3)}
+  .wbar{background:#fff7ef;border:1px solid #fbd3b0;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.6}
+  .wbar.ok{background:var(--okbg);border-color:#bfe6cd}
+  .hide2{display:none}
+  .eb{font-size:13px;font-weight:900;color:var(--b2);margin:6px 0 8px;letter-spacing:.3px}
+  .hint2{font-size:12px;color:var(--ink2);font-weight:500}
+  .ro{background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.7}
+  .ah{font-weight:900;font-size:15px;margin:4px 0 2px}
+  .opt{display:inline-flex;gap:6px}.opt span{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 12px;font-weight:800;color:var(--ink2)}
+  .opt span.on{background:var(--b1);color:#fff;border-color:var(--b1)}
+  .evres{display:flex;gap:18px;align-items:center;margin-top:10px;padding:12px 16px;border-radius:14px;background:#fff7ef;border:1px solid #fbd3b0}
+  .evres b{font-size:22px;color:var(--b2)}
+  .grades{display:flex;gap:10px}.go{width:86px;text-align:center;border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 0}
+  .go b{display:block;font-size:22px}.go span{font-size:12px;color:var(--ink2)}.go.on{border-color:var(--b1);background:#fff1e4}.go.on b{color:var(--b2)}
+  .go.reco::after{content:'추천';display:block;font-size:10px;color:#fff;background:var(--b1);border-radius:999px;margin:3px 18px 0}
+  .ta{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;min-height:70px;font-size:14px;line-height:1.6}
+  .ta.sm{min-height:44px}.ta.req{border-color:var(--bad)}.ph{color:#a3abb5}
+  .dist2{display:flex;gap:8px;flex-wrap:wrap}
+  .dp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:96px}
+  .dp b{font-size:20px;display:block}.dp span{font-size:11.5px;color:var(--ink2)}.dp.over{border-color:var(--bad);background:var(--badbg)}.dp.over b{color:var(--bad)}
+  .verdict{margin-top:8px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:14px}
+  .verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.bad{background:var(--badbg);color:var(--bad)}
+  .mod{position:fixed;inset:0;background:rgba(30,15,5,.35);display:none;align-items:center;justify-content:center;z-index:40}.mod .box{width:640px;padding:22px 26px}
+  .wv{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 10px;background:#fff;font-weight:800}
+  .sm2{padding:7px 14px;font-size:13px}
+  #outro ol{font-size:20px}
+</style>
+</head>
+<body>
+<div class="note">시연용 화면 · 이름과 숫자는 모두 가상입니다</div>
+<div class="wrap"><div class="app" id="app">
+  <header class="glass">
+    <div class="logo">영미산업</div>
+    <div class="ttl"><b>성과평가</b><span class="yr">2026</span><small>본인 어필 기반 종합평가</small></div>
+    <div class="sp"></div>
+    <div class="pill">평가기간 · 2026 정식 평가</div>
+    <div class="pill">박팀장 · 생산팀</div>
+  </header>
+  <div class="glass dl">
+    <div><span class="st on">진행중</span><b>1차 평가</b> 12.16 09:00 ~ 12.17 13:59 · 팀장·평가자가 담당 팀원을 평가합니다</div>
+    <div><span class="st off">예정</span><b>2차 평가 (임원 조율)</b> 12.17 14:00 ~ 12.21 11:59</div>
+  </div>
+  <div class="main">
+    <nav class="glass">
+      <div class="lbl">메뉴</div>
+      <div class="tab on" id="tabEval">평가자 입력 <small>(1차 평가)</small></div>
+    </nav>
+    <section class="glass" id="ev">
+      <h2>평가자 입력 <small style="font-size:13px;color:var(--ink2);font-weight:600">(1차 평가)</small></h2>
+      <div class="row2">
+        <div><div class="lb">평가자 (본인)</div><div class="inp">박팀장</div></div>
+        <div><div class="lb">피평가자</div><div class="inp sel2" id="pick">— 피평가자 선택 —</div>
+          <div class="dd" id="dd"><div>강예준 · 과장 <i>제출</i></div><div>조하린 · 과장 <i>작성 중</i></div><div id="ddT">임도윤 · 차장</div><div>신유찬 · 과장 <i>제출</i></div><div>권시아 · 차장 <i>제출</i></div><div>배준서 · 과장</div></div></div>
+      </div>
+      <div class="wbar" id="wbar"><b>평가를 시작하기 전에 가중치를 정해 주세요.</b> 항목별 비중을 정해 저장하면 이번 평가 기간 동안 바꿀 수 없습니다.
+        <div style="margin-top:8px"><span class="btn pri sm2" id="wOpen">가중치 설정</span></div></div>
+
+      <div id="body" class="hide2">
+        <div class="eb">피평가자 어필 내용</div>
+        <div class="ro" id="appeal">
+          <div class="ah">핵심 성과</div>
+          <div>1) 포장 라인 작업 순서 재배치 — 1일 생산 시간 40분 단축 (3월~)<br>2) 신규 설비 시운전 일정 관리 — 예정보다 1주 빨리 가동</div>
+          <div class="ah">역량 · 돌아보기 · 내년 희망업무</div>
+          <div style="color:var(--ink2)">… (어필시트 전체 내용이 여기 표시됩니다)</div>
+        </div>
+        <div class="eb" style="margin-top:16px">항목별 평가 <span class="hint2">어필시트와 별개로 평가 기간의 업무 전반을 평가합니다</span></div>
+        <table id="items"><thead><tr><th style="width:56%">평가 항목</th><th>가중치</th><th>등급</th></tr></thead><tbody id="itb"></tbody></table>
+        <div class="evres" id="evres"><div>환산 점수<br><b id="score">-</b> <span class="hint2">/ 3.00</span></div>
+          <div class="hint2" style="line-height:1.6">A=3 · B=2 · C=1 × 가중치 · 2.5 이상 A · 1.8 이상 B · 1.3 이상 C · 그 외 D<br>추천 등급이며, 평가자에 따라 변경 가능합니다.</div>
+          <div style="margin-left:auto">추천 등급 <b id="reco">-</b></div></div>
+
+        <div class="eb" style="margin-top:16px">등급 부여</div>
+        <div class="grades" id="grades">
+          <div class="go" data-g="A"><b>A</b><span>우수</span></div><div class="go on" data-g="B"><b>B</b><span>표준</span></div>
+          <div class="go" data-g="C"><b>C</b><span>미흡</span></div><div class="go" data-g="D"><b>D</b><span>부진</span></div>
+        </div>
+        <div class="lb" style="margin-top:14px">피드백 코멘트 *</div>
+        <div class="ta" id="cmt"><span class="ph">등급 근거와 강점·개선점을 구체적으로</span></div>
+        <div id="dbox" class="hide2" style="margin-top:10px"><div class="lb"><span class="gd D">D</span> 부여 사유 * <span class="hint2">D를 줄 때만 필수 · 피평가자에게 함께 보입니다</span></div>
+          <div class="ta sm req" id="dr"><span class="ph">기대에 크게 못 미친 구체적인 사실(무슨 일, 언제, 결과)</span></div></div>
+
+        <div class="eb" style="margin-top:16px">팀 분포 <span class="btn sm">경우의 수</span> <span class="hint2">· 박팀장 평가 대상 6명 · A 최대 2명</span></div>
+        <div class="dist2" id="dist"></div>
+        <div class="verdict" id="verdict"></div>
+        <div class="acts"><span class="btn" id="saveBtn">저장</span><span class="btn pri" id="subBtn">평가 제출</span></div>
+      </div>
+    </section>
+  </div>
+</div></div>
+
+<div id="wmodal" class="mod"><div class="box glass">
+  <h3 style="margin:0 0 6px">평가 항목 가중치 설정</h3>
+  <div class="hint2" style="line-height:1.7">평가 시작 전에 한 번만 정합니다. <b>저장하면 이번 평가 기간 동안 바꿀 수 없고</b>, 내가 평가하는 모든 사람에게 같은 가중치가 적용됩니다. 기본값이 들어 있으니 필요한 항목만 바꾸면 됩니다.</div>
+  <table style="margin-top:10px"><tbody id="wtb"></tbody><tfoot><tr><td><b>합계</b></td><td><b>100%</b></td></tr></tfoot></table>
+  <div class="acts"><span class="btn pri" id="wSave">저장 (이후 수정 불가)</span></div>
+</div></div>
+
+<div id="cursor"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+<div id="cap"></div>
+<div id="toast">평가 제출 완료 · 피드백 메일은 평가 기간 마감 후 일괄 발송됩니다</div>
+
+<div id="intro"><div class="card glass">
+  <h1>1차 평가 · 평가자 입력 안내</h1>
+  <p>1차 평가자용 · 약 2분</p>
+  <span class="btn pri" id="start">▶ 시연 시작</span>
+</div></div>
+<div id="outro" class="hide"><div class="card glass">
+  <h1>정리</h1>
+  <ol>
+    <li>처음 한 번 <b>가중치</b>를 정합니다 (이후 변경 불가)</li>
+    <li>어필시트를 읽고 <b>항목별 A·B·C</b> → 추천 등급이 나옵니다</li>
+    <li>A는 담당 인원의 <b>30%</b>(반올림, 최소 1명)까지 — 안 줘도 됩니다</li>
+    <li><b>D</b>는 사유 필수 · 피평가자는 <b>등급·코멘트·D 사유</b>만 봅니다</li>
+    <li>제출 후에는 <b>수정할 수 없습니다</b> · 마감 12.17 13:59</li>
+  </ol>
+  <span class="btn" id="again" style="margin-top:22px">↺ 다시 보기</span>
+</div></div>
+
+<script>
+const ITEMS=[['업무 성과','결과·정량 — 목표·정기업무 달성 정도',40,'A'],['업무 품질·정확성','오류·재작업·누락, 기준 준수',20,'A'],['직무 수행 역량','전문지식 활용, 스스로 문제 해결',20,'B'],['책임·협업 행동','진행 공유, 인수인계, 보고',15,'A'],['개선·학습 실천','실제로 실행한 개선, 피드백 반영',5,'B']];
+const itb=document.getElementById('itb'),wtb=document.getElementById('wtb');
+ITEMS.forEach((it,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td><b>${it[0]}</b><br><span class="hint2">${it[1]}</span></td><td>${it[2]}%</td><td><span class="opt" id="o${i}"><span>A</span><span>B</span><span>C</span></span></td>`;itb.appendChild(tr);
+  const w=document.createElement('tr');w.innerHTML=`<td>${it[0]}</td><td><span class="wv">${it[2]}%</span></td>`;wtb.appendChild(w);});
+const $=id=>document.getElementById(id);const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let spotEl=null;
+async function spot(el){if(spotEl)spotEl.classList.remove('spot');spotEl=el;if(el){el.classList.add('spot');const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-170){el.scrollIntoView({behavior:'smooth',block:'center'});await sleep(800);}}}
+function cap(html,ms){const c=$('cap');c.innerHTML=html;c.classList.add('on');return sleep(ms||4200);}
+function capOff(){$('cap').classList.remove('on');}
+async function move(el,dx=.5,dy=.5){const r=el.getBoundingClientRect();$('cursor').style.transform=`translate(${r.left+r.width*dx}px,${r.top+r.height*dy}px)`;await sleep(900);}
+async function click(el,dx,dy){await move(el,dx,dy);const c=$('cursor');c.classList.remove('click');void c.offsetWidth;c.classList.add('click');await sleep(400);}
+async function type(el,text,sp=45){el.innerHTML='';for(const ch of text){el.textContent+=ch;await sleep(sp);}}
+let cur='';const OTHERS={강예준:'A',조하린:'A',신유찬:'C',권시아:'B',배준서:''};
+function setG(g){cur=g;document.querySelectorAll('.go').forEach(x=>x.classList.toggle('on',x.dataset.g===g));$('dbox').classList.toggle('hide2',g!=='D');dist();}
+function dist(){const gs=[...Object.values(OTHERS),cur];const c={A:0,B:0,C:0,D:0};gs.forEach(g=>g&&c[g]++);const over=c.A>2;
+  $('dist').innerHTML=['A','B','C','D'].map(g=>`<div class="dp ${g==='A'&&over?'over':''}"><b>${c[g]}</b><span><span class="gd ${g}">${g}</span> ${g==='A'?'최대 2명':'제한 없음'}</span></div>`).join('')+`<div class="dp"><b>${gs.filter(Boolean).length}/6</b><span>등급 입력</span></div>`;
+  const v=$('verdict');v.className='verdict '+(over?'bad':'ok');v.textContent=over?`A 상한 초과 — A ${c.A}명 (최대 2명). 이대로는 제출할 수 없습니다.`:`담당 6명 기준 A는 최대 2명까지 (최소는 0명), B·C·D는 자유롭게 주셔도 됩니다. — 지금 A ${c.A}명`;}
+async function run(){
+  $('intro').classList.add('hide');await sleep(900);
+  await cap('1차 평가는 <em>12.16(수) 09:00 ~ 12.17(목) 13:59</em> 입니다<small>메뉴의 <b>평가자 입력 (1차 평가)</b>에서 진행합니다</small>',5000);
+  await spot($('wbar'));
+  await cap('처음 한 번은 <em>가중치</em>부터 정합니다<small>항목별 비중 · 저장하면 이번 평가 기간 동안 바꿀 수 없습니다</small>',4600);
+  await click($('wOpen'));$('wmodal').style.display='flex';await spot(null);
+  await cap('기본값이 들어 있으니 <em>필요한 항목만</em> 바꾸면 됩니다<small>내가 평가하는 모든 사람에게 같은 가중치가 적용됩니다</small>',4800);
+  await click($('wSave'));$('wmodal').style.display='none';
+  const wb=$('wbar');wb.className='wbar ok';wb.innerHTML='<b>내 가중치</b> · 확정 · 변경 불가<br>업무 성과 40 · 품질 20 · 역량 20 · 책임·협업 15 · 개선 5';
+  await spot($('pick'));await click($('pick'));$('dd').style.display='block';
+  await cap('피평가자를 고릅니다<small>이미 제출·작성 중인 사람은 옆에 표시됩니다</small>',3600);
+  $('ddT').classList.add('hov');await click($('ddT'));$('dd').style.display='none';$('pick').textContent='임도윤 · 차장';$('body').classList.remove('hide2');
+  await spot($('appeal'));
+  await cap('먼저 본인이 쓴 <em>어필시트</em>를 읽습니다',3800);
+  await spot($('items'));
+  await cap('항목별로 <em>A(기대 이상) · B(기대 수준) · C(기대 미만)</em>를 고릅니다<small>어필시트뿐 아니라 이 기간에 실제로 본 결과와 행동으로 판단</small>',5000);
+  for(let i=0;i<ITEMS.length;i++){const o=$('o'+i);const idx='ABC'.indexOf(ITEMS[i][3]);const b=o.children[idx];await click(b);b.classList.add('on');}
+  $('score').textContent='2.75';$('reco').textContent='A';document.querySelector('.go[data-g="A"]').classList.add('reco');setG('A');
+  await spot($('evres'));
+  await cap('환산 점수 <em>2.75</em> → 추천 등급 <em>A</em>가 자동으로 선택됩니다<small>추천일 뿐 평가자가 바꿀 수 있습니다 · 점수는 피평가자에게 보이지 않습니다</small>',5200);
+  await spot($('dist'));
+  await cap('아래 <em>팀 분포</em>에서 A 상한을 확인합니다<small>담당 6명 × 30% = 1.8 → 반올림 <b>최대 2명</b></small>',4800);
+  await spot($('verdict'));
+  await cap('이미 A를 준 사람이 2명이라 <em>3명째 A</em>가 되어 초과입니다<small>초과 상태에서는 제출이 막힙니다</small>',4800);
+  await cap('누구를 A로 둘지는 <em>평가자가 판단</em>합니다<small>점수 차이를 보려면 "경우의 수"를 눌러 참고하세요</small>',4400);
+  await spot($('grades'));await click(document.querySelector('.go[data-g="B"]'));setG('B');
+  await cap('예시: 이번 사람은 <em>B</em>로 조정 → 분포 <em>이내</em>',3800);
+  await click(document.querySelector('.go[data-g="D"]'));setG('D');await spot($('dbox'));
+  await cap('<em>D</em>를 고르면 <em>D 부여 사유</em> 칸이 생기고, 비어 있으면 제출되지 않습니다<small>구체적인 사실(무슨 일, 언제, 결과)을 적어 주세요</small>',5000);
+  await click(document.querySelector('.go[data-g="B"]'));setG('B');
+  await spot($('cmt'));await click($('cmt'),.2,.4);
+  await type($('cmt'),'잘한 점: 포장 라인 재배치로 생산 시간 단축을 주도함. 개선할 점: 진행 상황 공유를 주 1회로. 기대: 신규 라인 안정화.');
+  await cap('<em>피드백 코멘트</em>는 필수입니다<small>잘한 점 · 개선할 점 · 다음 기대 — 피평가자는 등급과 이 코멘트를 봅니다</small>',4800);
+  await spot($('saveBtn'));await click($('saveBtn'));
+  await cap('중간에 <em>저장</em>해 두면 나중에 이어서 쓸 수 있습니다',3400);
+  await spot($('subBtn'));await click($('subBtn'));
+  await cap('<em>평가 제출</em> 후에는 수정할 수 없습니다<small>피드백 메일은 평가 기간 마감 후 한꺼번에 발송됩니다</small>',4400);
+  await spot(null);$('toast').classList.add('on');await sleep(2000);$('toast').classList.remove('on');
+  capOff();await sleep(600);$('outro').classList.remove('hide');
+}
+function reset(){location.search.includes('autoplay')?location.reload():location.href=location.pathname+'?autoplay=1';}
+$('start').onclick=run;$('again').onclick=reset;
+if(/autoplay=1/.test(location.search))setTimeout(run,1200);
+</script>
+</body>
+</html>
