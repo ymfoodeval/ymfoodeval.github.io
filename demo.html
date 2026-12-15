@@ -83,6 +83,11 @@
   #start{margin-top:26px;font-size:18px;padding:14px 30px}
   .hide{opacity:0;pointer-events:none}
   .note{font-size:12px;color:#fff;position:fixed;right:16px;top:8px;z-index:90;opacity:.8}
+  #pz{position:fixed;left:16px;bottom:16px;z-index:95;background:rgba(17,20,28,.55);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;opacity:.25;transition:opacity .2s}
+  #pz:hover,#pz.on{opacity:1}
+  #pzBadge{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:95;background:rgba(17,20,28,.85);color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;display:none}
+  body.paused #pzBadge{display:block}
+  body.paused *{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -137,6 +142,8 @@
 
 <div id="cursor"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
 <div id="cap"></div>
+<div id="pz" onclick="togglePause()">⏸ 일시정지</div>
+<div id="pzBadge">일시정지됨 · 스페이스바로 계속</div>
 <div id="toast">조율 완료 · 대표이사 화면에 반영됩니다</div>
 
 <div id="intro"><div class="card glass">
@@ -184,7 +191,10 @@ ROWS.forEach((r,i)=>{const tr=document.createElement('tr');tr.id='r'+i;
 
 /* ---- 시연 도구 ---- */
 const $=id=>document.getElementById(id);const app=$('app');
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let PAUSED=false;
+const sleep=ms=>new Promise(r=>{let left=ms,last=Date.now();(function tick(){const now=Date.now();if(!PAUSED)left-=now-last;last=now;if(left<=0)r();else setTimeout(tick,Math.min(50,left));})();});
+function togglePause(){if(!$('intro').classList.contains('hide')||!$('outro').classList.contains('hide'))return;PAUSED=!PAUSED;const b=$('pz');b.textContent=PAUSED?'▶ 계속':'⏸ 일시정지';b.classList.toggle('on',PAUSED);document.body.classList.toggle('paused',PAUSED);}
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();togglePause();}});
 let spotEl=null;
 async function spot(el){if(spotEl)spotEl.classList.remove('spot');spotEl=el;if(el){el.classList.add('spot');const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-170){el.scrollIntoView({behavior:'smooth',block:'center'});await sleep(800);}}}
 function cap(html,ms){const c=$('cap');c.innerHTML=html;c.classList.add('on');return sleep(ms||4200);}

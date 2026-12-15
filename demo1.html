@@ -115,6 +115,11 @@
   .wv{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 10px;background:#fff;font-weight:800}
   .sm2{padding:7px 14px;font-size:13px}
   #outro ol{font-size:20px}
+  #pz{position:fixed;left:16px;bottom:16px;z-index:95;background:rgba(17,20,28,.55);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;opacity:.25;transition:opacity .2s}
+  #pz:hover,#pz.on{opacity:1}
+  #pzBadge{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:95;background:rgba(17,20,28,.85);color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;display:none}
+  body.paused #pzBadge{display:block}
+  body.paused *{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -188,6 +193,8 @@
 
 <div id="cursor"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
 <div id="cap"></div>
+<div id="pz" onclick="togglePause()">⏸ 일시정지</div>
+<div id="pzBadge">일시정지됨 · 스페이스바로 계속</div>
 <div id="toast">평가 제출 완료 · 피드백 메일은 평가 기간 마감 후 일괄 발송됩니다</div>
 
 <div id="intro"><div class="card glass">
@@ -212,7 +219,10 @@ const ITEMS=[['업무 성과','결과·정량 — 목표·정기업무 달성 �
 const itb=document.getElementById('itb'),wtb=document.getElementById('wtb');
 ITEMS.forEach((it,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td><b>${it[0]}</b><br><span class="hint2">${it[1]}</span></td><td>${it[2]}%</td><td><span class="opt" id="o${i}"><span>A</span><span>B</span><span>C</span></span></td>`;itb.appendChild(tr);
   const w=document.createElement('tr');w.innerHTML=`<td>${it[0]}</td><td><span class="wv">${it[2]}%</span></td>`;wtb.appendChild(w);});
-const $=id=>document.getElementById(id);const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const $=id=>document.getElementById(id);let PAUSED=false;
+const sleep=ms=>new Promise(r=>{let left=ms,last=Date.now();(function tick(){const now=Date.now();if(!PAUSED)left-=now-last;last=now;if(left<=0)r();else setTimeout(tick,Math.min(50,left));})();});
+function togglePause(){if(!$('intro').classList.contains('hide')||!$('outro').classList.contains('hide'))return;PAUSED=!PAUSED;const b=$('pz');b.textContent=PAUSED?'▶ 계속':'⏸ 일시정지';b.classList.toggle('on',PAUSED);document.body.classList.toggle('paused',PAUSED);}
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();togglePause();}});
 let spotEl=null;
 async function spot(el){if(spotEl)spotEl.classList.remove('spot');spotEl=el;if(el){el.classList.add('spot');const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-170){el.scrollIntoView({behavior:'smooth',block:'center'});await sleep(800);}}}
 function cap(html,ms){const c=$('cap');c.innerHTML=html;c.classList.add('on');return sleep(ms||4200);}
