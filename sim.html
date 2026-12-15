@@ -1012,8 +1012,8 @@
         <div class="field"><label class="lb"><span class="gd D">D</span></label><input class="tx" type="number" min="0" max="100" step="1" id="set_rD"></div>
       </div>
       <div class="hint" id="set_rsum" style="margin:6px 0 14px"></div>
-      <label class="lb">A 상한 (담당 인원별) <span class="hint" style="font-weight:600">· "최대 인원:A 상한"을 쉼표로 · 예) 5:1,10:2,15:3 = 1~5명 A 1명, 6~10명 A 2명, 11~15명 A 3명</span></label>
-      <div class="field" style="margin-top:6px"><input class="tx" id="set_acap" placeholder="5:1,10:2,15:3,20:4,25:5,30:6"></div>
+      <label class="lb">A 상한 (담당 인원별) <span class="hint" style="font-weight:600">· 비율로 쓰면 "30%" (인원 × 30% 올림, 최소 1명) · 표로 쓰면 "최대 인원:A 상한" 쉼표 구분 (예: 5:1,10:2)</span></label>
+      <div class="field" style="margin-top:6px"><input class="tx" id="set_acap" placeholder="30%"></div>
       <div class="hint" id="set_acap_msg" style="margin:6px 0 14px"></div>
       <label class="lb">평가 일정 <span class="hint" style="font-weight:600">· 형식 YYYY-MM-DD HH:MM (마감은 적은 분의 끝까지, 날짜만 쓰면 그날 23:59까지)</span></label>
       <div class="grid" style="grid-template-columns:repeat(2,1fr);margin-top:6px" id="set_wins"></div>
@@ -2255,14 +2255,15 @@ function ratioCfg(){const raw=String(SETTINGS['등급비율']||'').trim();const 
 function ratioText(){const r=ratioCfg();return `A ${r.A}% · B ${r.B}% · C ${r.C}% · D ${r.D}%`;}
 /* 2026-12 개정안: 평가자(또는 임원 합산) 담당 인원수에 따라 A 상한만 둔다. B·C·D는 자유, A는 안 줘도 됨.
    설정 'A상한' = "최대인원:A상한" 목록 (기본 5명까지 1 · 10명까지 2 · ...). 지금은 시뮬레이션에서만 사용(실제 사이트는 설정 '분포방식'=A상한 일 때만) */
-const ACAP_DEFAULT='5:1,10:2,15:3,20:4,25:5,30:6';
+const ACAP_DEFAULT='30%';   /* '30%' = 인원 × 30% 올림(최소 1명) · 또는 '최대인원:상한' 표 */
 function acapMode(){return !!window.SIM_MODE||String(SETTINGS['분포방식']||'')==='A상한';}
 function acapTable(raw){const t=String(raw==null?(SETTINGS['A상한']||ACAP_DEFAULT):raw).match(/\d+\s*:\s*\d+/g)||[];
   const rows=t.map(x=>x.split(':').map(v=>+v.trim())).filter(([m,c])=>m>0&&c>=0).sort((a,b)=>a[0]-b[0]);
   return rows.length?rows:ACAP_DEFAULT.split(',').map(x=>x.split(':').map(Number));}
-function aCapFor(n,raw){if(!n)return 0;const T=acapTable(raw);for(const [m,c] of T)if(n<=m)return c;
+function acapPct(raw){const m=String(raw==null?(SETTINGS['A상한']||ACAP_DEFAULT):raw).match(/^\s*(\d+(?:\.\d+)?)\s*%\s*$/);return m?+m[1]:null;}
+function aCapFor(n,raw){if(!n)return 0;const pc=acapPct(raw);if(pc!=null)return Math.max(1,Math.ceil(n*pc/100-1e-9));const T=acapTable(raw);for(const [m,c] of T)if(n<=m)return c;
   const [m,c]=T[T.length-1];return Math.ceil(n*c/m);}            /* 표보다 많으면 마지막 줄 비율로 늘림 */
-function acapText(raw){return acapTable(raw).map(([m,c],i,a)=>`${i?a[i-1][0]+1:1}~${m}명 A ${c}명`).join(' · ');}
+function acapText(raw){const pc=acapPct(raw);if(pc!=null)return `인원 × ${pc}% 올림 (최소 1명) — 예: 1~3명 A 1명, 4~6명 2명, 7~10명 3명`;return acapTable(raw).map(([m,c],i,a)=>`${i?a[i-1][0]+1:1}~${m}명 A ${c}명`).join(' · ');}
 function distCheck(gs,nTot){
   if(acapMode()){const list=gs.filter(g=>g&&g!=='S');const c={A:0,B:0,C:0,D:0};list.forEach(g=>{if(c[g]!=null)c[g]++;});
     const n=nTot!=null?nTot:gs.filter(g=>g!=='S').length;const capA=aCapFor(n);const base=c.A+c.B+c.C;
@@ -2651,7 +2652,7 @@ async function saveSetEval(){
     const pv=document.getElementById('set_period').value;if((SETTINGS['현재평가기간']||'')!==pv){await upsertSetting('현재평가기간',pv);document.getElementById('period').value=pv;document.getElementById('period').dispatchEvent(new Event('change'));}
     for(const [k,v] of wins)if((SETTINGS[k]||'')!==v)await upsertSetting(k,v);
     const acv=document.getElementById('set_acap').value.replace(/\s+/g,'');
-    if(acv&&!/^(\d+:\d+)(,\d+:\d+)*$/.test(acv))throw new Error('A 상한 형식을 확인해 주세요 (예: 5:1,10:2)');
+    if(acv&&!/^(\d+:\d+)(,\d+:\d+)*$/.test(acv)&&!/^\d+(\.\d+)?%$/.test(acv))throw new Error('A 상한 형식을 확인해 주세요 (예: 30% 또는 5:1,10:2)');
     if(acv&&(SETTINGS['A상한']||'')!==acv)await upsertSetting('A상한',acv);
     cacheDeadlines();refreshWindowUI();toast('비율·일정을 저장했습니다');
   }catch(e){toast('저장 실패: '+e.message,'bad');}
