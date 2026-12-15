@@ -913,6 +913,11 @@
         <label class="lb">피드백 코멘트<span class="req">*</span><span class="lim">1,000자 이내</span></label>
         <textarea class="tx" id="ev_comment" placeholder="등급 근거와 강점·개선점을 구체적으로. 정식 평가 시 이 코멘트가 참고 자료로 표시됩니다."></textarea>
       </div>
+      <div class="field full hidden" id="ev_dreason_box" style="margin-top:12px">
+        <label class="lb"><span class="gd D">D</span> 부여 사유<span class="req">*</span><span class="lim">500자 이내</span></label>
+        <p class="hint" style="margin:-2px 0 6px">D를 줄 때는 이유를 따로 적어 주세요. 기대에 크게 못 미친 구체적인 사실(무슨 일, 언제, 결과)을 적고, 성격 평가는 피해 주세요.</p>
+        <textarea class="tx sm" id="ev_dreason" maxlength="500" placeholder="예: 3분기 월 마감 자료를 3회 기한 내 제출하지 못해 급여 지급이 지연됨. 사전 공유도 없었음."></textarea>
+      </div>
 
       <div id="ev_gauge_section">
         <div style="height:18px"></div>
@@ -1926,11 +1931,11 @@ document.getElementById('ev_target').addEventListener('change',e=>{
   applyEvalPeriodVisibility();
   if(isV2()){const teamT=isTeamPerf(r);const wo=weightsOf(document.getElementById('ev_evaluator').value);
     renderItemsTable(withWeights(teamT?TEAM_ITEMS:EV_ITEMS,teamT?'team':'indiv',wo),teamT);
-    const rec=myEvalRec(name);fillItems(rec&&rec.itemEval);
+    const rec=myEvalRec(name);fillItems(rec&&rec.itemEval);document.getElementById('ev_dreason').value=dReasonOf(rec);
     document.getElementById('ev_gauge_section').classList.toggle('hidden',teamT);
     renderTeamMembersBox(r,teamT);}
   applyGradeRules();
-  renderGauge();
+  renderGauge();syncDReason();
   refreshWindowUI();
   renderEvalSide();
 });
@@ -2039,6 +2044,12 @@ function renderTeamMembersBox(r,show){
 function esc(s){return(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 function resetEvalBody(){document.getElementById('ev_target').value='';document.getElementById('ev_body').classList.add('hidden');}
 document.querySelectorAll('input[name=grade]').forEach(i=>i.addEventListener('change',renderGauge));
+/* 2026-12: D를 줄 때는 사유를 따로 받음 (평가기록 ItemEval JSON의 dReason) */
+function curGrade(){return [...document.querySelectorAll('input[name=grade]')].find(i=>i.checked)?.value||'';}
+function syncDReason(){const b=document.getElementById('ev_dreason_box');if(b)b.classList.toggle('hidden',!(isV2()&&curGrade()==='D'));}
+document.querySelectorAll('input[name=grade]').forEach(i=>i.addEventListener('change',syncDReason));
+function dReasonOf(x){const o=parseJ(x&&x.itemEval)||{};return (o.dReason||'').trim();}
+function dTag(x){const d=x&&x.grade==='D'?dReasonOf(x):'';return d?`\n[D 사유] ${d}`:'';}
 
 function renderGauge(){
   const target=document.getElementById('ev_target').value;
@@ -2109,7 +2120,7 @@ function evalPayload(){const evaluator=document.getElementById('ev_evaluator').v
   const stage=stageChain(r).find(([k])=>r[k]===evaluator)?.[1]||'1차';
   const p=basePayload('eval',r);
   p.evaluator=evaluator;p.evalStage=stage;p.grade=grade;p.factor=grade?FACTOR[grade]:1;p.comment=g('ev_comment');
-  p.itemEval=isV2()?JSON.stringify(itemState()):'';
+  if(isV2()){const st=itemState();if(grade==='D')st.dReason=g('ev_dreason');p.itemEval=JSON.stringify(st);}else p.itemEval='';
   return p;
 }
 document.getElementById('ev_save').addEventListener('click',async()=>{if(VIEW_ONLY)return toast('관리자 열람 모드입니다','warn');if(!guardWindow(evalKind()))return;
@@ -2125,6 +2136,7 @@ document.getElementById('ev_submit').addEventListener('click',async()=>{
   const p=evalPayload();if(!p.empName)return toast('피평가자를 선택하세요','warn');
   if(isV2()&&!itemState().reco)return toast('항목별 평가의 등급을 모두 선택하세요','warn');
   if(!p.comment)return toast('피드백 코멘트를 입력하세요','warn');
+  if(isV2()&&p.grade==='D'&&!g('ev_dreason'))return toast('D를 줄 때는 D 부여 사유를 꼭 적어 주세요','warn');
   if(isEvalSubmitted(p.empName))return toast('이미 제출된 평가입니다','warn');
   if(!guardGrade(p))return;
   if(isV2()&&!evalDistOk())return toast('분포 기준을 넘어 제출할 수 없습니다. 다른 사람 등급을 저장해 A·B·C가 B에 맞도록 조정한 뒤 제출해 주세요','bad');
@@ -2315,7 +2327,7 @@ function renderFinal(){
         <td style="text-align:center;white-space:nowrap">${x?`<span class="gd ${x.grade}">${x.grade}</span>`:'-'}${execAdjRec(r)?` → <span class="gd ${execAdjRec(r).grade}" title="임원 조율: ${esc(execAdjRec(r).comment||'')}">${execAdjRec(r).grade}</span><small class="hint"> 임원</small>`:''}</td>
         <td>${i.score!=null?Number(i.score).toFixed(2):'-'} <span class="hint">추천 ${i.reco||'-'}</span></td>
         <td>${fl.map(f=>`<span class="ftag ${f.startsWith('D')||f==='미제출'?'bad':''}">${f}</span>`).join(' ')}</td>
-        <td class="fcmt fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(x?x.comment:'미제출')}</td>
+        <td class="fcmt fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(x?x.comment+dTag(x):'미제출')}</td>
         <td><select class="fsel" data-m="${esc(r.email)}" ${L||!x||lockS?'disabled':''}>${opts}</select></td>
         <td>${ch?`<input class="tx fin-in" data-mr="${esc(r.email)}" placeholder="조정 사유 (필수)" value="${esc((FD.adj[r.email]||{}).reason||'')}" ${L?'disabled':''}>`:(fg==='S'&&ceo)?'<span class="hint">S 부여 (대표이사 전용)</span>':''}</td></tr>`;}).join('');
     const pOk=poolOkFor(T);
@@ -2385,7 +2397,7 @@ function openDetailModal(email){
     <div class="wset"><h4>1차 평가 ${x?`· <span class="gd ${x.grade}">${x.grade}</span>`:''} <span class="hint" style="font-weight:400">${x?`평가자 ${esc(x.evaluatorName)} · ${x.status==='제출완료'?'제출 '+fmtKstLong(x.submittedAt):'작성 중'}`:'아직 평가가 없습니다'}</span></h4>
       ${x?`<table class="fin"><thead><tr><th>평가 항목</th><th style="text-align:center">가중치</th><th style="text-align:center">등급</th><th>근거</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="hint" style="margin:6px 0">환산 점수 ${o.score!=null?Number(o.score).toFixed(2):'-'} / 3.00 · 추천 ${o.reco||'-'} → 확정 ${x.grade}${xa?` · <b style="color:var(--brand2)">임원 조율 ${xa.grade}</b> (${esc(xa.evaluatorName)}: ${esc(xa.comment||'')})`:''}${fin&&fin!==x.grade?` · <b style="color:var(--brand2)">대표이사 화면 최종 ${fin}</b>`:''}</div>
-      <div class="detbox"><b>피드백</b><div>${esc(x.comment||'')}</div></div>`:''}</div>
+      <div class="detbox"><b>피드백</b><div>${esc(x.comment||'')}</div></div>${dReasonOf(x)&&x.grade==='D'?`<div class="detbox"><b>D 부여 사유</b><div>${esc(dReasonOf(x))}</div></div>`:''}`:''}</div>
     <div class="wset"><h4>어필시트 <span class="hint" style="font-weight:400">${ap?(ap.status==='제출완료'?'제출 '+fmtKstLong(ap.submittedAt):'임시저장'):''}</span></h4>
       ${ap?`<div class="detap">${appealHtml(ap)}</div>`:'<div class="hint">어필시트를 제출하지 않았습니다.</div>'}</div>
     <div class="acts"><button class="btn primary" type="button" id="det_close">닫기</button></div></div>`;
@@ -2425,9 +2437,9 @@ function renderCoord(){
       return `<tr class="${ch?'chg':''}"><td style="white-space:nowrap;color:var(--brand2);font-weight:700">${esc(T.team)}</td><td style="white-space:nowrap"><b class="fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(r.name)}</b> <span class="hint">${esc(r.rank)}${r.teamLead&&!/팀장/.test(r.rank||'')?' · 팀장':''}</span></td>
         <td style="text-align:center">${x?`<span class="gd ${g1}">${g1}</span>`:'-'}</td>
         <td style="white-space:nowrap">${i.score!=null?Number(i.score).toFixed(2):'-'} <span class="hint">추천 ${i.reco||'-'}</span></td>
-        <td class="fcmt fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(x?x.comment:'미제출')}</td>
+        <td class="fcmt fdet" data-det="${esc(r.email)}" title="눌러서 어필시트·피드백 전체 보기">${esc(x?x.comment+dTag(x):'미제출')}</td>
         <td><select class="fsel" data-x="${esc(r.email)}" ${L||!x?'disabled':''}>${(STEP[g1]||[g1]).map(o=>`<option value="${o}" ${g===o?'selected':''}>${o}${o===g1?' (1차)':''}</option>`).join('')}</select></td>
-        <td>${ch?`<input class="tx fin-in" data-xr="${esc(r.email)}" placeholder="사유 (선택)" value="${esc((XD.adj[r.email]||{}).reason||'')}" ${L?'disabled':''}>`:''}</td></tr>`;}).join('');
+        <td>${ch?`<input class="tx fin-in" data-xr="${esc(r.email)}" placeholder="${(XD.adj[r.email]||{}).grade==='D'?'D 사유 (필수)':'사유 (선택)'}" value="${esc((XD.adj[r.email]||{}).reason||'')}" ${L?'disabled':''}>`:''}</td></tr>`;}).join('');
   const cards=`<div class="fin-team"><div class="fin-th"><div><b class="fin-tn">담당 인원 ${all.length}명</b> <span class="hint">${teams.map(T=>esc(T.team)).join(' · ')}</span> <button class="btn combo-btn" type="button" data-xcombo="__pool">경우의 수</button></div></div>
       <div style="overflow:auto"><table class="fin"><thead><tr><th>팀</th><th>이름</th><th>1차</th><th>점수</th><th>1차 피드백</th><th>조율</th><th style="width:20%">사유 (선택)</th></tr></thead><tbody>${rowsAll}</tbody></table></div></div>`;
   const checks=[
@@ -2461,6 +2473,8 @@ function renderCoord(){
 }
 async function coordSave(andDone){
   if(!guardWindow('coord'))return;
+  {const miss=Object.entries(XD.adj).filter(([e,a])=>a.grade==='D'&&!(a.reason||'').trim());
+   if(miss.length)return toast(`D로 조정한 ${miss.map(([e])=>(evaluees().find(r=>r.email===e)||{}).name||e).join(', ')}님의 D 사유를 적어 주세요`,'warn');}
   if(andDone&&!confirm('조율을 완료할까요? 대표이사 화면에 조율한 등급이 반영됩니다.'))return;
   document.querySelectorAll('#co_save,#co_done').forEach(b=>b.disabled=true);
   try{
