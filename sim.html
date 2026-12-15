@@ -2071,7 +2071,7 @@ function renderGauge(){
   document.getElementById('ev_people').innerHTML=GRADES4.map(g=>col(`<span class="gd ${g}">${g}</span>`,rows.filter(o=>o.g===g),overG.has(g)?'over':'')).join('')
     +col('미입력',rows.filter(o=>!o.g),'none');
   const v=document.getElementById('ev_verdict');
-  const capLine=d.acap?`담당 ${list.length}명 기준 A는 최대 ${d.capA}명까지 (안 줘도 됨) · B·C·D는 자유`:`A·B·C ${d.base}명 기준 A 최대 ${d.capA}명 · A ≤ C (가중평균 ${d.base?d.avg.toFixed(1):'100.0'}%, B=100%) · D는 분포 예외`;
+  const capLine=d.acap?`담당 ${list.length}명 기준 A는 최대 ${d.capA}명까지 (최소는 0명), B·C·D는 자유롭게 주셔도 됩니다.`:`A·B·C ${d.base}명 기준 A 최대 ${d.capA}명 · A ≤ C (가중평균 ${d.base?d.avg.toFixed(1):'100.0'}%, B=100%) · D는 분포 예외`;
   if(exempt){v.className='verdict ok';v.innerHTML=`ℹ 이 팀(${esc(r.team)})은 분포 검증 예외 팀입니다 — 등급을 자유롭게 부여할 수 있습니다. (${capLine})`;}
   else if(!d.ok){v.className='verdict over';v.innerHTML=d.acap?`⚠ A 상한 초과 — ${overText(d)}. 이대로는 제출할 수 없습니다. A를 줄여 주세요. (${capLine})`:`⚠ 분포 초과 — ${overText(d)}. 이대로는 제출할 수 없습니다. A를 줄이거나 C를 늘려 B에 맞춰 주세요. (${capLine})`;}
   else{v.className='verdict ok';v.innerHTML=`✓ 분포 기준 이내 — ${capLine}`;}
