@@ -183,6 +183,9 @@
       linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0));
     box-shadow:0 1px 1px rgba(255,255,255,.22) inset,0 -5px 9px rgba(0,0,0,.25) inset,0 6px 14px rgba(0,0,0,.3);
   }
+  /* 다크모드: 화살표 무늬가 반복돼 지그재그로 보이던 문제 수정 + 글자 대비 */
+  body.dark select.per,body.dark select.tx{background-repeat:no-repeat!important;background-size:14px 9px,auto,auto!important;
+    background-position:right 15px center,0 0,0 0!important;background-color:rgba(12,17,24,.72)!important;color:#fff!important}
   select.per{
     color:var(--ink);border:1px solid var(--glass-edge);
     padding:9px 34px 9px 16px;font-size:14px;font-weight:700;font-family:inherit
@@ -663,6 +666,19 @@
   .evresult{display:flex;gap:16px;align-items:center;background:rgba(252,238,228,.85);border:1px solid #F2B48A;border-radius:12px;padding:12px 16px;margin-top:12px;font-size:13px}
   .evresult #ev_score{font-size:22px;color:var(--brand1)}
   .evresult #ev_reco{font-size:20px;color:#B84E0F}
+  /* 다크모드: 환산 점수 박스 */
+  body.dark .evresult{background:rgba(255,150,70,.14);border-color:rgba(255,160,80,.4);color:#fff}
+  body.dark .evresult .hint{color:#d3ddea}
+  body.dark .evresult #ev_score{color:#ffab5c}
+  body.dark .evresult #ev_reco{color:#ffc37a}
+  /* 다크모드: 팀 분포 등급 칸·이름표 */
+  body.dark .distppl .dcol{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
+  body.dark .distppl .dcol.over{background:rgba(255,100,90,.2);border-color:#ff7d72}
+  body.dark .distppl .dcol.none{opacity:1}
+  body.dark .distppl .dh{color:#fff}
+  body.dark .distppl .dh small,body.dark .distppl .dname small{color:#c9d4e2}
+  body.dark .distppl .dname{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+  body.dark .distppl .dname.cur{background:rgba(255,140,58,.28);border-color:#ff8c3a;color:#fff}
 
   /* 평가기간 셀렉트: 라벨이 길어져(2026 사전/정식 평가) 끝 글자가 잘려서 최소 폭 확보 */
   .header-tools select.per{min-width:155px;padding-right:38px}
