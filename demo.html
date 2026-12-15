@@ -10,8 +10,8 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:var(--ink)}
   body{background:radial-gradient(120% 90% at 25% 8%,#ffb15e 0%,#ff8a1f 40%,#f06a05 100%);overflow:hidden}
-  .wrap{position:absolute;inset:0;display:flex;justify-content:center;padding:22px 26px 0;overflow:hidden}
-  .app{width:min(1500px,100%);display:flex;flex-direction:column;gap:14px;transition:transform .9s ease}
+  .wrap{position:absolute;inset:0;display:flex;justify-content:center;padding:22px 26px 160px;overflow-y:auto;scrollbar-width:none}.wrap::-webkit-scrollbar{display:none}
+  .app{width:min(1500px,100%);display:flex;flex-direction:column;gap:14px;height:max-content}
   .glass{background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,248,240,.78));border:1px solid rgba(255,255,255,.7);border-radius:20px;
     box-shadow:0 22px 50px rgba(154,52,18,.22),0 2px 0 rgba(255,255,255,.8) inset;backdrop-filter:blur(14px)}
   header{display:flex;align-items:center;gap:16px;padding:14px 20px}
@@ -186,10 +186,10 @@ ROWS.forEach((r,i)=>{const tr=document.createElement('tr');tr.id='r'+i;
 const $=id=>document.getElementById(id);const app=$('app');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let spotEl=null;
-function spot(el){if(spotEl)spotEl.classList.remove('spot');spotEl=el;if(el)el.classList.add('spot');}
+async function spot(el){if(spotEl)spotEl.classList.remove('spot');spotEl=el;if(el){el.classList.add('spot');const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-170){el.scrollIntoView({behavior:'smooth',block:'center'});await sleep(800);}}}
 function cap(html,ms){const c=$('cap');c.innerHTML=html;c.classList.add('on');return sleep(ms||4200);}
 function capOff(){$('cap').classList.remove('on');}
-function zoom(sc,ox,oy){app.style.transformOrigin=`${ox}% ${oy}%`;app.style.transform=`scale(${sc})`;}
+function zoom(){}
 async function move(el,dx=.5,dy=.5){const r=el.getBoundingClientRect();const x=r.left+r.width*dx,y=r.top+r.height*dy;$('cursor').style.transform=`translate(${x}px,${y}px)`;await sleep(950);}
 async function click(el,dx,dy){await move(el,dx,dy);const c=$('cursor');c.classList.remove('click');void c.offsetWidth;c.classList.add('click');await sleep(450);}
 async function type(el,text){el.classList.add('f');el.textContent='';for(const ch of text){el.textContent+=ch;await sleep(70);}}
@@ -203,38 +203,38 @@ function updDist(a,b,c,d,ok){$('dCnt').textContent=`A ${a} · B ${b} · C ${c} �
 async function run(){
   $('intro').classList.add('hide');await sleep(900);
   await cap('2차 평가 기간에는 <em>두 가지</em>를 함께 진행합니다<small>① 팀장·직할 팀원 1차 평가(평가자 입력) ② 담당 팀 조율</small>',5200);
-  spot($('tabEval'));await click($('tabEval'));
+  await spot($('tabEval'));await click($('tabEval'));
   await cap('먼저 <em>평가자 입력 (1차 평가)</em>에서 담당 팀장들의 1차 평가를 제출합니다<small>입력 방법은 팀장들이 1차에서 한 것과 같습니다</small>',5000);
-  spot($('tabCoord'));await click($('tabCoord'));
+  await spot($('tabCoord'));await click($('tabCoord'));
   await cap('그다음 <em>팀 조율</em> 화면으로 이동합니다',3200);
-  spot(document.querySelector('#coord .sub'));
+  await spot(document.querySelector('#coord .sub'));
   await cap('담당 인원 전체(이 예시는 17명) 기준으로 <em>A는 최대 30%</em>까지입니다<small>17명 × 30% = 5.1 → 반올림 5명 · A를 꼭 채울 필요는 없습니다</small>',5600);
-  spot($('stats'));
+  await spot($('stats'));
   await cap('위쪽 숫자로 진행 상황을 봅니다<small>1차 제출 17/17 · 합산 분포가 지금 <em>초과</em></small>',4200);
-  spot($('dist'));zoom(1.08,50,30);
+  await spot($('dist'));zoom(1.08,50,30);
   await cap('1차 결과 A가 <em>6명</em>이라 상한(5명)을 1명 넘었습니다',4400);
-  zoom(1,50,30);spot($('tbl'));
+  zoom(1,50,30);await spot($('tbl'));
   [0,1,6,7,8,14].forEach(i=>$('r'+i).classList.add('hl'));
   await cap('표에서 A를 받은 사람과 점수를 함께 확인합니다<small>점수 = 1차 평가자가 항목별로 매긴 환산 점수(3점 만점)</small>',5200);
-  spot($('comboBtn'));await click($('comboBtn'));$('modal').style.display='flex';spot(null);
+  await spot($('comboBtn'));await click($('comboBtn'));$('modal').style.display='flex';await spot(null);
   await cap('<em>경우의 수</em>를 누르면 점수 기준으로 맞추는 방법을 제안해 줍니다<small>참고용입니다 — 최종 판단은 임원께서 합니다</small>',5200);
   $('modal').style.display='none';
-  spot($('r1'));zoom(1.1,50,62);
+  await spot($('r1'));zoom(1.1,50,62);
   await cap('예시: A 중 점수가 가장 낮은 <em>한서준</em> 대리를 A → B로 한 단계 조율합니다',4200);
   await click($('s1'));setGrade(1,'B','A');$('r1').classList.remove('hl');
   await click($('x1'),.3,.5);await type($('x1'),'점수 기준 조정 (2.45, 6위)');
   $('stCh').textContent='1';updDist(5,9,3,0,true);
   await cap('A가 5명이 되어 <em>상한 이내</em>로 바뀌었습니다<small>조율은 한 단계씩(A↔B, B↔C, C↔D)만 가능합니다</small>',4800);
-  spot($('r10'));
+  await spot($('r10'));
   await cap('D로 조정할 때는 <em>사유가 필수</em>입니다',3200);
   await click($('s10'));setGrade(10,'D','C');const x10=$('x10');x10.textContent='D 사유 (필수)';x10.classList.add('req');updDist(5,9,2,1,true);
   await cap('D를 고르면 사유 칸이 <em>필수</em>로 바뀌고, 비어 있으면 저장되지 않습니다',4400);
   await click($('s10'));setGrade(10,'C','C');x10.textContent='사유 (선택)';x10.classList.remove('req');updDist(5,9,3,0,true);
-  zoom(1,50,50);spot($('chk'));
+  zoom(1,50,50);await spot($('chk'));
   await cap('완료 조건이 모두 ✓ 이면 조율을 마칠 수 있습니다',3800);
-  spot($('saveBtn'));await click($('saveBtn'));
+  await spot($('saveBtn'));await click($('saveBtn'));
   await cap('중간에 <em>저장</em>해 두고 나중에 이어서 해도 됩니다',3400);
-  spot($('doneBtn'));await click($('doneBtn'));spot(null);
+  await spot($('doneBtn'));await click($('doneBtn'));await spot(null);
   $('toast').classList.add('on');await sleep(1800);$('toast').classList.remove('on');
   await cap('<em>조율 완료</em>를 누르면 대표이사 화면에 반영되고, 대표이사가 최종 등급을 확정합니다',5000);
   capOff();await sleep(600);$('outro').classList.remove('hide');
