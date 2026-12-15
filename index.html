@@ -317,6 +317,12 @@
   .ro .kv:last-child{border:0;margin-bottom:0;padding-bottom:0}
   .ro .kv b{color:var(--brand2);display:block;font-size:13px;margin-bottom:3px;font-weight:800}
   .ro .kv span{color:var(--ink-3);white-space:pre-wrap}
+  .apblk{margin:0 0 1.2em}.apblk:last-child{margin-bottom:0}
+  .kv .aplbl{display:block;font-weight:800;font-size:16px;color:var(--ink);margin:0 0 2px;white-space:normal}
+  .kv .aptx{display:block;white-space:pre-wrap}
+  .apline{margin:0 0 6px}
+  .apcase{font-size:12px;font-weight:700;color:var(--brand2);margin:0 0 4px}
+  body.dark .kv .aplbl{color:#fff}
   .cmbs{display:flex;flex-wrap:wrap;gap:6px}
   .fdet{cursor:pointer} td.fdet:hover,b.fdet:hover{color:var(--brand2);text-decoration:underline}
   .detbox{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--glass-edge);font-size:13px;line-height:1.7}
@@ -1678,11 +1684,13 @@ function v2Fill(a){
 function appealHtml(ap){
   if(!isV2(ap.period))return kv('핵심성과',ap.core)+kv('협업·조직기여',ap.collab)+kv('도전·개선',ap.challenge)+kv('차기목표',ap.goal);
   const c=parseJ(ap.collab)||{},r=parseJ(ap.challenge)||{};
-  const comps=(c.comps||[]).map(x=>`· ${esc(x.name)}${x.ex?' — '+esc(x.ex):''}`).join('\n');
+  /* 2026-12: 역량 제목·돌아보기 항목명 굵게(+2pt), 역량·사례 사이 한 줄 띄움 */
+  const comps=(c.comps||[]).filter(x=>x.name||x.ex).map(x=>`<div class="apblk">${x.name?`<span class="aplbl">${esc(x.name)}</span>`:''}${x.ex?`<span class="aptx">${esc(x.ex)}</span>`:''}</div>`).join('');
   const cs=caseList(r);
-  const rv=cs.map((c,i)=>[cs.length>1?`[사례 ${i+1}]`:'',c.miss&&'도전·아쉬웠던 점: '+c.miss,c.cause&&'원인·배운 점: '+c.cause,c.act&&`조치(${c.actType||''}): `+c.act].filter(Boolean).join('\n')).join('\n\n');
-  return kv('핵심 성과',ap.core)+(comps?`<div class="kv"><b>역량</b><span style="white-space:pre-wrap">${comps}</span></div>`:'')
-    +kv('돌아보기 및 개선',rv)+kv('내년에 하고 싶은 업무',ap.goal)+kv('조직성과 (팀장)',c.org||'');
+  const ln=(l,v)=>v?`<div class="apline"><span class="aplbl">${l}</span><span class="aptx">${esc(v)}</span></div>`:'';
+  const rv=cs.map((c,i)=>`<div class="apblk">${cs.length>1?`<div class="apcase">사례 ${i+1}</div>`:''}${ln('도전·아쉬웠던 점',c.miss)}${ln('원인·배운 점',c.cause)}${ln(`조치${c.actType?' ('+esc(c.actType)+')':''}`,c.act)}</div>`).join('');
+  return kv('핵심 성과',ap.core)+(comps?`<div class="kv"><b>역량</b><div>${comps}</div></div>`:'')
+    +(rv?`<div class="kv"><b>돌아보기 및 개선</b><div>${rv}</div></div>`:'')+kv('내년에 하고 싶은 업무',ap.goal)+kv('조직성과 (팀장)',c.org||'');
 }
 
 /* ================= 2026 정식평가(H2) 평가자 항목별 평가 ================= */
