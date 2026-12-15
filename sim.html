@@ -1007,9 +1007,12 @@
         <div class="field"><label class="lb"><span class="gd D">D</span></label><input class="tx" type="number" min="0" max="100" step="1" id="set_rD"></div>
       </div>
       <div class="hint" id="set_rsum" style="margin:6px 0 14px"></div>
+      <label class="lb">A 상한 (담당 인원별) <span class="hint" style="font-weight:600">· "최대 인원:A 상한"을 쉼표로 · 예) 5:1,10:2,15:3 = 1~5명 A 1명, 6~10명 A 2명, 11~15명 A 3명</span></label>
+      <div class="field" style="margin-top:6px"><input class="tx" id="set_acap" placeholder="5:1,10:2,15:3,20:4,25:5,30:6"></div>
+      <div class="hint" id="set_acap_msg" style="margin:6px 0 14px"></div>
       <label class="lb">평가 일정 <span class="hint" style="font-weight:600">· 형식 YYYY-MM-DD HH:MM (마감은 적은 분의 끝까지, 날짜만 쓰면 그날 23:59까지)</span></label>
       <div class="grid" style="grid-template-columns:repeat(2,1fr);margin-top:6px" id="set_wins"></div>
-      <div class="actions" style="margin-top:12px"><button class="btn primary" id="set_eval_save">비율·일정 저장</button><span class="hint" id="set_eval_msg" style="align-self:center"></span></div>
+      <div class="actions" style="margin-top:12px"><button class="btn primary" id="set_eval_save">비율·A 상한·일정 저장</button><span class="hint" id="set_eval_msg" style="align-self:center"></span></div>
     </div>
     <div class="card">
       <div class="sec-eyebrow">고정 정책 (ver2)</div>
@@ -2047,19 +2050,19 @@ function renderGauge(){
     const isCur=x.name===target;return{x,g:isCur?cur:((rec&&rec.grade)||''),st:isCur?'cur':rec?(rec.status==='제출완료'?'done':'draft'):'none'};});
   const d=distCheck(rows.map(o=>o.g));
   const exempt=forceExemptTeam(r.team);
-  document.getElementById('ev_teamname').textContent=`· ${evaluator} 평가 대상 ${list.length}명 · 비율 ${ratioText()}`;
+  document.getElementById('ev_teamname').textContent=d.acap?`· ${evaluator} 평가 대상 ${list.length}명 · A 최대 ${d.capA}명`:`· ${evaluator} 평가 대상 ${list.length}명 · 비율 ${ratioText()}`;
   const overG=new Set();d.over.forEach(o=>{overG.add('A');if(o.g==='AC')overG.add('C');});
-  const sub={A:`최대 ${d.capA}명`,B:'B 수렴 기준',C:`A(${d.c.A}명) 이상`,D:'분포 예외'};
+  const sub=d.acap?{A:`최대 ${d.capA}명`,B:'제한 없음',C:'제한 없음',D:'제한 없음'}:{A:`최대 ${d.capA}명`,B:'B 수렴 기준',C:`A(${d.c.A}명) 이상`,D:'분포 예외'};
   document.getElementById('ev_dist').innerHTML=GRADES4.map(g=>`<div class="dpill ${overG.has(g)?'over':''}"><b>${d.c[g]}</b><span><span class="gd ${g}" style="font-size:10px">${g}</span> ${sub[g]}</span></div>`).join('')
-    +`<div class="dpill tgt"><b>${d.base?d.avg.toFixed(1)+'%':'-'}</b><span>A·B·C 가중평균</span></div><div class="dpill tgt"><b>${rows.filter(o=>o.g).length}/${list.length}</b><span>등급 입력</span></div>`;
+    +(d.acap?`<div class="dpill tgt"><b>${list.length}명</b><span>담당 인원</span></div>`:`<div class="dpill tgt"><b>${d.base?d.avg.toFixed(1)+'%':'-'}</b><span>A·B·C 가중평균</span></div>`)+`<div class="dpill tgt"><b>${rows.filter(o=>o.g).length}/${list.length}</b><span>등급 입력</span></div>`;
   const tag={cur:'지금',done:'제출',draft:'작성 중'};
   const col=(title,ppl,cls)=>`<div class="dcol ${cls||''}"><div class="dh">${title} <small>${ppl.length}명</small></div>${ppl.map(o=>`<span class="dname ${o.st}">${esc(o.x.name)}${tag[o.st]?`<small>${tag[o.st]}</small>`:''}</span>`).join('')||'<span class="hint">-</span>'}</div>`;
   document.getElementById('ev_people').innerHTML=GRADES4.map(g=>col(`<span class="gd ${g}">${g}</span>`,rows.filter(o=>o.g===g),overG.has(g)?'over':'')).join('')
     +col('미입력',rows.filter(o=>!o.g),'none');
   const v=document.getElementById('ev_verdict');
-  const capLine=`A·B·C ${d.base}명 기준 A 최대 ${d.capA}명 · A ≤ C (가중평균 ${d.base?d.avg.toFixed(1):'100.0'}%, B=100%) · D는 분포 예외`;
+  const capLine=d.acap?`담당 ${list.length}명 기준 A는 최대 ${d.capA}명까지 (안 줘도 됨) · B·C·D는 자유`:`A·B·C ${d.base}명 기준 A 최대 ${d.capA}명 · A ≤ C (가중평균 ${d.base?d.avg.toFixed(1):'100.0'}%, B=100%) · D는 분포 예외`;
   if(exempt){v.className='verdict ok';v.innerHTML=`ℹ 이 팀(${esc(r.team)})은 분포 검증 예외 팀입니다 — 등급을 자유롭게 부여할 수 있습니다. (${capLine})`;}
-  else if(!d.ok){v.className='verdict over';v.innerHTML=`⚠ 분포 초과 — ${overText(d)}. 이대로는 제출할 수 없습니다. A를 줄이거나 C를 늘려 B에 맞춰 주세요. (${capLine})`;}
+  else if(!d.ok){v.className='verdict over';v.innerHTML=d.acap?`⚠ A 상한 초과 — ${overText(d)}. 이대로는 제출할 수 없습니다. A를 줄여 주세요. (${capLine})`:`⚠ 분포 초과 — ${overText(d)}. 이대로는 제출할 수 없습니다. A를 줄이거나 C를 늘려 B에 맞춰 주세요. (${capLine})`;}
   else{v.className='verdict ok';v.innerHTML=`✓ 분포 기준 이내 — ${capLine}`;}
 }
 function evalDistOk(){   /* 지금 화면 등급 + 내가 저장·제출한 등급 기준. 분포 예외 팀은 통과 */
@@ -2234,7 +2237,21 @@ const RATIO_DEFAULT={A:25,B:40,C:25,D:10};
 function ratioCfg(){const raw=String(SETTINGS['등급비율']||'').trim();const o={...RATIO_DEFAULT};
   const nums=raw.match(/\d+(?:\.\d+)?/g);if(nums&&nums.length>=4)GRADES4.forEach((g,i)=>o[g]=+nums[i]);return o;}
 function ratioText(){const r=ratioCfg();return `A ${r.A}% · B ${r.B}% · C ${r.C}% · D ${r.D}%`;}
-function distCheck(gs){
+/* 2026-12 개정안: 평가자(또는 임원 합산) 담당 인원수에 따라 A 상한만 둔다. B·C·D는 자유, A는 안 줘도 됨.
+   설정 'A상한' = "최대인원:A상한" 목록 (기본 5명까지 1 · 10명까지 2 · ...). 지금은 시뮬레이션에서만 사용(실제 사이트는 설정 '분포방식'=A상한 일 때만) */
+const ACAP_DEFAULT='5:1,10:2,15:3,20:4,25:5,30:6';
+function acapMode(){return !!window.SIM_MODE||String(SETTINGS['분포방식']||'')==='A상한';}
+function acapTable(raw){const t=String(raw==null?(SETTINGS['A상한']||ACAP_DEFAULT):raw).match(/\d+\s*:\s*\d+/g)||[];
+  const rows=t.map(x=>x.split(':').map(v=>+v.trim())).filter(([m,c])=>m>0&&c>=0).sort((a,b)=>a[0]-b[0]);
+  return rows.length?rows:ACAP_DEFAULT.split(',').map(x=>x.split(':').map(Number));}
+function aCapFor(n,raw){if(!n)return 0;const T=acapTable(raw);for(const [m,c] of T)if(n<=m)return c;
+  const [m,c]=T[T.length-1];return Math.ceil(n*c/m);}            /* 표보다 많으면 마지막 줄 비율로 늘림 */
+function acapText(raw){return acapTable(raw).map(([m,c],i,a)=>`${i?a[i-1][0]+1:1}~${m}명 A ${c}명`).join(' · ');}
+function distCheck(gs,nTot){
+  if(acapMode()){const list=gs.filter(g=>g&&g!=='S');const c={A:0,B:0,C:0,D:0};list.forEach(g=>{if(c[g]!=null)c[g]++;});
+    const n=nTot!=null?nTot:gs.filter(g=>g!=='S').length;const capA=aCapFor(n);const base=c.A+c.B+c.C;
+    const avg=base?(c.A*110+c.B*100+c.C*90)/base:100;const over=c.A>capA?[{g:'A',cum:c.A,cap:capA}]:[];
+    return{n:list.length,nTot:n,base,c,capA,avg,tgt:{A:capA,B:base,C:0,D:c.D},ok:!over.length,over,acap:true};}
   const list=gs.filter(g=>g&&g!=='S');const c={A:0,B:0,C:0,D:0};list.forEach(g=>{if(c[g]!=null)c[g]++;});
   const base=c.A+c.B+c.C;const r=ratioCfg();const sum=(r.A+r.B+r.C)||1;
   const capA=Math.round(base*r.A/sum+1e-9);
@@ -2243,7 +2260,7 @@ function distCheck(gs){
   const tgt={A:capA,B:Math.max(0,base-2*capA),C:capA,D:c.D};
   return{n:list.length,base,c,capA,avg,tgt,ok:!over.length,over};}
 function overText(d){return d.over.map(o=>o.g==='A'?`A ${o.cum}명 (최대 ${o.cap}명)`:`A ${d.c.A}명이 C ${d.c.C}명보다 많음 (평균 ${d.avg.toFixed(1)}%)`).join(' · ');}
-function tgtText(d){return `기준 A 최대 ${d.capA}명 · A ≤ C (B 수렴) · D는 분포 예외`;}
+function tgtText(d){return d.acap?`${d.nTot}명 기준 A 최대 ${d.capA}명 · B·C·D는 자유`:`기준 A 최대 ${d.capA}명 · A ≤ C (B 수렴) · D는 분포 예외`;}
 function cntText(d){return `A ${d.c.A} · B ${d.c.B} · C ${d.c.C} · D ${d.c.D}`;}
 function showS(){return !!(currentUser&&currentUser.isCEO);}
 function dispG(g){return g==='S'&&!showS()?'A':g;}
@@ -2493,8 +2510,8 @@ function planBlock(label,list,gradeFn,opt){
     const m2=cascade('c');if(m2)plans.push({t:`B를 C로 (A 유지)`,mv:m2,sub:'A 인원은 그대로 두고 C를 늘림',why:p=>`${p.g} 중 점수 낮음 (${sc(p)}, ${p.rank}위)`});}
   /* 안 3: D를 뺀 사람을 점수 순서대로 — 상위 A 최대치, 하위 같은 수 C, 나머지 B */
   const nd=sorted.filter(p=>p.g!=='D');
-  if(nd.length>=2&&nd.every(p=>p.s!=null)){const k=d.capA;const mv=nd.map((p,i)=>({p,to:i<k?'A':i>=nd.length-k?'C':'B'})).filter(m=>m.to!==m.p.g);
-    if(mv.length&&mv.every(m=>can(m.p,m.to)))plans.push({t:'점수 순서대로',mv,sub:`D 제외 상위 ${k}명 A · 하위 ${k}명 C · 나머지 B`,why:p=>`${p.rank}위 (${sc(p)})`});}
+  if(nd.length>=2&&nd.every(p=>p.s!=null)){const k=d.capA;const mv=nd.map((p,i)=>({p,to:d.acap?(i<k?'A':(p.g==='A'?'B':p.g)):(i<k?'A':i>=nd.length-k?'C':'B')})).filter(m=>m.to!==m.p.g);
+    if(mv.length&&mv.every(m=>can(m.p,m.to)))plans.push({t:'점수 순서대로',mv,sub:d.acap?`점수 상위 ${k}명만 A · 나머지는 지금 등급 유지(A였으면 B)`:`D 제외 상위 ${k}명 A · 하위 ${k}명 C · 나머지 B`,why:p=>`${p.rank}위 (${sc(p)})`});}
   const seen=new Set();const uniq=plans.filter(pl=>{const key=pl.mv.map(m=>m.p.r.email+m.to).sort().join('|');if(seen.has(key))return false;seen.add(key);return true;});
   const res=pl=>{const map=new Map(pl.mv.map(m=>[m.p,m.to]));return distCheck(ppl.map(p=>map.get(p)||p.g));};
   const ok=uniq.filter(pl=>res(pl).ok);
@@ -2507,7 +2524,7 @@ function planBlock(label,list,gradeFn,opt){
       <div class="pres">결과 ${cntText(R)} → <b style="color:var(--ok)">기준 이내 ✓</b></div>
       ${opt.apply&&!opt.locked?`<button class="btn ${i===0?'primary':''} pfill" type="button" data-plan="${id}">이 안으로 적용</button>`:''}</div>`;}).join('');
   const head=`<h4>${esc(label)} <span class="hint" style="font-weight:400">· ${n}명${nS&&showS()?` (S ${nS}명 제외)`:''} · 지금 ${cntText(d)} → <b style="color:${d.ok?'var(--ok)':'var(--bad)'}">${d.ok?'기준 이내':'분포 초과'}</b></span></h4>
-    <div class="hint">${tgtText(d)} · A·B·C 가중평균 ${d.base?d.avg.toFixed(1)+'%':'-'}${d.ok?'':` · 초과: ${overText(d)}`}</div>`;
+    <div class="hint">${tgtText(d)}${d.acap?'':` · A·B·C 가중평균 ${d.base?d.avg.toFixed(1)+'%':'-'}`}${d.ok?'':` · 초과: ${overText(d)}`}</div>`;
   const msg=!n?'<div class="hint">대상 없음</div>':!d.ok?(cards?`<div class="hint" style="margin:8px 0 6px">점수가 낮은 사람부터 고른 안입니다${opt.step?' (한 단계씩만)':''}.</div><div class="pcards">${cards}</div>`
       :'<div class="fin-note">한 단계 조정만으로는 맞출 수 있는 안이 없습니다. 위 점수 순서를 참고해 직접 조정해 주세요.</div>')
     :`<div class="hint" style="margin:8px 0 6px">이미 분포 기준 이내입니다.${cards?' 점수 순서와 등급이 어긋난 사람이 있으면 아래 안을 참고하세요.':''}</div>${cards?`<div class="pcards">${cards}</div>`:''}`;
@@ -2518,7 +2535,7 @@ function showComboModal(title,blocks){
   document.querySelectorAll('.wmodal.combo').forEach(m=>m.remove());
   const m=document.createElement('div');m.className='wmodal combo';
   m.innerHTML=`<div class="box" style="max-width:820px"><h3>${esc(title)} · 경우의 수</h3>
-    <div class="hint" style="line-height:1.7">분포 기준: <b>D는 분포 예외</b>이고, A·B·C의 가중평균이 B(100%)에 맞아야 합니다(<b>A 인원 ≤ C 인원</b>). A는 설정 비율(${ratioText()}) 기준 최대 인원까지입니다. 점수는 1차 평가자가 항목별로 매긴 환산 점수이며, 평가자마다 가중치가 달라 <b>다른 팀끼리 점수 비교는 참고용</b>입니다.</div>
+    <div class="hint" style="line-height:1.7">${acapMode()?`분포 기준: <b>담당 인원수에 따라 A 상한</b>만 있습니다 (${acapText()}). A는 안 줘도 되고, B·C·D는 자유입니다.`:`분포 기준: <b>D는 분포 예외</b>이고, A·B·C의 가중평균이 B(100%)에 맞아야 합니다(<b>A 인원 ≤ C 인원</b>). A는 설정 비율(${ratioText()}) 기준 최대 인원까지입니다.`} 점수는 1차 평가자가 항목별로 매긴 환산 점수이며, 평가자마다 가중치가 달라 <b>다른 팀끼리 점수 비교는 참고용</b>입니다.</div>
     ${blocks.join('')}<div class="hint">"이 안으로 적용"을 누르면 바로 반영됩니다. 적용한 뒤에도 사람마다 다시 바꿀 수 있습니다.</div>
     <div class="acts"><button class="btn primary" type="button" id="combo_close">닫기</button></div></div>`;
   document.body.appendChild(m);
@@ -2585,6 +2602,9 @@ function fillSetEval(){
   document.getElementById('set_wins').innerHTML=SET_WIN_FIELDS.map(([k,l])=>`<div class="field"><label class="lb" style="font-size:13px">${l}</label><input class="tx" data-wk="${k}" value="${esc(SETTINGS[k]||'')}" placeholder="YYYY-MM-DD HH:MM" ${admin?'':'disabled'}></div>`).join('');
   const b=document.getElementById('set_eval_save');b.disabled=!admin;b.onclick=saveSetEval;
   document.getElementById('set_eval_msg').textContent=admin?'':'관리자만 수정할 수 있습니다.';
+  const ac=document.getElementById('set_acap');ac.value=SETTINGS['A상한']||ACAP_DEFAULT;ac.disabled=!admin;
+  const acMsg=()=>{document.getElementById('set_acap_msg').innerHTML=`${acapText(ac.value)} · 표보다 많으면 마지막 줄 비율로 늘어납니다 · <b>${acapMode()?'지금 적용 중':'아직 실제 사이트에는 적용 안 됨 (시뮬레이션만)'}</b>`;};
+  ac.oninput=acMsg;acMsg();
   sumMsg();
   function sumMsg(){const t=GRADES4.reduce((a,g)=>a+(+document.getElementById('set_r'+g).value||0),0);const el=document.getElementById('set_rsum');
     el.innerHTML=`합계 <b style="color:${t===100?'var(--ok)':'var(--bad)'}">${t}%</b> · 예: 평가 대상 8명이면 ${(()=>{const o=SETTINGS['등급비율'];SETTINGS['등급비율']=GRADES4.map(g=>+document.getElementById('set_r'+g).value||0).join('/');const d=distCheck(Array(8).fill('B'));SETTINGS['등급비율']=o;return `A 최대 ${d.capA}명, A ≤ C (D는 분포 예외)`;})()}`;}
@@ -2604,7 +2624,7 @@ async function saveSetEval(){
   const wins=[...document.querySelectorAll('#set_wins [data-wk]')].map(i=>[i.dataset.wk,i.value.trim()]);
   const bad=wins.filter(([k,v])=>v&&parseSettingParts(v)===undefined);
   if(bad.length)return toast('날짜 형식을 확인해 주세요: '+bad.map(b=>b[0]).join(', '),'warn');
-  if(!confirm('등급 비율과 평가 일정을 저장할까요? 모든 사람 화면에 바로 적용됩니다.'))return;
+  if(!confirm('등급 비율·A 상한·평가 일정을 저장할까요? 모든 사람 화면에 바로 적용됩니다.'))return;
   const btn=document.getElementById('set_eval_save');btn.disabled=true;
   try{
     await refreshGraphToken();
@@ -2612,6 +2632,9 @@ async function saveSetEval(){
     if((SETTINGS['등급비율']||'')!==ratio)await upsertSetting('등급비율',ratio);
     const pv=document.getElementById('set_period').value;if((SETTINGS['현재평가기간']||'')!==pv){await upsertSetting('현재평가기간',pv);document.getElementById('period').value=pv;document.getElementById('period').dispatchEvent(new Event('change'));}
     for(const [k,v] of wins)if((SETTINGS[k]||'')!==v)await upsertSetting(k,v);
+    const acv=document.getElementById('set_acap').value.replace(/\s+/g,'');
+    if(acv&&!/^(\d+:\d+)(,\d+:\d+)*$/.test(acv))throw new Error('A 상한 형식을 확인해 주세요 (예: 5:1,10:2)');
+    if(acv&&(SETTINGS['A상한']||'')!==acv)await upsertSetting('A상한',acv);
     cacheDeadlines();refreshWindowUI();toast('비율·일정을 저장했습니다');
   }catch(e){toast('저장 실패: '+e.message,'bad');}
   btn.disabled=false;fillSetEval();
