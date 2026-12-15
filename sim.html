@@ -1014,7 +1014,11 @@
       <div class="hint" id="set_rsum" style="margin:6px 0 14px"></div>
       <label class="lb">A 상한 (담당 인원별) <span class="hint" style="font-weight:600">· 비율로 쓰면 "30%" (인원 × 30% 올림, 최소 1명) · 표로 쓰면 "최대 인원:A 상한" 쉼표 구분 (예: 5:1,10:2)</span></label>
       <div class="field" style="margin-top:6px"><input class="tx" id="set_acap" placeholder="30%"></div>
-      <div class="hint" id="set_acap_msg" style="margin:6px 0 14px"></div>
+      <div class="hint" id="set_acap_msg" style="margin:6px 0 10px"></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+        <div class="field"><label class="lb">1차 A 상한 (평가자별) <span class="hint" style="font-weight:600">· 이름:인원</span></label><textarea class="tx sm" id="set_acap1" placeholder="이름:인원 (비우면 비율 계산)"></textarea></div>
+        <div class="field"><label class="lb">2차 A 상한 (임원별) <span class="hint" style="font-weight:600">· 이름:인원</span></label><textarea class="tx sm" id="set_acap2" placeholder="이름:인원 (비우면 비율 계산)"></textarea></div>
+      </div>
       <label class="lb">평가 일정 <span class="hint" style="font-weight:600">· 형식 YYYY-MM-DD HH:MM (마감은 적은 분의 끝까지, 날짜만 쓰면 그날 23:59까지)</span></label>
       <div class="grid" style="grid-template-columns:repeat(2,1fr);margin-top:6px" id="set_wins"></div>
       <div class="actions" style="margin-top:12px"><button class="btn primary" id="set_eval_save">비율·A 상한·일정 저장</button><span class="hint" id="set_eval_msg" style="align-self:center"></span></div>
@@ -1861,10 +1865,9 @@ document.getElementById('ap_submit').addEventListener('click',async()=>{
 });
 
 /* ================= 평가자 ================= */
-/* 2026-12 A 상한 방식: 1차 평가는 같은 평가자라도 '팀'이 다르면 A 상한을 따로 본다
-   (예: 임성무 — 운영관리팀 6명 / 안한기(생산팀) / 이기풍(연구소) 각각 별도) */
+/* 2026-12 A 상한 방식: 1차 평가 대상 묶음 (평가자 단위) */
 function capGroupOf(evaluator,target){const all=targetsOf(evaluator).map(o=>o.r);const r=emp(target);
-  if(!acapMode()||!r)return all;return all.filter(x=>x.team===r.team);}
+  return all;}   /* 2026-12-15 결정: 1차 A 상한은 평가자 단위(팀 분리 없음) */
 function targetsOf(evaluator){const out=[];evaluees().forEach(r=>{stageChain(r).forEach(([k,label])=>{if(r[k]===evaluator)out.push({r,stage:label});});});return out;}
 /* 평가자는 드롭다운으로 아무나 고를 수 없게, 로그인한 본인 이름으로 고정.
    isEvaluator(=본인이 누군가의 e1/e2/e3에 매핑돼 있음)일 때만 값이 채워지고, 그 본인 기준 피평가자 목록만 노출됨. */
@@ -2063,9 +2066,9 @@ function renderGauge(){
   const cur=[...document.querySelectorAll('input[name=grade]')].find(i=>i.checked)?.value||'';
   const rows=list.map(x=>{const rec=EVALS.filter(e=>e.period===period()&&e.targetEmail===x.email&&e.evaluatorName===evaluator&&!FIN_STAGES.includes(e.evalStage)).slice(-1)[0];
     const isCur=x.name===target;return{x,g:isCur?cur:((rec&&rec.grade)||''),st:isCur?'cur':rec?(rec.status==='제출완료'?'done':'draft'):'none'};});
-  const d=distCheck(rows.map(o=>o.g));
+  const d=distCheck(rows.map(o=>o.g),list.length,capFix1(evaluator));
   const exempt=forceExemptTeam(r.team);
-  document.getElementById('ev_teamname').textContent=d.acap?`· ${r.team} ${list.length}명 (${evaluator} 평가) · A 최대 ${d.capA}명`:`· ${evaluator} 평가 대상 ${list.length}명 · 비율 ${ratioText()}`;
+  document.getElementById('ev_teamname').textContent=d.acap?`· ${evaluator} 평가 대상 ${list.length}명 · A 최대 ${d.capA}명`:`· ${evaluator} 평가 대상 ${list.length}명 · 비율 ${ratioText()}`;
   const overG=new Set();d.over.forEach(o=>{overG.add('A');if(o.g==='AC')overG.add('C');});
   const sub=d.acap?{A:`최대 ${d.capA}명`,B:'제한 없음',C:'제한 없음',D:'제한 없음'}:{A:`최대 ${d.capA}명`,B:'B 수렴 기준',C:`A(${d.c.A}명) 이상`,D:'분포 예외'};
   document.getElementById('ev_dist').innerHTML=GRADES4.map(g=>`<div class="dpill ${overG.has(g)?'over':''}"><b>${d.c[g]}</b><span><span class="gd ${g}" style="font-size:10px">${g}</span> ${sub[g]}</span></div>`).join('')
@@ -2075,7 +2078,7 @@ function renderGauge(){
   document.getElementById('ev_people').innerHTML=GRADES4.map(g=>col(`<span class="gd ${g}">${g}</span>`,rows.filter(o=>o.g===g),overG.has(g)?'over':'')).join('')
     +col('미입력',rows.filter(o=>!o.g),'none');
   const v=document.getElementById('ev_verdict');
-  const capLine=d.acap?`${r.team} 담당 ${list.length}명 기준 A는 최대 ${d.capA}명까지 (최소는 0명), B·C·D는 자유롭게 주셔도 됩니다. 팀이 다르면 A 상한은 따로 계산됩니다.`:`A·B·C ${d.base}명 기준 A 최대 ${d.capA}명 · A ≤ C (가중평균 ${d.base?d.avg.toFixed(1):'100.0'}%, B=100%) · D는 분포 예외`;
+  const capLine=d.acap?`담당 ${list.length}명 기준 A는 최대 ${d.capA}명까지 (최소는 0명), B·C·D는 자유롭게 주셔도 됩니다.`:`A·B·C ${d.base}명 기준 A 최대 ${d.capA}명 · A ≤ C (가중평균 ${d.base?d.avg.toFixed(1):'100.0'}%, B=100%) · D는 분포 예외`;
   if(exempt){v.className='verdict ok';v.innerHTML=`ℹ 이 팀(${esc(r.team)})은 분포 검증 예외 팀입니다 — 등급을 자유롭게 부여할 수 있습니다. (${capLine})`;}
   else if(!d.ok){v.className='verdict over';v.innerHTML=d.acap?`⚠ A 상한 초과 — ${overText(d)}. 이대로는 제출할 수 없습니다. A를 줄여 주세요. (${capLine})`:`⚠ 분포 초과 — ${overText(d)}. 이대로는 제출할 수 없습니다. A를 줄이거나 C를 늘려 B에 맞춰 주세요. (${capLine})`;}
   else{v.className='verdict ok';v.innerHTML=`✓ 분포 기준 이내 — ${capLine}`;}
@@ -2085,7 +2088,7 @@ function evalDistOk(){   /* 지금 화면 등급 + 내가 저장·제출한 등�
   if(r&&forceExemptTeam(r.team))return true;
   const cur=[...document.querySelectorAll('input[name=grade]')].find(i=>i.checked)?.value||'';
   const gs=capGroupOf(evaluator,target).map(x=>{if(x.name===target)return cur;const rc=EVALS.filter(e=>e.period===period()&&e.targetEmail===x.email&&e.evaluatorName===evaluator&&!FIN_STAGES.includes(e.evalStage)).slice(-1)[0];return(rc&&rc.grade)||'';});
-  return distCheck(gs).ok;
+  return distCheck(gs,gs.length,capFix1(evaluator)).ok;
 }
 function openEvalCombo(){
   const evaluator=document.getElementById('ev_evaluator').value;const target=document.getElementById('ev_target').value;
@@ -2096,7 +2099,7 @@ function openEvalCombo(){
   const sFn=x=>{if(x.name===target){const st=itemState();return st.score;}const o=parseJ((recOf(x)||{}).itemEval)||{};return o.score==null?null:Number(o.score);};
   const allowed=x=>{const rc=recOf(x);return x.name!==target&&rc&&rc.status==='제출완료'?[rc.grade]:GRADES4;};
   PLAN_REG=[];
-  showComboModal(`${evaluator} · 1차 평가`,[comboBlock('내 평가 대상',list,gFn,{allowed,scoreFn:sFn,apply:VIEW_ONLY?null:evalApply})]);
+  showComboModal(`${evaluator} · 1차 평가`,[comboBlock('내 평가 대상',list,gFn,{allowed,scoreFn:sFn,apply:VIEW_ONLY?null:evalApply,cap:capFix1(evaluator)})]);
 }
 async function evalApply(moves){
   if(!guardWindow(evalKind()))return;
@@ -2261,12 +2264,18 @@ function acapTable(raw){const t=String(raw==null?(SETTINGS['A상한']||ACAP_DEFA
   const rows=t.map(x=>x.split(':').map(v=>+v.trim())).filter(([m,c])=>m>0&&c>=0).sort((a,b)=>a[0]-b[0]);
   return rows.length?rows:ACAP_DEFAULT.split(',').map(x=>x.split(':').map(Number));}
 function acapPct(raw){const m=String(raw==null?(SETTINGS['A상한']||ACAP_DEFAULT):raw).match(/^\s*(\d+(?:\.\d+)?)\s*%\s*$/);return m?+m[1]:null;}
-function aCapFor(n,raw){if(!n)return 0;const pc=acapPct(raw);if(pc!=null)return Math.max(1,Math.ceil(n*pc/100-1e-9));const T=acapTable(raw);for(const [m,c] of T)if(n<=m)return c;
+/* 평가자별 A 상한 직접 지정 (설정 'A상한_1차' = "평가자이름:인원,..." / 'A상한_2차' = "임원이름:인원,...") — 없으면 비율 계산 */
+const ACAP1_DEFAULT='';   /* 공개 저장소라 실명 기본값은 두지 않음 — 비우면 비율(반올림)로 계산 */
+const ACAP2_DEFAULT='';
+function parseCapMap(raw){const o={};String(raw||'').split(/[,\n]/).forEach(x=>{const m=x.match(/^\s*([^:]+?)\s*:\s*(\d+)\s*$/);if(m)o[m[1]]=+m[2];});return o;}
+function capFix1(ev){if(!acapMode())return null;const o=parseCapMap(SETTINGS['A상한_1차']??ACAP1_DEFAULT);return o[ev]!=null?o[ev]:null;}
+function capFix2(ex){if(!acapMode())return null;const o=parseCapMap(SETTINGS['A상한_2차']??ACAP2_DEFAULT);return o[ex]!=null?o[ex]:null;}
+function aCapFor(n,raw){if(!n)return 0;const pc=acapPct(raw);if(pc!=null)return Math.max(1,Math.round(n*pc/100+1e-9));const T=acapTable(raw);for(const [m,c] of T)if(n<=m)return c;
   const [m,c]=T[T.length-1];return Math.ceil(n*c/m);}            /* 표보다 많으면 마지막 줄 비율로 늘림 */
-function acapText(raw){const pc=acapPct(raw);if(pc!=null)return `인원 × ${pc}% 올림 (최소 1명) — 예: 1~3명 A 1명, 4~6명 2명, 7~10명 3명`;return acapTable(raw).map(([m,c],i,a)=>`${i?a[i-1][0]+1:1}~${m}명 A ${c}명`).join(' · ');}
-function distCheck(gs,nTot){
+function acapText(raw){const pc=acapPct(raw);if(pc!=null)return `인원 × ${pc}% 반올림 (최소 1명) — 예: 1~4명 A 1명, 5~8명 2명, 9~11명 3명`;return acapTable(raw).map(([m,c],i,a)=>`${i?a[i-1][0]+1:1}~${m}명 A ${c}명`).join(' · ');}
+function distCheck(gs,nTot,fix){
   if(acapMode()){const list=gs.filter(g=>g&&g!=='S');const c={A:0,B:0,C:0,D:0};list.forEach(g=>{if(c[g]!=null)c[g]++;});
-    const n=nTot!=null?nTot:gs.filter(g=>g!=='S').length;const capA=aCapFor(n);const base=c.A+c.B+c.C;
+    const n=nTot!=null?nTot:gs.filter(g=>g!=='S').length;const capA=fix!=null?fix:aCapFor(n);const base=c.A+c.B+c.C;
     const avg=base?(c.A*110+c.B*100+c.C*90)/base:100;const over=c.A>capA?[{g:'A',cum:c.A,cap:capA}]:[];
     return{n:list.length,nTot:n,base,c,capA,avg,tgt:{A:capA,B:base,C:0,D:c.D},ok:!over.length,over,acap:true};}
   const list=gs.filter(g=>g&&g!=='S');const c={A:0,B:0,C:0,D:0};list.forEach(g=>{if(c[g]!=null)c[g]++;});
@@ -2302,7 +2311,7 @@ function memberFinal(r){if(FD.S.includes(r.email))return'S';const a=FD.adj[r.ema
 function memberChanged(r){const f=memberFinal(r);return !!f&&f!=='S'&&f!==baseOf(r);}
 function memberReasonOk(r){return !memberChanged(r)||((FD.adj[r.email]||{}).reason||'').trim().length>0;}
 function teamDist(T,fn){return distCheck(T.members.map(fn));}
-function poolOkFor(T){const P=poolTeams(T.execName);if(P.length<2)return false;return distCheck(P.flatMap(pm).map(memberFinal)).ok;}   // 같은 임원 담당 팀 합산
+function poolOkFor(T){const P=poolTeams(T.execName);if(P.length<2&&!acapMode())return false;return distCheck(P.flatMap(pm).map(memberFinal),undefined,capFix2(T.execName)).ok;}   // 같은 임원 담당 팀 합산
 function teamOverOk(T){return teamDist(T,memberFinal).ok||poolOkFor(T)||((FD.over[T.team]||'').trim().length>0);}
 function finFlags(r){const x=subRec(r);if(!x)return['미제출'];const i=infoOf(r);const f=[];if(i.reco&&i.reco!==x.grade)f.push(`추천 ${i.reco} ≠ ${x.grade}`);if(x.grade==='D')f.push('D 등급');return f;}
 function sCap(){return Math.max(0,Math.floor(evaluees().length*S_CAP_RATIO));}
@@ -2317,7 +2326,7 @@ function renderFinal(){
   const L=finConfirmed();const cap=sCap();const teams=finTeams();const ev=evaluees();
   const pend=ev.filter(r=>!subRec(r)).length;
   const execs=[...new Set(teams.map(T=>T.execName))].filter(Boolean);
-  const chips=execs.map(e=>{const d=distCheck(poolTeams(e).flatMap(pm).map(memberFinal));
+  const chips=execs.map(e=>{const d=distCheck(poolTeams(e).flatMap(pm).map(memberFinal),undefined,capFix2(e));
     return `<span class="fin-chip"><b>${esc(e)}</b> ${poolTeams(e).map(T=>esc(T.team)).join('·')} <span class="${d.ok?'':'bad'}">${cntText(d)}</span></span>`;}).join('');
   const all=distCheck(ev.map(memberFinal));
   const cards=teams.map(T=>{
@@ -2435,7 +2444,7 @@ function renderCoord(){
   const done=execDone(varName);const L=done||finConfirmed()||winShut;
   const all=teams.flatMap(T=>pm(T));const readable=all.filter(r=>subRec(r)).length;
   const pend=all.filter(r=>!subRec(r)).length;
-  const pd=distCheck(all.map(coordGrade)),pd1=distCheck(all.map(g1of));
+  const pd=distCheck(all.map(coordGrade),undefined,capFix2(varName)),pd1=distCheck(all.map(g1of),undefined,capFix2(varName));
   const multi=teams.length>=2;
   const changed=r=>{const g=coordGrade(r);return !!g&&g!==g1of(r);};
   const rowsAll=teams.flatMap(T=>pm(T).map(r=>({T,r}))).map(({T,r})=>{const x=subRec(r);const i=infoOf(r);const g=coordGrade(r);const ch=changed(r);const g1=x?x.grade:'';
@@ -2469,7 +2478,7 @@ function renderCoord(){
   box.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>openDetailModal(b.dataset.det));
   box.querySelectorAll('[data-xcombo]').forEach(b=>b.onclick=()=>{const k=b.dataset.xcombo;
     PLAN_REG=[];const co={allowed:r=>STEP[g1of(r)]||[g1of(r)],apply:coordApply,locked:L,step:true};const cp={...co,teamOf:teamOfR,table:false};
-    if(k==='__pool')showComboModal(`${varName} 담당 인원`,[comboBlock(multi?`담당 팀 합산 (${teams.map(T=>T.team).join(' + ')})`:teams[0].team,all,coordGrade,{...cp,table:true})]);
+    if(k==='__pool')showComboModal(`${varName} 담당 인원`,[comboBlock(multi?`담당 팀 합산 (${teams.map(T=>T.team).join(' + ')})`:teams[0].team,all,coordGrade,{...cp,table:true,cap:capFix2(varName)})]);
     else{const T=teams.find(x=>x.team===k);const bl=[comboBlock(T.team,pm(T),coordGrade,co)];if(multi)bl.push(comboBlock(`담당 팀 합산 (${teams.map(t=>t.team).join(' + ')})`,all,coordGrade,cp));showComboModal(T.team,bl);}});
   const sv=document.getElementById('co_save');if(sv)sv.onclick=()=>coordSave(false);
   const dn=document.getElementById('co_done');if(dn)dn.onclick=()=>coordSave(true);
@@ -2504,7 +2513,7 @@ function planBlock(label,list,gradeFn,opt){
   opt=opt||{};const allowed=opt.allowed||(()=>GRADES4);const sOf=opt.scoreFn||scoreOf;
   const ppl=list.map(r=>({r,g:gradeFn(r),s:sOf(r)})).filter(p=>p.g&&p.g!=='S');
   const nS=list.filter(r=>gradeFn(r)==='S').length;const n=ppl.length;
-  const d=distCheck(ppl.map(p=>p.g));
+  const d=distCheck(ppl.map(p=>p.g),undefined,opt.cap);
   const sorted=[...ppl].sort((a,b)=>(b.s??-1)-(a.s??-1));sorted.forEach((p,i)=>p.rank=i+1);
   const multi=!!opt.teamOf&&new Set(ppl.map(p=>opt.teamOf(p.r))).size>1;
   const tags=p=>{const t=[];if(p.s==null)return'<span class="ptag w">점수 없음</span>';
@@ -2519,7 +2528,7 @@ function planBlock(label,list,gradeFn,opt){
   const plans=[];
   /* 안 1: 점수 낮은 A부터 B로 내림 / 안 2: (A ≤ C 위반이면) 점수 낮은 B를 C로 내려 A 유지 */
   const cascade=mode=>{const cur=new Map(ppl.map(p=>[p,p.g]));let guard=0;
-    while(guard++<200){const dc=distCheck([...cur.values()]);if(dc.ok)break;const o=dc.over[0];
+    while(guard++<200){const dc=distCheck([...cur.values()],undefined,opt.cap);if(dc.ok)break;const o=dc.over[0];
       let from='A',to='B';if(mode==='c'&&o.g==='AC'){from='B';to='C';}
       let cand=asc(ppl.filter(p=>cur.get(p)===from&&can(p,to)));
       if(!cand.length&&mode==='c'&&o.g==='AC'){from='A';to='B';cand=asc(ppl.filter(p=>cur.get(p)===from&&can(p,to)));}
@@ -2532,7 +2541,7 @@ function planBlock(label,list,gradeFn,opt){
   if(nd.length>=2&&nd.every(p=>p.s!=null)){const k=d.capA;const mv=nd.map((p,i)=>({p,to:d.acap?(i<k?'A':(p.g==='A'?'B':p.g)):(i<k?'A':i>=nd.length-k?'C':'B')})).filter(m=>m.to!==m.p.g);
     if(mv.length&&mv.every(m=>can(m.p,m.to)))plans.push({t:'점수 순서대로',mv,sub:d.acap?`점수 상위 ${k}명만 A · 나머지는 지금 등급 유지(A였으면 B)`:`D 제외 상위 ${k}명 A · 하위 ${k}명 C · 나머지 B`,why:p=>`${p.rank}위 (${sc(p)})`});}
   const seen=new Set();const uniq=plans.filter(pl=>{const key=pl.mv.map(m=>m.p.r.email+m.to).sort().join('|');if(seen.has(key))return false;seen.add(key);return true;});
-  const res=pl=>{const map=new Map(pl.mv.map(m=>[m.p,m.to]));return distCheck(ppl.map(p=>map.get(p)||p.g));};
+  const res=pl=>{const map=new Map(pl.mv.map(m=>[m.p,m.to]));return distCheck(ppl.map(p=>map.get(p)||p.g),undefined,opt.cap);};
   const ok=uniq.filter(pl=>res(pl).ok);
   const cards=ok.slice(0,3).map((pl,i)=>{const R=res(pl);const id=PLAN_REG.length;
     PLAN_REG.push({label:`${label} 안 ${i+1}`,moves:pl.mv.map(m=>({r:m.p.r,to:m.to,reason:`점수 기준 조정 (${sc(m.p)}, ${m.p.rank}위/${n}명)`})),apply:opt.apply});
@@ -2622,6 +2631,8 @@ function fillSetEval(){
   const b=document.getElementById('set_eval_save');b.disabled=!admin;b.onclick=saveSetEval;
   document.getElementById('set_eval_msg').textContent=admin?'':'관리자만 수정할 수 있습니다.';
   const ac=document.getElementById('set_acap');ac.value=SETTINGS['A상한']||ACAP_DEFAULT;ac.disabled=!admin;
+  const a1=document.getElementById('set_acap1'),a2=document.getElementById('set_acap2');
+  a1.value=(SETTINGS['A상한_1차']??ACAP1_DEFAULT).replace(/,/g,', ');a2.value=(SETTINGS['A상한_2차']??ACAP2_DEFAULT).replace(/,/g,', ');a1.disabled=a2.disabled=!admin;
   const acMsg=()=>{document.getElementById('set_acap_msg').innerHTML=`${acapText(ac.value)} · 표보다 많으면 마지막 줄 비율로 늘어납니다 · <b>${acapMode()?'지금 적용 중':'아직 실제 사이트에는 적용 안 됨 (시뮬레이션만)'}</b>`;};
   ac.oninput=acMsg;acMsg();
   sumMsg();
@@ -2654,6 +2665,8 @@ async function saveSetEval(){
     const acv=document.getElementById('set_acap').value.replace(/\s+/g,'');
     if(acv&&!/^(\d+:\d+)(,\d+:\d+)*$/.test(acv)&&!/^\d+(\.\d+)?%$/.test(acv))throw new Error('A 상한 형식을 확인해 주세요 (예: 30% 또는 5:1,10:2)');
     if(acv&&(SETTINGS['A상한']||'')!==acv)await upsertSetting('A상한',acv);
+    for(const [id,key] of [['set_acap1','A상한_1차'],['set_acap2','A상한_2차']]){const v=Object.entries(parseCapMap(document.getElementById(id).value)).map(([k,n])=>k+':'+n).join(',');
+      if((SETTINGS[key]??'')!==v)await upsertSetting(key,v);}
     cacheDeadlines();refreshWindowUI();toast('비율·일정을 저장했습니다');
   }catch(e){toast('저장 실패: '+e.message,'bad');}
   btn.disabled=false;fillSetEval();
