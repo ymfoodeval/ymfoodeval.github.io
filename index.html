@@ -1313,7 +1313,7 @@ async function batchSubmit(){
   }
   if(!items.length)return toast('제출할 평가가 없습니다','warn');
   if(curName&&!evalDistOk())return toast(acapMode()?'A 상한을 넘어 제출할 수 없습니다. A 인원을 상한 이내로 조정해 저장한 뒤 제출해 주세요':'분포 기준을 넘어 제출할 수 없습니다. 등급을 조정해 저장한 뒤 제출해 주세요','bad');
-  const ok=await askYesNo('제출을 하시게 되면 입력하신 모든 평가가 한꺼번에 제출됩니다.\n이후에는 수정할 수 없습니다.\n\n정말로 제출하시겠습니까?');
+  const ok=await askYesNo('제출을 하시게 되면 입력하신 모든 평가가\n한꺼번에 제출됩니다.\n이후에는 수정할 수 없습니다.\n\n정말로 제출하시겠습니까?');
   if(!ok)return;
   const b=document.getElementById('ev_submit');b.disabled=true;
   let n=0;
@@ -2550,7 +2550,7 @@ async function coordSave(andDone){
   if(!guardWindow('coord'))return;
   {const miss=Object.entries(XD.adj).filter(([e,a])=>a.grade==='D'&&!(a.reason||'').trim());
    if(miss.length)return toast(`D로 조정한 ${miss.map(([e])=>(evaluees().find(r=>r.email===e)||{}).name||e).join(', ')}님의 D 사유를 적어 주세요`,'warn');}
-  if(andDone&&!confirm('조율을 완료할까요? 대표이사 화면에 조율한 등급이 반영됩니다.'))return;
+  if(andDone&&!confirm('조율을 완료할까요? 최종 평가 화면에 조율한 등급이 반영됩니다'))return;
   document.querySelectorAll('#co_save,#co_done').forEach(b=>b.disabled=true);
   try{
     await refreshGraphToken();
