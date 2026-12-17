@@ -931,6 +931,7 @@
         <button class="btn" id="ev_save">저장</button>
         <button class="btn primary" id="ev_submit">평가 제출</button>
         <span id="ev_stamp" style="align-self:center;margin-left:8px;font-size:12px;color:#8a8a8a"></span>
+        <span id="ev_gate" style="align-self:center;margin-left:8px;font-size:12.5px;color:var(--brand2);font-weight:700"></span>
       </div>
     </div>
   </section>
@@ -1263,6 +1264,64 @@ function refreshWindowUI(){
     b.style.cursor=block?'not-allowed':'';
   });
   renderEvalLock();
+  renderSubmitGate();
+}
+/* 2026-12 일괄 제출: 정식평가는 내 평가 대상 전원을 [저장]한 뒤에만 [최종 제출]이 열리고,
+   누르면 저장된 평가를 한꺼번에 제출한다(개별 제출 없음). */
+function batchMode(){return isV2()&&!VIEW_ONLY;}
+function myTargets(){const ev=document.getElementById('ev_evaluator').value;return ev?targetsOf(ev).map(o=>o.r):[];}
+function recFor(r){const lc=s=>(s||'').toLowerCase();return EVALS.find(x=>x.period===period()&&lc(x.targetEmail)===lc(r.email)&&lc(x.evaluatorEmail)===lc(myEmail))||null;}
+function batchState(){const T=myTargets();const recs=T.map(r=>({r,rec:recFor(r)}));
+  return{T,recs,saved:recs.filter(o=>o.rec).length,done:recs.filter(o=>o.rec&&o.rec.status==='제출완료').length};}
+function renderSubmitGate(){
+  const b=document.getElementById('ev_submit');const gate=document.getElementById('ev_gate');
+  if(!b)return;
+  if(!batchMode()){b.textContent='평가 제출';if(gate)gate.textContent='';return;}
+  const st=batchState();const n=st.T.length;
+  b.textContent=n?`최종 제출 (${n}명)`:'최종 제출';
+  const lock=msg=>{b.disabled=true;b.title=msg;b.style.opacity='.5';b.style.cursor='not-allowed';if(gate)gate.textContent=msg;};
+  if(!n)return lock('평가 대상이 없습니다');
+  if(st.done===n)return lock(`${n}명 모두 제출 완료`);
+  if(st.saved<n)return lock(`${st.saved}/${n}명 저장됨 · 모두 저장하면 최종 제출할 수 있습니다`);
+  const w=windowOf(evalKind());const admin=!!(currentUser&&currentUser.isAdmin);
+  if(!w.open&&!admin)return lock(windowMsg(w));
+  b.disabled=false;b.title='';b.style.opacity='';b.style.cursor='';
+  if(gate)gate.textContent=`${n}명 모두 저장됨 · [최종 제출]을 누르면 한꺼번에 제출됩니다`;
+}
+function askYesNo(msg){return new Promise(res=>{
+  const m=document.createElement('div');m.className='wmodal';
+  m.innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:440px;text-align:center"><h3>최종 제출</h3><div style="line-height:1.8;margin:10px 0 18px;white-space:pre-line">${esc(msg)}</div>
+    <div style="display:flex;gap:10px;justify-content:center"><button class="btn primary" type="button" data-a="y" style="min-width:110px">예</button><button class="btn" type="button" data-a="n" style="min-width:110px">아니요</button></div></div>`;
+  m.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a||e.target===m){m.remove();res(!!(a&&a.dataset.a==='y'));}});
+  document.body.appendChild(m);});}
+async function batchSubmit(){
+  if(!guardWindow(evalKind()))return;
+  const st=batchState();const curName=document.getElementById('ev_target').value;
+  if(st.saved<st.T.length)return toast(`아직 저장하지 않은 평가가 있습니다 (${st.saved}/${st.T.length}명)`,'warn');
+  /* 지금 화면에 띄운 사람은 화면 값, 나머지는 저장된 값으로 검사 */
+  const items=[];
+  for(const {r,rec} of st.recs){
+    if(rec&&rec.status==='제출완료')continue;
+    let p;
+    if(r.name===curName){p=evalPayload();}
+    else{p=basePayload('eval',r);p.evaluator=rec.evaluatorName;p.evalStage=rec.evalStage;p.grade=rec.grade;p.factor=rec.factor;p.comment=rec.comment||'';p.itemEval=rec.itemEval||'';}
+    const o=parseJ(p.itemEval)||{};
+    if(!o.reco)return toast(`${r.name}님: 항목별 평가의 등급을 모두 선택해 저장해 주세요`,'warn');
+    if(!(p.comment||'').trim())return toast(`${r.name}님: 피드백 코멘트를 입력해 저장해 주세요`,'warn');
+    if(p.grade==='D'&&!(o.dReason||'').trim())return toast(`${r.name}님: D 부여 사유를 적어 저장해 주세요`,'warn');
+    if(!guardGrade(p))return;
+    items.push(p);
+  }
+  if(!items.length)return toast('제출할 평가가 없습니다','warn');
+  if(curName&&!evalDistOk())return toast(acapMode()?'A 상한을 넘어 제출할 수 없습니다. A 인원을 상한 이내로 조정해 저장한 뒤 제출해 주세요':'분포 기준을 넘어 제출할 수 없습니다. 등급을 조정해 저장한 뒤 제출해 주세요','bad');
+  const ok=await askYesNo('제출을 하시게 되면 입력하신 모든 평가가 한꺼번에 제출됩니다.\n이후에는 수정할 수 없습니다.\n\n정말로 제출하시겠습니까?');
+  if(!ok)return;
+  const b=document.getElementById('ev_submit');b.disabled=true;
+  let n=0;
+  try{for(const p of items){await upsertEval(p,'제출완료');n++;}
+    toast(`평가 ${n}건을 모두 제출했습니다`);}
+  catch(e){toast(`제출 중 오류 (${n}/${items.length}건 제출됨): `+e.message,'bad');}
+  finally{refreshWindowUI();renderGauge();renderEvalSide();}
 }
 /* 평가 제출 후 잠금: 제출완료된 평가는 [저장]·[제출] 버튼을 막고 옆에 제출 시각 표시.
    단, 메일 발송이 실패한 건은 재발송을 위해 [제출]만 열어 둔다(MAIL_PENDING). */
@@ -2134,11 +2193,14 @@ document.getElementById('ev_save').addEventListener('click',async()=>{if(VIEW_ON
   const p=evalPayload();if(!p.empName)return toast('피평가자를 선택하세요','warn');
   if(isEvalSubmitted(p.empName))return toast('이미 제출된 평가는 저장할 수 없습니다','warn');
   if(!guardGrade(p))return;
-  try{await upsertEval(p,'작성중');toast('저장했습니다');renderGauge();}
+  try{await upsertEval(p,'작성중');renderGauge();refreshWindowUI();
+    if(batchMode()){const st=batchState();toast(st.saved>=st.T.length?`저장했습니다 · ${st.T.length}명 모두 저장되어 [최종 제출]을 누를 수 있습니다`:`저장했습니다 (${st.saved}/${st.T.length}명 저장됨)`);}
+    else toast('저장했습니다');}
   catch(e){toast('저장 실패: '+e.message,'bad');}
 });
 document.getElementById('ev_submit').addEventListener('click',async()=>{
   if(VIEW_ONLY)return toast('관리자 열람 모드입니다','warn');
+  if(batchMode())return batchSubmit();
   if(!guardWindow(evalKind()))return;
   const p=evalPayload();if(!p.empName)return toast('피평가자를 선택하세요','warn');
   if(isV2()&&!itemState().reco)return toast('항목별 평가의 등급을 모두 선택하세요','warn');
@@ -2146,7 +2208,7 @@ document.getElementById('ev_submit').addEventListener('click',async()=>{
   if(isV2()&&p.grade==='D'&&!g('ev_dreason'))return toast('D를 줄 때는 D 부여 사유를 꼭 적어 주세요','warn');
   if(isEvalSubmitted(p.empName))return toast('이미 제출된 평가입니다','warn');
   if(!guardGrade(p))return;
-  if(isV2()&&!evalDistOk())return toast('분포 기준을 넘어 제출할 수 없습니다. 다른 사람 등급을 저장해 A·B·C가 B에 맞도록 조정한 뒤 제출해 주세요','bad');
+  if(isV2()&&!evalDistOk())return toast(acapMode()?'A 상한을 넘어 제출할 수 없습니다. A 인원을 상한 이내로 조정(다른 사람은 저장으로 수정)한 뒤 제출해 주세요':'분포 기준을 넘어 제출할 수 없습니다. 다른 사람 등급을 저장해 A·B·C가 B에 맞도록 조정한 뒤 제출해 주세요','bad');
   if(!confirm(`${p.empName}님 평가를 제출합니다.\n제출 후에는 수정할 수 없습니다.\n\n피드백 메일은 평가 입력 기간이 끝난 뒤 일괄 발송됩니다.`))return;
   const subBtn=document.getElementById('ev_submit');subBtn.disabled=true;   // 연타 방지
   try{
