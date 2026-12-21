@@ -947,6 +947,7 @@
           <button class="btn" id="ex_json">JSON 내보내기</button>
           <button class="btn ghost" id="ex_clear">SharePoint에서 새로고침</button>
         </div>
+        <div id="agg_exec"></div>
         <div id="agg_gauges"></div>
         <div style="overflow:auto;border:1px solid var(--glass-edge);border-radius:14px;margin-top:14px">
           <table class="agg" id="agg_table">
@@ -2274,6 +2275,7 @@ function rebuildLog(){
 /* ================= 집계 (관리자 role에서만 렌더링) ================= */
 function renderAgg(){
   if(!allowedTabs().includes('agg'))return;
+  try{renderExecStatus();}catch(e){console.warn('exec status',e);}
   const body=document.getElementById('agg_body');const rows=LOG.slice().reverse();
   body.innerHTML=rows.length?rows.map(x=>`<tr>
     <td>${x.period}</td><td>${x.kind==='appeal'?'어필':'평가'}</td><td>${x.empName}</td><td>${x.empTeam}</td>
@@ -2491,6 +2493,34 @@ function openDetailModal(email){
 function execAdjRec(r){const x=finRec('임원조정',r.email);return finActive(x)&&x.grade?x:null;}
 function baseOf(r){const x=execAdjRec(r);return x?x.grade:g1of(r);}
 function pm(T){return T.members;}
+/* 2026-12 관리자·대표이사용: 임원별 2차(조율) 진행 현황 — 집계·분포 탭 맨 위 */
+function renderExecStatus(){
+  const box=document.getElementById('agg_exec');if(!box)return;
+  if(!isV2()){box.innerHTML='';return;}
+  const execs=[...new Set(finTeams().map(T=>T.execName))].filter(Boolean);
+  if(!execs.length){box.innerHTML='';return;}
+  const P=period();const tm=s=>s?fmtKstLong(s):'';
+  const rows=execs.map(e=>{
+    const T=targetsOf(e).map(o=>o.r);
+    const mine=T.map(r=>EVALS.find(x=>x.period===P&&x.targetEmail===r.email&&x.evaluatorName===e&&!FIN_STAGES.includes(x.evalStage)));
+    const sub=mine.filter(x=>x&&x.status==='제출완료').length,drf=mine.filter(x=>x&&x.status!=='제출완료').length;
+    const pool=poolTeams(e).flatMap(pm);
+    const pend=pool.filter(r=>!g1of(r)).length;
+    const cur=pool.map(r=>{const x=execAdjRec(r);return x?x.grade:g1of(r);});
+    const nA=cur.filter(g=>g==='A').length,cap=capFix2(e)??aCapFor(pool.length);
+    const adj=pool.filter(r=>execAdjRec(r));
+    const d=finRec('임원조율완료','exec:'+execEmailOf(e));const done=!!(d&&d.status==='완료');
+    const st=done?`<span class="ftag">✓ 완료</span> <span class="hint">${tm(d.submittedAt)}</span>`:(adj.length?'<span class="ftag bad">조율 중</span>':'<span class="ftag bad">미착수</span>');
+    return `<tr><td><b>${esc(e)}</b></td>
+      <td>${T.length?`${sub}/${T.length}${drf?` <span class="hint">(저장 ${drf})</span>`:''}`:'-'}</td>
+      <td>${pool.length}명${pend?` <span class="hint" style="color:var(--bad,#c0392b)">1차 미제출 ${pend}</span>`:''}</td>
+      <td><b class="${nA>cap?'bad':''}">${nA}</b> / ${cap}</td>
+      <td>${adj.length?adj.map(r=>`${esc(r.name)} ${g1of(r)}→${execAdjRec(r).grade}`).join(', '):'-'}</td>
+      <td>${st}</td></tr>`;}).join('');
+  const nDone=execs.filter(execDone).length;
+  box.innerHTML=`<div class="sec-eyebrow" style="margin:0 0 8px">임원별 조율 현황 <span class="hint" style="font-weight:600;text-transform:none;letter-spacing:0">완료 ${nDone}/${execs.length}</span></div>
+    <div style="overflow:auto;margin-bottom:18px"><table class="fin"><thead><tr><th>임원</th><th>1차 평가 (직접)</th><th>담당 인원</th><th>A / 상한</th><th>조정 내역</th><th>조율</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
 function poolTeams(execName){return finTeams().filter(T=>T.execName===execName&&T.members.length);}
 function execEmailOf(name){return(ROSTER.find(p=>p.name===name)||{}).email||'';}
 function execDone(name){const x=finRec('임원조율완료','exec:'+execEmailOf(name));return !!(x&&x.status==='완료');}
